@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CakeDog
+{
+    /// <summary>
+    /// Singleton holding the current run: hearts, sugar, medicine, currency, upgrades and
+    /// collected pickups, plus the last campfire snapshot and the progress that survives retries.
+    /// Created automatically by GameBootstrap.
+    /// </summary>
+    public class GameState : MonoBehaviour
+    {
+        public static GameState Instance { get; private set; }
+
+        public const int DefaultHearts = 3;
+        public const int HeartCap = 5;
+        public const int DefaultMaxSugar = 9;
+        public const int DefaultMedicineCapacity = 2;
+
+        // Current run state (these are what a snapshot copies).
+        public int hearts = DefaultHearts;
+        public int maxHearts = DefaultHearts;
+        public int sugar;
+        public int maxSugar = DefaultMaxSugar;
+        public int medicine = DefaultMedicineCapacity;
+        public int medicineCapacity = DefaultMedicineCapacity;
+        public int crumbs;
+        public int goldenCherries;
+        public List<string> upgrades = new List<string>();
+        public List<string> collectedIds = new List<string>();
+        public List<string> litCampfires = new List<string>();
+        public bool eliteDefeated;
+        public bool bossDefeated;
+
+        /// <summary>Survives retries; not part of the snapshot.</summary>
+        public PersistentProgress Progress { get; private set; } = new PersistentProgress();
+
+        /// <summary>The state saved at the last campfire rest, or null before the first one.</summary>
+        public CampfireSnapshot Snapshot { get; private set; }
+
+        /// <summary>Raised whenever a value changes, so the HUD can refresh.</summary>
+        public event Action Changed;
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(this);
+                return;
+            }
+            Instance = this;
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        /// <summary>Resets everything for a new game, including the progress that survives retries.</summary>
+        public void NewGame()
+        {
+            hearts = maxHearts = DefaultHearts;
+            sugar = 0;
+            maxSugar = DefaultMaxSugar;
+            medicine = medicineCapacity = DefaultMedicineCapacity;
+            crumbs = 0;
+            goldenCherries = 0;
+            upgrades = new List<string>();
+            collectedIds = new List<string>();
+            litCampfires = new List<string>();
+            eliteDefeated = false;
+            bossDefeated = false;
+            Progress = new PersistentProgress();
+            Snapshot = null;
+            GameTimer.Instance?.ResetTimer();
+            NotifyChanged();
+        }
+
+        // --- Snapshots ---
+
+        /// <summary>
+        /// Saves the current state as the respawn point at <paramref name="campfireId"/>.
+        /// The campfire is added to the lit list first, so the snapshot includes it.
+        /// </summary>
+        public CampfireSnapshot SaveSnapshot(string sceneName, string campfireId)
+        {
+            if (!litCampfires.Contains(campfireId)) litCampfires.Add(campfireId);
+            Snapshot = CampfireSnapshot.Capture(this, sceneName, campfireId);
+            return Snapshot;
+        }
+
+        /// <summary>Restores the last snapshot (hearts and medicine come back full). False if there is none.</summary>
+        public bool RestoreSnapshot()
+        {
+            if (Snapshot == null) return false;
+            Snapshot.ApplyTo(this);
+            NotifyChanged();
+            return true;
+        }
+
+        // --- Small helpers used by gameplay code from Milestone 2 on ---
+
+        public void AddCrumbs(int amount)
+        {
+            crumbs = Mathf.Max(0, crumbs + amount);
+            NotifyChanged();
+        }
+
+        public bool TrySpendCrumbs(int amount)
+        {
+            if (crumbs < amount) return false;
+            crumbs -= amount;
+            NotifyChanged();
+            return true;
+        }
+
+        public void AddGoldenCherries(int amount)
+        {
+            goldenCherries = Mathf.Max(0, goldenCherries + amount);
+            NotifyChanged();
+        }
+
+        public void AddSugar(int amount)
+        {
+            sugar = Mathf.Clamp(sugar + amount, 0, maxSugar);
+            NotifyChanged();
+        }
+
+        public bool TrySpendSugar(int amount)
+        {
+            if (sugar < amount) return false;
+            sugar -= amount;
+            NotifyChanged();
+            return true;
+        }
+
+        public void Heal(int amount)
+        {
+            hearts = Mathf.Clamp(hearts + amount, 0, maxHearts);
+            NotifyChanged();
+        }
+
+        public bool HasUpgrade(string id) => upgrades.Contains(id);
+
+        public void AddUpgrade(string id)
+        {
+            if (!upgrades.Contains(id)) upgrades.Add(id);
+            NotifyChanged();
+        }
+
+        public bool IsCollected(string entityId) => collectedIds.Contains(entityId);
+
+        public void MarkCollected(string entityId)
+        {
+            if (!collectedIds.Contains(entityId)) collectedIds.Add(entityId);
+        }
+
+        public void NotifyChanged() => Changed?.Invoke();
+    }
+}

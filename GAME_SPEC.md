@@ -157,7 +157,7 @@ This is a graded requirement. Enforce it through design:
 - **Elite and boss** use attacks that each have one correct answer (dash through, jump over, back off) and only open up during short punish windows (§7).
 - **Healing** (Sugar Heal 1.0 s, Medicine 0.5 s) roots Brownie in place and is cancelled by any hit → it must be timed into safe windows.
 
-**Acceptance test:** a playtest where the player presses only one button (any button) must fail to get past the Gummy Bear elite.
+**Acceptance test:** a playtest where the player uses left/right movement plus exactly one other key (jump and dash count as that key) must fail to get past the Gummy Bear elite. In particular, mashing punch with only left/right movement must fail.
 
 ---
 
@@ -222,7 +222,9 @@ Difficulty values live in `Resources/Data/difficulty.json` and are applied by th
 | Medicine pickups (refill 1 flask) | 2 | 1 | 0 |
 | Golden cherries | 2 | 2 | 1 |
 | Ends with | Exit | Elite: Gummy Bear | Merchant → Boss: King Cheddar |
-| Target first-time playtime | ~4 min | ~5–6 min | ~3–4 min + boss ~2–3 min |
+| Target first-time playtime | ~5 min | ~7 min | ~5 min + boss ~3–4 min |
+
+The targets add up to about 20 minutes. Aim for **18–20 minutes for a first-time player before retries**, so the >15 minute requirement still holds for a player who never dies.
 
 **Level 3 and the boss are tuned to Hollow Knight difficulty** (see §7). Levels 1 and 2 stay Easy and Normal — the difficulty ramp is a graded requirement.
 
@@ -268,6 +270,7 @@ Boss telegraphs an attack
 - Contact damage and most attacks deal 1 heart. In phase 2, **Double Lunge** and **Lunge → Slam** deal **2 hearts**.
 - **Attack selection:** weighted random by distance to Brownie (near/far), never the same attack twice in a row. Idle gap between attacks: 0.4–0.7 s in phase 1, 0.2–0.4 s in phase 2.
 - **No minions** — it's a duel.
+- **Hitboxes:** the boss's damage box may be narrower than its sprite so a dash can pass through it (a dash covers ~40 px). If the damage box looks much smaller than the sprite in playtests, increase the dash distance instead of shrinking hitboxes further.
 - **HP 70.** Punch 1 dmg, bark 2 dmg, peppermint bark 4 dmg. Target 3–4 minutes for a player who doesn't die.
 - Boss HP bar at the bottom of the screen. Boss music on fight start.
 
@@ -345,7 +348,7 @@ When a new tier unlocks, show a small "!" over Uncle Scoop the next time the pla
 ## 9. Scenes & flow
 
 ```
-Main Menu ──Start──> Cutscene: Intro ──> Level 1 (Easy) ──> Level 2 (Normal) ──> Level 3 (Hard)
+Main Menu ──New Game──> Cutscene: Intro ──> Level 1 (Easy) ──> Level 2 (Normal) ──> Level 3 (Hard)
     │                                                                                │
    Quit                                                    safe room + Merchant ──> Cutscene: Boss Intro ──> Boss
                                                                                                       │
@@ -356,11 +359,13 @@ Main Menu ──Start──> Cutscene: Intro ──> Level 1 (Easy) ──> Leve
 
 | Scene | Content |
 |---|---|
-| **Main Menu** | Title, Brownie idling on a dessert plate. **Start**, **How to Play** (controls), **Quit** |
+| **Main Menu** | Title, Brownie idling on a dessert plate. **Continue** (only if a save exists), **New Game** (asks to confirm before overwriting a save), **How to Play** (controls), **Quit** |
 | **Defeat Screen** | Squished Brownie, "Brownie got squished!", **Retry** (from the last campfire), **Main Menu**, short defeat jingle |
 | **Win / End Screen** | Brownie and Mochi playing the `yay` animation, "Thanks for playing!", **total play time**, scrolling credits (team + asset credits from `credits.json`), **Main Menu** |
 | Levels 1–3 | See §6 |
 | Pause menu | Resume / Retry from last campfire / Main Menu |
+
+**Continue** (main menu) loads the autosave (§15) and places Brownie resting at the last campfire.
 
 Every scene change uses `SceneManager` transitions.
 
@@ -420,12 +425,14 @@ Data-driven: still image panels (placeholders) + typewriter dialog box. E/Space 
 
 After each milestone: make sure the code compiles with no Console errors, update `Assets/README_SETUP.md`, then give a short summary of what was added, **which menu items I must run**, and **how to test it** in Play mode.
 
-1. **Setup & movement** — read the project's Unity version/packages, add missing packages, `Tools > Cake Dog > Build All` skeleton (layers, placeholder art generator, animator generator), Pixel Perfect Camera, input actions, singleton managers, Brownie movement incl. **climb**, all animation states with placeholders, camera follow with level bounds
+1. **Setup & movement**, in two parts. **Stop after 1a** so I can test; continue with 1b when I say so.
+   - **1a — Tooling:** read the project's Unity version/packages, add missing packages, `Tools > Cake Dog > Build All` (layers, placeholder art generator, sprite import, animator generator, test scene), singleton managers, input actions
+   - **1b — Movement:** Brownie movement incl. **climb**, all animation states with placeholders, Pixel Perfect Camera follow with level bounds, ASCII test room
 2. **Combat core** — punch (recoil + pogo), shoot, sugar, **Sugar Heal**, medicine flasks, hurt/die, **campfires** (light, rest, refill, save, enemy respawn), **Defeat Screen + retry**, HUD
 3. **Enemies + Level 1 (Easy)** — ant, bee, beetle, ASCII level loader, difficulty config, Level 1 with tutorial signs
 4. **Level 2 (Normal) + Elite** — hazards, bounce pads, melting platforms, rope climbing, Gummy Bear
 5. **Level 3 (Hard) + Merchant + Boss** — rat guard, safe room, shop UI, King Cheddar duel (two phases, punish windows, stagger, heal windows); then, once the fight works, **Uncle Scoop's pity stock** (§8)
-6. **Flow** — main menu, how-to-play, pause, cutscene system + 3 cutscenes, **Win / End Screen** with play time and credits, scene transitions, all scenes registered in Build Settings by the setup tool, **campfire fast travel** between levels
+6. **Flow** — main menu (**Continue / New Game / How to Play / Quit**), how-to-play, pause, **save to disk (§15)**, cutscene system + 3 cutscenes, **Win / End Screen** with play time and credits, scene transitions, all scenes registered in Build Settings by the setup tool, **campfire fast travel** between levels
 7. **Audio** — ambient per area, SFX hooks, music system with fight-layer crossfade and boss music
 8. **Polish & verification** — hit-stop, screen shake, hit flash, particles; run the **one-button test** (§4), check the boss **feel acceptance** list (§7), report gameplay time from the timer, and make a Windows build (the Quit button only works in a build, not in the editor)
 
@@ -435,4 +442,14 @@ If something here is ambiguous or technically problematic, make a reasonable cho
 
 ## 14. Assist Mode (for the class demo)
 
-Hidden and **off by default**. Toggled with **F9 in the pause menu**. While on: damage to Brownie is halved and rounded down (1-heart hits deal 0, 2-heart hits deal 1), and a **level select** is available in the pause menu (Level 1, Level 2, Level 3, safe room, boss arena). A small "ASSIST" tag shows on the HUD so it is never on by accident. Purpose: show every feature during a short presentation even if the presenter can't beat the Hollow Knight-level boss live.
+Hidden and **off by default**. Toggled with **F9 in the pause menu**. While on: damage to Brownie is halved and rounded down (1-heart hits deal 0, 2-heart hits deal 1), and a **level select** is available in the pause menu (Level 1, Level 2, Level 3, safe room, boss arena). A small "ASSIST" tag shows on the HUD so it is never on by accident. While Assist Mode is on, the pause menu also has a **+3 boss deaths** button that raises `bossDeaths` by 3, so every pity-stock tier (§8) can be shown in a short demo. Purpose: show every feature during a short presentation even if the presenter can't beat the Hollow Knight-level boss live.
+
+---
+
+## 15. Save to disk
+
+- **File:** one JSON file, `savegame.json`, in `Application.persistentDataPath`. It holds a format version, the campfire snapshot, the progress that survives retries (`bossDeaths`, unlocked pity tiers, pity items, boss-intro-seen flag) and total play time.
+- **When:** autosave whenever the campfire snapshot is saved — **resting** (including lighting a campfire and arriving by fast travel), **closing the shop**, and **starting a level** (the level-start campfire).
+- **Writing:** write to a temporary file, then replace the save, so a crash never leaves a half-written file. If the file can't be read, treat it as missing and keep a `.bak` copy.
+- **Main menu:** **Continue** appears only if a valid save exists. It restores the snapshot and the retry-surviving progress and places Brownie resting at the last campfire (this counts as a rest). **New Game** asks "Overwrite your saved game?" before it starts; the old save stays on disk until the new game's first autosave replaces it.
+- **Retry** (§5) restores from the in-memory snapshot and never reads the file. Assist Mode (§14) is not saved and is off on every launch.
