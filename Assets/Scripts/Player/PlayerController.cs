@@ -1,15 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace CakeDog
 {
     /// <summary>
     /// Brownie's movement: walk, fixed-height jump plus one double jump (coyote time, jump buffer),
     /// dash with invincibility, ladder climbing, and dropping through pink one-way platforms with Down.
-    /// Combat states (attack, shoot, heal, hurt, die, yay, rest) exist as placeholders: in the editor
-    /// and development builds the number keys 1-8 play them and 0 revives Brownie. Real combat
-    /// arrives in Milestone 2.
+    /// Action states (attack, shoot, heal, hurt, die, yay, rest) are started by PlayerCombat,
+    /// PlayerHealth and Campfire through the public methods near the bottom of this class;
+    /// this class only moves the body and plays the animation for them.
     ///
     /// Physics runs in FixedUpdate. Gravity is applied by hand (gravityScale is 0) so each state
     /// controls it exactly. All values come from tuning.json (see <see cref="PlayerTuning"/>).
@@ -44,6 +43,9 @@ namespace CakeDog
         /// <summary>Safety limit: a platform Brownie dropped through counts again after this long at most.</summary>
         const float DropThroughTimeout = 0.6f;
 
+        /// <summary>The one Brownie in the scene (null before he spawns).</summary>
+        public static PlayerController Current { get; private set; }
+
         public PlayerStateMachine Machine { get; } = new PlayerStateMachine();
         public PlayerState State => Machine.Current;
 
@@ -52,8 +54,21 @@ namespace CakeDog
         public bool Grounded { get; private set; }
         public Vector2 Velocity => rb != null ? rb.linearVelocity : Vector2.zero;
 
-        /// <summary>True while hits must be ignored (the dash). Hurt flicker joins this in Milestone 2.</summary>
-        public bool Invincible => State == PlayerState.Dash;
+        /// <summary>True while hits must be ignored: the dash, the flicker after a hit, and while dead.</summary>
+        public bool Invincible => State == PlayerState.Dash || State == PlayerState.Dead || Time.time < invincibleUntil;
+
+        /// <summary>True when Brownie is free to start a punch, shot, heal or medicine.</summary>
+        public bool CanAct => State == PlayerState.Idle || State == PlayerState.Walk
+                              || State == PlayerState.Jump || State == PlayerState.Fall;
+
+        /// <summary>Brownie's feet (the physics position, correct even with interpolation).</summary>
+        public Vector2 FeetPosition => rb != null ? rb.position : (Vector2)transform.position;
+
+        /// <summary>The Down key is held (pogo punch, dropping through platforms).</summary>
+        public bool DownHeld => downHeld;
+
+        /// <summary>Raw move input, for menus and combat.</summary>
+        public Vector2 MoveInput => move;
 
         /// <summary>Where Brownie reappears after falling out of the level.</summary>
         public Vector2 RespawnPoint { get; set; }
@@ -87,6 +102,10 @@ namespace CakeDog
         bool airJumpAvailable = true;
         float grabBlockedUntil;
         float timedStateEndsAt;
+        float invincibleUntil;
+        float forcedVx;
+        float forcedUntil;
+        CombatTuning combat;
 
         // Pink platforms.
         bool onPlatform;          // standing on a pink platform this step (not solid ground)
@@ -106,6 +125,7 @@ namespace CakeDog
 
         void Awake()
         {
+            Current = this;
             rb = GetComponent<Rigidbody2D>();
             box = GetComponent<BoxCollider2D>();
             animator = GetComponent<Animator>();
@@ -115,6 +135,7 @@ namespace CakeDog
             rb.freezeRotation = true;
 
             tuning = Tuning.Player;
+            combat = Tuning.Combat;
             ApplyTuning();
 
             // Solid ground only; pink platforms are handled by FindPlatformSupport.
@@ -164,6 +185,11 @@ namespace CakeDog
             GameTimer.ControlActive = false;
         }
 
+        void OnDestroy()
+        {
+            if (Current == this) Current = null;
+        }
+
         // --- Input sampling ---
 
         void Update()
@@ -177,12 +203,15 @@ namespace CakeDog
             if (down && !downHeld) downPressedAt = Time.time;
             downHeld = down;
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            HandleDebugKeys();
-#endif
+            // Flicker while invincible after a hit (not during the dash, which has its own look).
+            if (spriteRenderer != null)
+            {
+                bool flicker = State != PlayerState.Dash && State != PlayerState.Dead && Time.time < invincibleUntil;
+                spriteRenderer.enabled = !flicker || ((int)(Time.time * 20f) % 2 == 0);
+            }
 
-            // The gameplay timer runs while Brownie can be controlled.
-            GameTimer.ControlActive = State != PlayerState.Dead;
+            // The gameplay timer runs while Brownie can be controlled (not dead, not at the rest menu).
+            GameTimer.ControlActive = State != PlayerState.Dead && State != PlayerState.Rest;
         }
 
         bool JumpBuffered => Time.time - jumpPressedAt <= tuning.jumpBuffer;
@@ -238,7 +267,7 @@ namespace CakeDog
                 case PlayerState.Yay:
                 case PlayerState.Rest:
                 case PlayerState.Dead:
-                    v = TickPlaceholder(v, dt);
+                    v = TickAction(v, dt);
                     break;
                 default:
                     v = TickLocomotion(v, dt);
@@ -324,6 +353,7 @@ namespace CakeDog
 
             float accel = !Grounded ? airAccel : (inputX != 0f ? groundAccel : groundDecel);
             v.x = Mathf.MoveTowards(v.x, inputX * walkSpeed, accel * dt);
+            if (Time.time < forcedUntil) v.x = forcedVx; // knockback or punch recoil
 
             // Ladder: Up or Down while overlapping a ladder grabs it.
             if (Time.time >= grabBlockedUntil && Mathf.Abs(move.y) > 0.5f && TryGrabLadder(move.y < 0f))
@@ -538,36 +568,158 @@ namespace CakeDog
             Machine.Set(next);
         }
 
-        // --- Placeholder states (combat comes in Milestone 2) ---
+        // --- Action states: attack, shoot, heal, hurt, yay, rest, dead ---
 
-        Vector2 TickPlaceholder(Vector2 v, float dt)
+        Vector2 TickAction(Vector2 v, float dt)
         {
-            v.x = Mathf.MoveTowards(v.x, 0f, groundDecel * dt);
+            bool mobile = State == PlayerState.Attack || State == PlayerState.AttackDown || State == PlayerState.Shoot;
+            bool drinking = State == PlayerState.Heal;
+            if (mobile || drinking)
+            {
+                // Punching and shooting keep some control: slower on the ground, full in the air.
+                // Drinking medicine slows Brownie down everywhere, and he may turn around.
+                float inputX = Mathf.Abs(move.x) > 0.3f ? Mathf.Sign(move.x) : 0f;
+                float speed = drinking ? walkSpeed * combat.medicineMoveMultiplier
+                            : Grounded ? walkSpeed * combat.attackMoveMultiplier : walkSpeed;
+                float accel = !Grounded ? airAccel : (inputX != 0f ? groundAccel : groundDecel);
+                v.x = Mathf.MoveTowards(v.x, inputX * speed, accel * dt);
+                if (drinking && inputX != 0f) Facing = (int)inputX;
+            }
+            else
+            {
+                // Hurt, yay, rest, dead: slide to a stop.
+                v.x = Mathf.MoveTowards(v.x, 0f, groundDecel * dt);
+            }
+
+            // Drinking allows a lower jump from the ground (coyote time included) but no double
+            // jump: the jump uses up the double jump for this airtime.
+            if (drinking && JumpBuffered && (Grounded || Time.time - lastGroundedAt <= tuning.coyoteTime))
+            {
+                v.y = jumpVelocity * Mathf.Sqrt(Mathf.Clamp01(combat.medicineJumpHeightFraction)); // v scales with sqrt(height)
+                jumpPressedAt = -10f;
+                lastGroundedAt = -10f;
+                Grounded = false;
+                onPlatform = false;
+                airJumpAvailable = false;
+            }
+
+            if (Time.time < forcedUntil) v.x = forcedVx;
             v = ApplyGravity(v, dt);
 
             switch (State)
             {
                 case PlayerState.Dead:
+                case PlayerState.Heal: // ended by PlayerCombat
                     break;
                 case PlayerState.Rest:
-                    // Resting ends on any movement or jump input.
-                    if (Mathf.Abs(move.x) > 0.3f || Mathf.Abs(move.y) > 0.3f || JumpBuffered)
-                        Machine.Set(PlayerState.Idle);
+                    // Standing up: any sideways input or a jump. Up and Down belong to the rest menu.
+                    if (Mathf.Abs(move.x) > 0.3f || JumpBuffered) StandUp();
                     break;
                 default:
-                    if (Time.time >= timedStateEndsAt) Machine.Set(Grounded ? PlayerState.Idle : PlayerState.Fall);
+                    if (Time.time >= timedStateEndsAt) EndAction();
                     break;
             }
             return v;
         }
 
-        void PlayPlaceholder(PlayerState state)
+        /// <summary>Starts a timed action state (Attack, AttackDown, Shoot, Yay). It ends by itself after <paramref name="seconds"/>.</summary>
+        public void BeginAction(PlayerState state, float seconds)
         {
-            if (State == PlayerState.Climb) LeaveClimb(PlayerState.Fall);
-            clipLengths.TryGetValue(PlayerStateNames.Animation(state), out float length);
-            timedStateEndsAt = Time.time + Mathf.Max(length, 0.6f);
+            timedStateEndsAt = Time.time + seconds;
             Machine.Set(state);
             currentAnimation = null; // restart the animation even if the same state is replayed
+        }
+
+        /// <summary>Starts the Heal state, which lasts until <see cref="EndAction"/> is called.</summary>
+        public void BeginHeal()
+        {
+            Machine.Set(PlayerState.Heal);
+            currentAnimation = null;
+        }
+
+        /// <summary>Leaves an action state and returns to Idle (on the ground) or Fall.</summary>
+        public void EndAction()
+        {
+            Machine.Set(Grounded ? PlayerState.Idle : PlayerState.Fall);
+        }
+
+        /// <summary>Overrides horizontal speed for a moment (knockback, punch recoil). Positive = right.</summary>
+        public void SetForcedVelocityX(float unitsPerSecond, float seconds)
+        {
+            forcedVx = unitsPerSecond;
+            forcedUntil = Time.time + seconds;
+        }
+
+        /// <summary>Pogo bounce: launches Brownie upward and gives back both the double jump and the air dash.</summary>
+        public void Bounce(float heightFractionOfJump)
+        {
+            float v = jumpVelocity * Mathf.Sqrt(heightFractionOfJump); // v scales with sqrt(height)
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, v);
+            airJumpAvailable = true;
+            airDashAvailable = true;
+            Grounded = false;
+            lastGroundedAt = -10f;
+            Machine.Set(PlayerState.Jump);
+        }
+
+        /// <summary>Takes a hit: knockback, stun, invincibility flicker. Leaves ladders.</summary>
+        public void Hurt(float knockbackDirection, float stunSeconds, float invincibleSeconds)
+        {
+            if (State == PlayerState.Climb) LeaveClimb(PlayerState.Fall);
+            Vector2 push = new Vector2(knockbackDirection * combat.knockbackPx / Tuning.PixelsPerUnit,
+                                       combat.knockbackUpPx / Tuning.PixelsPerUnit);
+            rb.linearVelocity = push;
+            SetForcedVelocityX(push.x, stunSeconds);
+            Grounded = false;
+            lastGroundedAt = -10f;
+            invincibleUntil = Time.time + invincibleSeconds;
+            BeginAction(PlayerState.Hurt, stunSeconds);
+        }
+
+        /// <summary>Plays the death animation and stops all control.</summary>
+        public void Die()
+        {
+            if (State == PlayerState.Climb) LeaveClimb(PlayerState.Fall);
+            invincibleUntil = 0f;
+            Machine.Set(PlayerState.Dead);
+            currentAnimation = null;
+        }
+
+        /// <summary>Length of an animation in seconds (0 if unknown).</summary>
+        public float AnimationLength(string animation)
+        {
+            return clipLengths.TryGetValue(animation, out float length) ? length : 0f;
+        }
+
+        /// <summary>The happy jump. Plays for the animation's length.</summary>
+        public void PlayYay()
+        {
+            BeginAction(PlayerState.Yay, Mathf.Max(AnimationLength("yay"), 0.6f));
+        }
+
+        /// <summary>Sits down by the fire. Stays until <see cref="StandUp"/> or sideways input.</summary>
+        public void EnterRest(int facing)
+        {
+            if (State == PlayerState.Climb) LeaveClimb(PlayerState.Fall);
+            if (facing != 0) Facing = facing;
+            jumpPressedAt = -10f;
+            rb.linearVelocity = Vector2.zero;
+            Machine.Set(PlayerState.Rest);
+            currentAnimation = null;
+        }
+
+        public void StandUp()
+        {
+            if (State == PlayerState.Rest) Machine.Set(PlayerState.Idle);
+            jumpPressedAt = -10f;
+        }
+
+        /// <summary>Moves Brownie so his feet are at <paramref name="feet"/> and clears his speed.</summary>
+        public void TeleportTo(Vector2 feet)
+        {
+            rb.position = feet;
+            transform.position = feet;
+            rb.linearVelocity = Vector2.zero;
         }
 
         // --- Animation ---
@@ -598,24 +750,5 @@ namespace CakeDog
             rb.linearVelocity = Vector2.zero;
             Machine.Set(PlayerState.Idle);
         }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        /// <summary>1 attack, 2 attack_down, 3 shoot, 4 heal, 5 hurt, 6 die, 7 yay, 8 rest, 0 revive.</summary>
-        void HandleDebugKeys()
-        {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null) return;
-
-            if (keyboard.digit1Key.wasPressedThisFrame) PlayPlaceholder(PlayerState.Attack);
-            if (keyboard.digit2Key.wasPressedThisFrame) PlayPlaceholder(PlayerState.AttackDown);
-            if (keyboard.digit3Key.wasPressedThisFrame) PlayPlaceholder(PlayerState.Shoot);
-            if (keyboard.digit4Key.wasPressedThisFrame) PlayPlaceholder(PlayerState.Heal);
-            if (keyboard.digit5Key.wasPressedThisFrame) PlayPlaceholder(PlayerState.Hurt);
-            if (keyboard.digit6Key.wasPressedThisFrame) PlayPlaceholder(PlayerState.Dead);
-            if (keyboard.digit7Key.wasPressedThisFrame) PlayPlaceholder(PlayerState.Yay);
-            if (keyboard.digit8Key.wasPressedThisFrame) PlayPlaceholder(PlayerState.Rest);
-            if (keyboard.digit0Key.wasPressedThisFrame) Machine.Set(PlayerState.Idle);
-        }
-#endif
     }
 }

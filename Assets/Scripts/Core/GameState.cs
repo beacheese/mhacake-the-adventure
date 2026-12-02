@@ -39,6 +39,15 @@ namespace CakeDog
         /// <summary>The state saved at the last campfire rest, or null before the first one.</summary>
         public CampfireSnapshot Snapshot { get; private set; }
 
+        /// <summary>Scene of the level Brownie is in (set by the level bootstrap). Retry uses it when there is no snapshot yet.</summary>
+        public string LastLevelScene;
+
+        /// <summary>
+        /// When set, the next level to load places Brownie resting at this campfire instead of at the
+        /// map's start (retry, Continue and fast travel). The level bootstrap clears it.
+        /// </summary>
+        public string PendingArrivalCampfire;
+
         /// <summary>Raised whenever a value changes, so the HUD can refresh.</summary>
         public event Action Changed;
 
@@ -73,6 +82,7 @@ namespace CakeDog
             bossDefeated = false;
             Progress = new PersistentProgress();
             Snapshot = null;
+            PendingArrivalCampfire = null;
             GameTimer.Instance?.ResetTimer();
             NotifyChanged();
         }
@@ -97,6 +107,27 @@ namespace CakeDog
             Snapshot.ApplyTo(this);
             NotifyChanged();
             return true;
+        }
+
+        /// <summary>
+        /// Retry from the last campfire: restores the snapshot (full hearts and flasks) and returns the
+        /// scene to load. With no snapshot yet, the level starts over with full hearts and flasks.
+        /// Returns null if there is no scene to go back to.
+        /// </summary>
+        public string PrepareRetry()
+        {
+            if (Snapshot != null)
+            {
+                RestoreSnapshot();
+                PendingArrivalCampfire = Snapshot.campfireId;
+                return Snapshot.sceneName;
+            }
+
+            hearts = maxHearts;
+            medicine = medicineCapacity;
+            PendingArrivalCampfire = null;
+            NotifyChanged();
+            return LastLevelScene;
         }
 
         // --- Small helpers used by gameplay code from Milestone 2 on ---

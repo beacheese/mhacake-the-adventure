@@ -18,7 +18,6 @@ namespace CakeDog
         public static InputAction Punch { get; private set; }
         public static InputAction Shoot { get; private set; }
         public static InputAction Dash { get; private set; }
-        public static InputAction Heal { get; private set; }
         public static InputAction Medicine { get; private set; }
         public static InputAction JellyBomb { get; private set; }
         public static InputAction MeteorSprinkle { get; private set; }
@@ -55,13 +54,14 @@ namespace CakeDog
 
             Jump = map.AddAction("Jump", InputActionType.Button, "<Keyboard>/space");
             Punch = map.AddAction("Punch", InputActionType.Button, "<Keyboard>/j");
+            Punch.AddBinding("<Mouse>/leftButton");
             Shoot = map.AddAction("Shoot", InputActionType.Button, "<Keyboard>/k");
+            Shoot.AddBinding("<Mouse>/rightButton");
 
             Dash = map.AddAction("Dash", InputActionType.Button, "<Keyboard>/l");
             Dash.AddBinding("<Keyboard>/leftShift");
             Dash.AddBinding("<Keyboard>/rightShift");
 
-            Heal = map.AddAction("Heal", InputActionType.Button, "<Keyboard>/q");
             Medicine = map.AddAction("Medicine", InputActionType.Button, "<Keyboard>/r");
             JellyBomb = map.AddAction("JellyBomb", InputActionType.Button, "<Keyboard>/f");
             MeteorSprinkle = map.AddAction("MeteorSprinkle", InputActionType.Button, "<Keyboard>/g");

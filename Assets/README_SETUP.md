@@ -72,7 +72,6 @@ Missing clips are skipped silently. Add every third-party file to `Resources/Dat
 | L or Shift | Dash: about 2.5 tiles in 0.15 s, invincible, 0.6 s cooldown, one air dash per jump |
 | W / S or Up / Down | Grab a ladder and climb (60 px/s). Space lets go with a small jump |
 | S or Down (tap) | On a pink platform: drop straight through it. On solid ground nothing happens; at a ladder top it climbs down instead |
-| 1 to 8, 0 | Debug only: play attack, attack_down, shoot, heal, hurt, die, yay, rest. 0 revives. Rest ends on any movement |
 | F3 | Debug overlay (timer should count while Brownie is alive) |
 
 4. What to check in the test room (a 64 x 24 tile map, `Resources/Data/levels/testroom.txt`):
@@ -100,8 +99,38 @@ Every ladder (`H` column) must have a pink platform (`=`) directly above its top
 
 `GameState`, `GameTimer`, `SceneFlow`, `AudioManager` and the F3 overlay are created automatically on one persistent `[Managers]` object before any scene loads, so pressing Play in any scene works. Input is defined in code in `GameInput` (the key table is in the spec, section 2).
 
+## Milestone 2: how to test (combat core)
+
+1. Wait for scripts to compile with no Console errors, then run **Tools > Cake Dog > Build All**. It now also creates `Assets/Scenes/DefeatScreen.unity` and puts it and the TestRoom in Build Settings (the TestRoom stays there until Milestone 8 so Retry can reload it).
+2. Open the test room (**Tools > Cake Dog > Open Test Room**) and press Play. Controls added:
+
+| Key | Action |
+|---|---|
+| J or left click | Punch. 2-hit combo, then a 0.3 s recovery. Each hit that connects gives +1 sugar and nudges Brownie back about 3 px |
+| J in the air above an enemy | Pogo punch, no Down needed: with an enemy up to 2 tiles below, J punches downward. A hit bounces Brownie (80% of a jump) and gives back both the double jump and the air dash (the dash cooldown still applies); press J again on the way down to chain pogos. Holding S/Down + J still forces a pogo |
+| K or right click | Bark wave, costs 3 sugar, 2 damage |
+| R | Medicine: 0.8 s, +1 heart, uses one flask (the only heal outside campfires). Brownie can keep walking slowly and do a low jump (about half height) while drinking, but not double jump. A hit cancels it and the flask is lost |
+| E | At a lit campfire: rest. Also confirms in menus |
+
+3. What to check in the test room (new things on the map):
+
+| Thing | Check |
+|---|---|
+| Tan block (training dummy, `d`) | Punch it: it flashes, shows `-1`, drops 2 crumbs when it dies. Mashing J must not hit faster than the combo allows. Pogo it from above. Bark it (needs sugar from punching first) |
+| Red block (spiky dummy, `z`) | Touching it costs 1 heart, knocks you back and gives 1 s of flicker. Dash through it: no damage. At 0 hearts Brownie dies and, after about 1.4 s, the Defeat Screen appears |
+| Candles (`C`, one near the start, one on top of the tower) | Walk up to an unlit one: "CANDLE LIT", Brownie plays yay, hearts and flasks refill, and it becomes your respawn point. Press E next to a lit one: Brownie rests, the screen dims, a Stand up menu opens (W/S choose, E confirm; A/D or Space also stand up). Travel is greyed out until Milestone 6 |
+| Resting | Hearts and medicine refill, the dummies come back. Sugar and collected pickups stay as they are |
+| `$` crumbs, `*` golden cherry, `m` medicine | Walk into them. Medicine only refills a flask, so with full flasks it stays on the ground |
+| Defeat Screen | Retry: back in the test room, resting at the last candle with full hearts, crumbs and pickups as they were at that rest. With no candle lit yet, Retry restarts the room at the start. Main Menu is greyed out until Milestone 6 |
+| HUD | Hearts, sugar (cells grouped in threes), medicine, crumbs and cherries. Not enough sugar blinks the bar and shows a message |
+
+The dummies never stop you resting (they are test objects). Real enemies will. All combat numbers are in the `combat` block of `tuning.json`.
+
+New map characters this milestone: `C` campfire, `$` crumb, `*` golden cherry, `m` medicine, plus the test-only `d` and `z`. Campfires are named from `campfires.json` in order from the left side of the map.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
-- **1b Movement: written, waiting for your test.**
-- 2 Combat core: not started.
+- 1b Movement: done and tested.
+- 2 Combat core: done and playtested.
+- **3 Enemies + Level 1: next.**

@@ -24,5 +24,55 @@
 
     "bodyWidthPx": 11,
     "bodyHeightPx": 11
+  },
+
+  "combat": {
+    "punchDamage": 1,
+    "punchReachPx": 20,
+    "punchHeightPx": 12,
+    "punchHitTime": 0.18,
+    "punchActiveFrom": 0.04,
+    "punchActiveTo": 0.14,
+    "comboWindow": 0.3,
+    "comboRecovery": 0.3,
+    "singleRecovery": 0.3,
+    "recoilPx": 3,
+    "recoilTime": 0.06,
+
+    "pogoAutoWidthPx": 20,
+    "pogoAutoDepthPx": 32,
+    "pogoReachPx": 14,
+    "pogoWidthPx": 12,
+    "pogoTime": 0.35,
+    "pogoHeightFraction": 0.8,
+    "pogoMissRecovery": 0.2,
+
+    "shootCost": 3,
+    "shootDamage": 2,
+    "shootTime": 0.28,
+    "shootCooldown": 0.4,
+    "barkSpeedPx": 200,
+    "barkRangePx": 224,
+
+    "medicineTime": 0.8,
+    "medicineMoveMultiplier": 0.5,
+    "medicineJumpHeightFraction": 0.55,
+
+    "attackMoveMultiplier": 0.4,
+
+    "hurtStun": 0.35,
+    "invincibleTime": 1.0,
+    "knockbackPx": 110,
+    "knockbackUpPx": 70,
+    "hitStop": 0.05,
+    "shakeAmount": 0.12,
+    "shakeTime": 0.12,
+
+    "dieDelay": 1.4,
+
+    "restBlockRadiusTiles": 8,
+    "campfireTouchRadius": 0.9,
+    "campfireRestRadius": 1.4,
+    "restDimSeconds": 0.5
   }
 }

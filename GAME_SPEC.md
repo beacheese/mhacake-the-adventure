@@ -68,10 +68,9 @@ Single-player, cute dessert theme, pixel art. Combat feel inspired by Hollow Kni
 | Move left/right | A/D, ←/→ |
 | Up/Down (climb; Down on a one-way platform drops through it) | W/S, ↑/↓ |
 | Jump (press again in the air to double jump) | Space |
-| Punch | J (in the air: hold Down + J = pogo punch) |
-| Shoot | K |
+| Punch | J or left mouse button (in the air above a nearby enemy, it becomes a pogo punch automatically; holding Down also forces it) |
+| Shoot | K or right mouse button |
 | Dash | L / Shift |
-| Sugar Heal (hold) | Q |
 | Use Medicine | R |
 | Throw Jelly Bomb (pity item) | F |
 | Meteor Sprinkle (pity item, hold) | G |
@@ -150,12 +149,12 @@ D  exit to next scene
 This is a graded requirement. Enforce it through design:
 
 - **Punch** has a 2-hit combo followed by a 0.3 s recovery; mashing does not speed it up.
-- **Punch recoil:** every punch that connects pushes Brownie back slightly, so you can't stand inside an enemy and mash.
-- **Shoot and Sugar Heal both cost sugar**, and sugar is only earned by landing punches → no spamming either, and the player must choose between damage and healing.
+- **Punch recoil:** every punch that connects pushes Brownie back a little (~3 px), so you can't stand inside an enemy and mash.
+- **Shoot costs sugar**, and sugar is only earned by landing punches → shots can't be spammed.
 - **Every enemy attack must be avoided with jump or dash** — contact damage plus telegraphed attacks mean standing still and punching gets you hurt.
 - **Rat Guard** (Level 3) blocks frontal punches and shots with a cracker shield → you must jump over it or dash behind it.
 - **Elite and boss** use attacks that each have one correct answer (dash through, jump over, back off) and only open up during short punish windows (§7).
-- **Healing** (Sugar Heal 1.0 s, Medicine 0.5 s) roots Brownie in place and is cancelled by any hit → it must be timed into safe windows.
+- **Healing** (Medicine 0.8 s, limited flasks) slows Brownie down (~50% walk speed; a low jump is allowed, no double jump, attacks or dash) and is cancelled by any hit → it must be timed into safe windows.
 
 **Acceptance test:** a playtest where the player uses left/right movement plus exactly one other key (jump and dash count as that key) must fail to get past the Gummy Bear elite. In particular, mashing punch with only left/right movement must fail.
 
@@ -172,11 +171,10 @@ Animations rely on **squash & stretch** (3–4 frames per animation is enough).
 | Dash | Roll forward, 0.15 s at ~3× walk speed, 0.6 s cooldown, **invincible during dash**, 1 air dash per airtime |
 | Climb | Press Up/Down while overlapping `H` to grab. 60 px/s. Jump to let go. No attacks while climbing; taking damage knocks Brownie off |
 | Drop down | Press Down (S) while standing on a one-way platform: Brownie falls straight through it (no hop). Does nothing on solid ground. At the top of a ladder, Down climbs the ladder instead |
-| Punch (Attack) | Paw punch, hitbox ~20 px ahead, 1 dmg, 2-hit combo + 0.3 s recovery. On hit: Brownie recoils back ~6 px. **Each hit on an enemy or boss gives +1 sugar** (max 9) |
-| Pogo punch | In the air, hold Down + Punch → punch downward. On hitting an enemy or boss, Brownie bounces up (≈80% of jump height) and the air dash resets (the double jump does not). Lets the player answer "jump over the attack" with "hit on the way down" |
+| Punch (Attack) | Paw punch, hitbox ~20 px ahead, 1 dmg, 2-hit combo + 0.3 s recovery. On hit: Brownie recoils back slightly (~3 px). **Each hit on an enemy or boss gives +1 sugar** (max 9) |
+| Pogo punch | In the air, press Punch with an enemy close below Brownie (within ~2 tiles) → he punches downward instead of forward (holding Down forces it). Mash Punch while bouncing to chain pogos. On hitting an enemy or boss, Brownie bounces up (≈80% of jump height) and both the double jump and the air dash come back (the 0.6 s dash cooldown still applies). Lets the player answer "jump over the attack" with "hit on the way down" |
 | Shoot | **Bark wave** projectile, costs 3 sugar, 2 dmg, travels straight |
-| Sugar Heal | Hold Q on the ground: 1.0 s channel, costs 3 sugar → +1 heart. Can't move while healing; any hit cancels it and the sugar is lost. This is the core of the boss-fight rhythm (§7) |
-| Medicine | Press R on the ground: 0.5 s drink → +1 heart. Works like Estus flasks: capacity **2** (3 with the Bigger Pouch), **refilled at campfires**. Medicine pickups in levels refill 1 flask. Faster emergency heal that doesn't need sugar |
+| Medicine | Press R on the ground: 0.8 s drink → +1 heart. Works like Estus flasks: capacity **2** (3 with the Bigger Pouch), **refilled at campfires**. Medicine pickups in levels refill 1 flask. The only way to heal outside campfires; Brownie can walk at ~50% speed and do a low jump (~55% of a normal jump) while drinking, but can't double jump (that airtime's double jump is used up), attack or dash, and a hit cancels it (the flask is lost) |
 | Hurt | −1 heart, knockback, 1.0 s invincibility with flicker |
 | Die | Cream slides off, cake collapses → Defeat Screen |
 | Rest | Sits by the campfire, eyes closed, little "z" floating up (loop) |
@@ -229,7 +227,7 @@ The targets add up to about 20 minutes. Aim for **18–20 minutes for a first-ti
 
 **Level 3 and the boss are tuned to Hollow Knight difficulty** (see §7). Levels 1 and 2 stay Easy and Normal — the difficulty ramp is a graded requirement.
 
-Level 1 includes **tutorial signs**: move, jump, punch, pogo punch, shoot, dash, climb, Sugar Heal, medicine, campfire (rest). Place a few enemies where pogo and Sugar Heal are worth practicing before the elite.
+Level 1 includes **tutorial signs**: move, jump, punch, pogo punch, shoot, dash, climb, medicine, campfire (rest). Place a few enemies where pogo and shooting are worth practicing before the elite.
 
 Starting size: each level ~350–500 tiles wide with vertical sections. **Adjust lengths after measuring with the gameplay timer** — a developer plays much faster than a first-time player.
 
@@ -259,7 +257,7 @@ The fight is a rhythm: **read → dodge → punish → (heal) → repeat**.
 Boss telegraphs an attack
   → Brownie dodges (dash through / jump over / back off)
   → punish window: 2–3 punches or a pogo (+sugar)
-  → safe gap? spend 3 sugar to heal, or bark for damage
+  → safe gap? drink medicine, or spend 3 sugar to bark for damage
   → next attack
 ```
 
@@ -267,7 +265,7 @@ Boss telegraphs an attack
 - **Arena:** flat floor, walls on both sides, one screen wide (camera locked). No ladders, no platforms — pure footwork.
 - **One attack = one correct answer.** Each attack is built to be avoided by a specific move (tables below), and its telegraph pose must make that answer readable.
 - **Every attack ends in a recovery the player can punish** (lengths listed per attack).
-- **Heal windows are deliberate:** at least one attack per phase leaves a gap of ≥ 1.3 s for a player who dodged well — just longer than the 1.0 s Sugar Heal. Healing during a short recovery should be a gamble.
+- **Heal windows are deliberate:** at least one attack per phase leaves a gap of ≥ 1.3 s for a player who dodged well — room for the 0.8 s medicine drink with margin. Drinking during a short recovery should be a gamble.
 - Contact damage and most attacks deal 1 heart. In phase 2, **Double Lunge** and **Lunge → Slam** deal **2 hearts**.
 - **Attack selection:** weighted random by distance to Brownie (near/far), never the same attack twice in a row. Idle gap between attacks: 0.4–0.7 s in phase 1, 0.2–0.4 s in phase 2.
 - **No minions** — it's a duel.
@@ -319,7 +317,7 @@ In a **safe room right before the boss arena**, next to a campfire. Press E to o
 |---|---|---|
 | Bigger Pouch | +1 medicine capacity, 2 → 3 (once) | 120 crumbs |
 | Heart Macaron | +1 max heart (once) | 150 crumbs |
-| Sugar Jar | +3 max sugar — stores one extra heal or bark (once) | 100 crumbs |
+| Sugar Jar | +3 max sugar — stores one extra bark (once) | 100 crumbs |
 | Peppermint Candy | Shots deal ×2 to King Cheddar (once) | 3 golden cherries |
 
 Balance so a typical run earns enough crumbs for ~2 items. Balance anchor: one full Level 1 run (~5 min, fighting most enemies) should earn ~150 crumbs, so farming at old campfires is slow but worth it.
@@ -404,7 +402,7 @@ Data-driven: still image panels (placeholders) + typewriter dialog box. E/Space 
 - Level 3 Cheesecake Castle: castle echo, distant rat squeaks, faint feast drums
 - Safe room: calm version of castle ambience + crackling campfire + ice-cream cart jingle
 
-**SFX hooks:** footstep, jump, land, punch, punch hit, pogo bounce, bark shot, dash, climb, heal charge, heal complete, hurt, die, crumb pickup, cherry pickup, medicine drink, campfire light, campfire rest, shop buy, yay, enemy hit, enemy die, shield block, boss telegraph glint, boss attacks, boss stagger, boss roar, jelly bomb throw/burst, shield block (cream), meteor whistle + impact, UI click/confirm.
+**SFX hooks:** footstep, jump, land, punch, punch hit, pogo bounce, bark shot, dash, climb, heal complete, hurt, die, crumb pickup, cherry pickup, medicine drink, campfire light, campfire rest, shop buy, yay, enemy hit, enemy die, shield block, boss telegraph glint, boss attacks, boss stagger, boss roar, jelly bomb throw/burst, shield block (cream), meteor whistle + impact, UI click/confirm.
 
 **Music (optional, system must support it):** menu theme, level theme, **fight layer** (crossfade in when an arena locks or ≥2 enemies are aggroed, out when clear), **boss theme**, win jingle, defeat jingle.
 
@@ -414,7 +412,7 @@ Data-driven: still image panels (placeholders) + typewriter dialog box. E/Space 
 
 ## 12. HUD
 
-- Top-left: hearts, sugar meter (split into 3-sugar segments so the player sees when a heal or bark is ready), medicine flasks (current/capacity)
+- Top-left: hearts, sugar meter (split into 3-sugar segments so the player sees when a bark is ready), medicine flasks (current/capacity)
 - Top-right: crumbs, golden cherries
 - Bottom: boss/elite HP bar during those fights
 - During the boss fight, if owned: Jelly Bomb count, Meteor Sprinkle ready/used icon, Whipped Cream Shield icon
@@ -429,7 +427,7 @@ After each milestone: make sure the code compiles with no Console errors, update
 1. **Setup & movement**, in two parts. **Stop after 1a** so I can test; continue with 1b when I say so.
    - **1a — Tooling:** read the project's Unity version/packages, add missing packages, `Tools > Cake Dog > Build All` (layers, placeholder art generator, sprite import, animator generator, test scene), singleton managers, input actions
    - **1b — Movement:** Brownie movement incl. **climb**, all animation states with placeholders, Pixel Perfect Camera follow with level bounds, ASCII test room
-2. **Combat core** — punch (recoil + pogo), shoot, sugar, **Sugar Heal**, medicine flasks, hurt/die, **campfires** (light, rest, refill, save, enemy respawn), **Defeat Screen + retry**, HUD
+2. **Combat core** — punch (light recoil + pogo), shoot, sugar, medicine flasks, hurt/die, **campfires** (light, rest, refill, save, enemy respawn), **Defeat Screen + retry**, HUD
 3. **Enemies + Level 1 (Easy)** — ant, bee, beetle, ASCII level loader, difficulty config, Level 1 with tutorial signs
 4. **Level 2 (Normal) + Elite** — hazards, bounce pads, melting platforms, rope climbing, Gummy Bear
 5. **Level 3 (Hard) + Merchant + Boss** — rat guard, safe room, shop UI, King Cheddar duel (two phases, punish windows, stagger, heal windows); then, once the fight works, **Uncle Scoop's pity stock** (§8)

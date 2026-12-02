@@ -22,6 +22,24 @@ namespace CakeDog
         [SerializeField] float lookAheadDistance = 1.5f;
         [SerializeField] float lookAheadSmoothTime = 0.3f;
 
+        static CameraFollow instance;
+        float shakeAmount;
+        float shakeEndsAt;
+        float shakeDuration = 0.1f;
+
+        /// <summary>Small screen shake on hits. Shakes on whole pixels, so the picture stays crisp.</summary>
+        public static void Shake(float amount, float seconds)
+        {
+            if (instance == null) return;
+            if (amount < instance.shakeAmount && Time.unscaledTime < instance.shakeEndsAt) return;
+            instance.shakeAmount = amount;
+            instance.shakeDuration = Mathf.Max(0.01f, seconds);
+            instance.shakeEndsAt = Time.unscaledTime + seconds;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => instance = null;
+
         Camera cam;
         PlayerController player;
         Vector2 smoothedPosition;
@@ -32,6 +50,12 @@ namespace CakeDog
         void Awake()
         {
             cam = GetComponent<Camera>();
+            instance = this;
+        }
+
+        void OnDestroy()
+        {
+            if (instance == this) instance = null;
         }
 
         /// <summary>Jumps straight to the target with no smoothing (use after spawning or teleporting).</summary>
@@ -77,8 +101,17 @@ namespace CakeDog
 
         void Apply()
         {
-            float x = Mathf.Round(smoothedPosition.x * PixelsPerUnit) / PixelsPerUnit;
-            float y = Mathf.Round(smoothedPosition.y * PixelsPerUnit) / PixelsPerUnit;
+            float shakeX = 0f, shakeY = 0f;
+            if (Time.unscaledTime < shakeEndsAt)
+            {
+                // Fade the shake out, and jump by whole pixels.
+                float strength = shakeAmount * ((shakeEndsAt - Time.unscaledTime) / shakeDuration);
+                shakeX = Mathf.Round(Random.Range(-strength, strength) * PixelsPerUnit) / PixelsPerUnit;
+                shakeY = Mathf.Round(Random.Range(-strength, strength) * PixelsPerUnit) / PixelsPerUnit;
+            }
+
+            float x = Mathf.Round(smoothedPosition.x * PixelsPerUnit) / PixelsPerUnit + shakeX;
+            float y = Mathf.Round(smoothedPosition.y * PixelsPerUnit) / PixelsPerUnit + shakeY;
             transform.position = new Vector3(x, y, transform.position.z);
         }
     }

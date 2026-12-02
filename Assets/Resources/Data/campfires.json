@@ -1,0 +1,33 @@
+{
+  "levels": [
+    {
+      "level": "testroom",
+      "campfires": [
+        { "id": "test_left",  "name": "Test Room: Left Candle" },
+        { "id": "test_right", "name": "Test Room: Right Candle" }
+      ]
+    },
+    {
+      "level": "level1",
+      "campfires": [
+        { "id": "l1_picnic",    "name": "Picnic Blanket" },
+        { "id": "l1_lollipop",  "name": "Lollipop Grove" },
+        { "id": "l1_wafer",     "name": "Wafer Bridge" }
+      ]
+    },
+    {
+      "level": "level2",
+      "campfires": [
+        { "id": "l2_cave",  "name": "Cave Mouth" },
+        { "id": "l2_jelly", "name": "Jelly Falls" }
+      ]
+    },
+    {
+      "level": "level3",
+      "campfires": [
+        { "id": "l3_gate",  "name": "Castle Gate" },
+        { "id": "l3_scoop", "name": "Uncle Scoop's Corner" }
+      ]
+    }
+  ]
+}

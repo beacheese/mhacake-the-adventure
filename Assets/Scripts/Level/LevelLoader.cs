@@ -7,18 +7,32 @@ namespace CakeDog
 {
     /// <summary>
     /// Builds a level from an ASCII map in Resources/Data/levels (1 character = 1 tile = 1 world unit).
-    /// The first text line is the top row. Milestone 1b understands:
+    /// The first text line is the top row. Understood so far:
     ///   #  solid ground     =  one-way platform     H  ladder     P  player start     . or space  empty
+    ///   C  campfire   $  crumb   *  golden cherry   m  medicine   (entities, built by EntitySpawner)
+    ///   d  training dummy   z  spiky dummy   (test objects for Milestone 2)
     /// Other characters from the spec are skipped with a warning until their milestone.
     /// </summary>
     public static class LevelLoader
     {
+        /// <summary>One entity character found in the map, with its grid cell (x right, y up from the bottom row).</summary>
+        public struct Spawn
+        {
+            public char symbol;
+            public int x;
+            public int y;
+
+            /// <summary>Stable id for collected-pickup tracking: level name plus grid position.</summary>
+            public string Id(string levelName) => levelName + ":" + x + "," + y;
+        }
+
         public class Result
         {
             public GameObject root;
             public Rect bounds;
             public Vector2 playerStart;
             public bool foundStart;
+            public readonly List<Spawn> spawns = new List<Spawn>();
         }
 
         public static Result Build(string levelName, string theme, AssetCatalog catalog)
@@ -84,6 +98,15 @@ namespace CakeDog
                         case 'P':
                             result.playerStart = new Vector2(x + 0.5f, y);
                             result.foundStart = true;
+                            break;
+                        // Entities: built by EntitySpawner from the list below.
+                        case 'C':   // campfire
+                        case 'd':   // training dummy (test)
+                        case 'z':   // spiky dummy (test)
+                        case '$':   // crumb
+                        case '*':   // golden cherry
+                        case 'm':   // medicine
+                            result.spawns.Add(new Spawn { symbol = line[x], x = x, y = y });
                             break;
                         default:
                             skipped.Add(line[x]);

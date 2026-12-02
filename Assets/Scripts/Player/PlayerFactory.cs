@@ -34,7 +34,10 @@ namespace CakeDog
             var collider = go.AddComponent<BoxCollider2D>();
             collider.sharedMaterial = new PhysicsMaterial2D("NoFriction") { friction = 0f, bounciness = 0f };
 
-            return go.AddComponent<PlayerController>();
+            var controller = go.AddComponent<PlayerController>();
+            go.AddComponent<PlayerCombat>().Init(catalog);
+            go.AddComponent<PlayerHealth>();
+            return controller;
         }
     }
 }
