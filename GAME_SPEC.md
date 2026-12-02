@@ -173,7 +173,7 @@ Animations rely on **squash & stretch** (3–4 frames per animation is enough).
 | Climb | Press Up/Down while overlapping `H` to grab. 60 px/s. Jump to let go. No attacks while climbing; taking damage knocks Brownie off |
 | Drop down | Press Down (S) while standing on a one-way platform: Brownie falls straight through it (no hop). Does nothing on solid ground. At the top of a ladder, Down climbs the ladder instead |
 | Punch (Attack) | Paw punch, hitbox ~20 px ahead, 1 dmg, 2-hit combo + 0.3 s recovery. On hit: Brownie recoils back ~6 px. **Each hit on an enemy or boss gives +1 sugar** (max 9) |
-| Pogo punch | In the air, hold Down + Punch → punch downward. On hitting an enemy or boss, Brownie bounces up (≈80% of jump height) and the air dash resets. Lets the player answer "jump over the attack" with "hit on the way down" |
+| Pogo punch | In the air, hold Down + Punch → punch downward. On hitting an enemy or boss, Brownie bounces up (≈80% of jump height) and the air dash resets (the double jump does not). Lets the player answer "jump over the attack" with "hit on the way down" |
 | Shoot | **Bark wave** projectile, costs 3 sugar, 2 dmg, travels straight |
 | Sugar Heal | Hold Q on the ground: 1.0 s channel, costs 3 sugar → +1 heart. Can't move while healing; any hit cancels it and the sugar is lost. This is the core of the boss-fight rhythm (§7) |
 | Medicine | Press R on the ground: 0.5 s drink → +1 heart. Works like Estus flasks: capacity **2** (3 with the Bigger Pouch), **refilled at campfires**. Medicine pickups in levels refill 1 flask. Faster emergency heal that doesn't need sugar |

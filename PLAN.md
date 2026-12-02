@@ -132,6 +132,37 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 
 ## Status
 
-Milestone 1a is done and tested. Milestone 1b (movement, climb, camera, test room) is written and waiting for your test. Milestone 2 has not been started.
+| Milestone | State |
+|---|---|
+| 1a Tooling | **Done**, tested in Unity |
+| 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
+| 2 Combat core | **Next**, not started |
+| 3 to 8 | Not started |
 
-Notes from 1b: the player is built from code (`PlayerFactory`) instead of a prefab, so `PrefabGenerator` is not needed yet. Ladders are one trigger box per vertical run instead of a trigger tilemap, because the climb code needs each ladder's top and bottom. A ladder with a `=` directly above it reaches up through that platform. Player scripts are `PlayerState`, `PlayerController` and `PlayerFactory`; tuning lives in `Tuning` and `Resources/Data/tuning.json`.
+### Done in Milestone 1a
+- `Tools > Cake Dog > Build All`: project setup (title, 1280x720 window, folders, TextMeshPro essentials), layers, placeholder art, sprite import, animators, tiles, asset catalog, dev scenes, and a font metadata fix for the TextMesh Pro `LiberationSans.ttf` warning.
+- Managers: `GameState` (with campfire snapshot and retry-surviving progress), `GameTimer` with the F3 overlay, `SceneFlow` fade, `AudioManager`, and all input actions including F and G.
+- AnimPreview scene for checking every animation.
+
+### Done in Milestone 1b
+- Brownie: walk, jump with coyote time and jump buffer, dash (0.6 s cooldown, one air dash, invincible), ladder climbing, and all 14 animation states (combat ones are placeholders on debug keys 1–8).
+- Pixel Perfect camera follow with look-ahead and level bounds.
+- ASCII level loader for `#`, `=`, `H` and `P`, plus the TestRoom scene and map.
+
+### Changed from your playtest feedback
+- **Jump:** fixed height (52 px) plus a **double jump** (42 px, 80% of a jump) instead of hold-for-higher. The spec (§2, §5) is updated.
+- **Pink platforms:** 3 px strip. Standing, landing and dropping through them are handled in code, not by physics, which fixed the slow sinking, the blinking after a dash, and getting stuck against a tile beside a platform. A landing assist lifts Brownie on when his feet are up to about 5 px inside the strip.
+- **Drop down:** tap S on a pink platform to fall straight through it, with no hop. It does nothing on solid ground and climbs down at a ladder top.
+- **Ladders:** the art reaches up behind the pink strip, and the grab zone is narrowed to the rails, with Brownie needing to be roughly in front of the ladder.
+- **Test room:** the zig-zag pink platforms are 3 tiles (48 px) apart.
+- **Ladder rule kept as is:** every ladder needs a `=` directly above its top tile (documented in `README_SETUP.md`).
+
+### Notes for later milestones
+- Brownie is built in code (`PlayerFactory`), not a prefab, so `PrefabGenerator` isn't needed yet.
+- Ladders are one trigger box per vertical run, and pink platforms are trigger boxes, not trigger tilemaps.
+- Physics ignores pink platforms, so **enemies in Milestone 3 need the same platform check** as Brownie.
+- The test room was built for the old jump. Levels 1–3 will be sized around the double jump.
+- Player scripts: `PlayerState`, `PlayerController`, `PlayerFactory`. Tuning: `Tuning` and `Resources/Data/tuning.json`.
+
+### Next: Milestone 2, combat core
+Punch (2-hit combo, recoil, pogo), shoot (bark wave), sugar, Sugar Heal, medicine flasks, hurt and death, campfires (light, rest, refill, save, enemy respawn), Defeat Screen with retry, the HUD, and a training dummy to hit in the test room. Decided: a pogo resets the air dash only, not the double jump.
