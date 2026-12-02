@@ -21,7 +21,7 @@ Based on the latest `GAME_SPEC.md` (CSC265 final). Section numbers (§) refer to
 | **1a** | `Tools > Cake Dog > Build All` (project setup, layers, placeholder art, sprite import, animators, asset catalog, animation-preview test scene), managers, input. **Stop here for your test.** | Run Build All; open the preview scene and step through all 14 Brownie animations; check the timer, F3 overlay and fade |
 | **1b** | Brownie movement and climb, Pixel Perfect Camera follow with level bounds, all animation states, ASCII test room. **Stop here for your test.** | Move, jump, dash and climb in the test room |
 | 2 | Punch, pogo, shoot, sugar, medicine flasks, hurt and death, campfires (light, rest, refill, save, enemy respawn), Defeat Screen and retry, HUD, training dummy | Rest, die, retry; confirm state is restored and the dummy respawns |
-| 3 | Ant, bee, beetle; prefabs, Tile Palette and **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
+| 3 | **3a** (stop for your test): 45° slopes, ant, bee, beetle in the test room. **3b**: prefabs, Tile Palette and **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
 | 4 | Chocolate Cave and Castle Approach zones, hazards, bounce pads, melting platforms, ropes, rat guard, 2 one-way shortcuts, castle door; the **Castle Hall** scene with the Gummy Bear | Climb the whole Outdoor map; one-button test on the elite |
 | 5 | Uncle Scoop and the shop in the Castle Hall, the **Boss Room** scene, King Cheddar; then Uncle Scoop's pity stock | Both phases, stagger, heal windows; each pity tier using a debug key for boss deaths |
 | 6 | Main menu (Continue, New Game, How to Play, Quit), pause, **save to disk (§15)**, 3 cutscenes, Win Screen, transitions, Build Settings, campfire fast travel (Outdoor and Castle Hall), Assist Mode with the "+3 boss deaths" button | Full run from menu to credits; quit and Continue; travel between campfires; F9 level select |
@@ -145,7 +145,7 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 | 1a Tooling | **Done**, tested in Unity |
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
-| 3 Enemies + Outdoor part 1 | **Next**: plan rewritten for the new spec (see "Next: Milestone 3" below), waiting for your OK; no code yet |
+| 3 Enemies + Outdoor part 1 | **Next**: plan approved (zone-by-zone baking, slopes, castle door top-left, see "Next: Milestone 3" below); split into 3a (test room) and 3b (Outdoor); no code yet |
 | 4 to 8 | Not started |
 
 ### Done in Milestone 1a
@@ -226,12 +226,30 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 - Milestone 3 bakes **Cookie Meadow** only. In Milestone 4 I fill in the Cave and Approach parts of `outdoor.txt` and you bake those two zones into the same scene, keeping your Meadow edits. Rule for the team: don't paint inside a zone that hasn't been baked yet.
 - The Castle Hall and Boss Room drafts are one zone each and get baked in Milestones 4 and 5.
 
-**Build order** (each step compiles on its own):
-1. Shared enemy pieces: `EnemyBase`, `GroundProbe` (pink-platform-aware ground check shared with Brownie), hit-flash shader, crumb drops, `DifficultyConfig`.
-2. Soldier Ant, Mercenary Bee, Bitter Beetle (+ `CoffeeBean`), tried first in the test room (`a`, `b`, `t`).
-3. Prefabs for every entity, the generated Tile Palette, and the runtime switch from "build from text" to "read the scene" (`LevelRuntime`, `PlayerStart`, `CameraBounds`).
-4. Zone triggers: title card on first entry, ambient switch, difficulty for the enemies inside the zone.
-5. `LevelBaker` and the `Outdoor` scene; Cookie Meadow drafted, baked, playtested and tuned.
+**Build order, in two parts with a stop between them** (each step compiles on its own):
+
+*3a — in the test room. **Stop here for your test** before slopes are used in the Outdoor map.*
+1. **Slopes:** 45° slope tiles, Brownie on slopes, and a slope section in the test room (details below).
+2. Shared enemy pieces: `EnemyBase`, `GroundProbe` (ground check aware of pink platforms and slopes, shared with Brownie), hit-flash shader, crumb drops, `DifficultyConfig`.
+3. Soldier Ant (including walking over the test-room slopes), Mercenary Bee, Bitter Beetle (+ `CoffeeBean`), tried in the test room (`a`, `b`, `t`).
+
+*3b — prefabs, baking and Cookie Meadow, after your OK on 3a.*
+
+4. Prefabs for every entity, the generated Tile Palette (slope tiles included), and the runtime switch from "build from text" to "read the scene" (`LevelRuntime`, `PlayerStart`, `CameraBounds`).
+5. Zone triggers: title card on first entry, ambient switch, difficulty for the enemies inside the zone.
+6. `LevelBaker` and the `Outdoor` scene; Cookie Meadow drafted, baked, playtested and tuned.
+
+**Slopes (45° only)**
+- **Tiles:** two shapes, `/` (rising to the right) and `\` (rising to the left), drawn per theme (meadow, cave, castle). Each tile's sprite has a triangle physics shape and the tile uses it as its collider, so slopes merge into the same solid collider as `#` tiles. `TileGenerator` makes them, the Tile Palette includes them, and the ASCII drafts and test room use `/` and `\`.
+- **Brownie:**
+  - Standing still on a slope: no sliding (gravity and speed are held while grounded on a slope with no input).
+  - Walking: the same speed up and down, moving along the slope surface rather than horizontally.
+  - Running down: kept glued to the surface by snapping down to the slope each step (no bouncing off), also over the corner where flat ground turns into a downward slope. Jumping or dashing off a ramp turns the snap off.
+  - Grounded on a slope counts for jumping, the double-jump refill and coyote time, like flat ground.
+  - Dash follows the slope surface up or down.
+  - Edge cases checked: slope meeting a flat floor at the top and bottom, a slope ending at a ledge, a slope ending at a wall, and a pink platform next to a slope.
+- **Ants:** walk along slopes; they turn only at real walls (a surface steeper than 45°) and real ledges (no ground within one tile down ahead, measured along the slope).
+- **Test room:** a new slope section — a hill (up, flat top, down), a valley (down then up), a long slope down into a wall, a slope ending at a ledge, and a slope with an ant patrolling over it. I'll widen the room to fit rather than squeeze it into the existing part.
 
 **New and changed files**
 - `Scripts/Enemies/`: `EnemyBase`, `SoldierAnt`, `MercenaryBee`, `BitterBeetle`, `CoffeeBean`, `DropTable`.
@@ -258,7 +276,11 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 **Zones and `difficulty.json`.** Keys `meadow` (speed and attack rate ×0.8, telegraph 0.5 s), `cave` (×0.9, 0.45 s), `approach` (×1.0, 0.4 s), `castle_hall` (×1.0, 0.4 s). An enemy uses the values of the zone it was placed in. Entering a zone for the first time shows its title card for ~2 s ("COOKIE MEADOW") and switches the ambient loop; the zones already seen are remembered for the rest of the run.
 
 **Outdoor map and Cookie Meadow (target ~5 min first-time)**
-- Whole map ~200 × 100 tiles as a switchback: Meadow along the bottom (left to right), Cave through the cliff in the middle (right to left), Approach along the top cliffs (left to right) to the castle door. The main path always leads up.
+- Whole map ~200 × 100 tiles as a switchback, with the **castle door at the top-left** like the sketch:
+  - Meadow along the bottom, left to right (y 0–34).
+  - At the right end, a climb into the cliff; the Cave runs right to left through the middle (y 34–66) and comes out on the left side.
+  - The Approach (y 66–100) goes right along the lower cliffs and up, doubles back left along the top cliffs, and ends with the long vertical climb under bee fire at the top-left, up to the castle door.
+  - The main path always leads up. These rectangles go into the `@zone` header now; the Cave and Approach are carved in Milestone 4. If the Approach turns out too long for its ~3 min target, the door moves to the top-right and the double-back is dropped.
 - Meadow, in order:
   1. *Picnic Blanket* at the start. Signs: move, jump and double jump. A short tutorial ladder.
   2. Punch section: single ants on flat ground, then an ant in a dip for the auto-pogo sign.
@@ -277,6 +299,7 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 - **Forgiving defaults:** generous telegraphs, bees swoop at where Brownie *was*, and enemies over pits are placed so a missed pogo lands on ground.
 
 **How Milestone 3 will be tested**
-- Test room: each enemy alone (hit, flash, knockback, death, crumbs, telegraph); resting is blocked near them; dummies still work.
-- Editor: Build All makes the prefabs and the Tile Palette and never touches an existing Outdoor scene; Bake → Cookie Meadow fills the scene; paint a few tiles (solid, pink platform, ladder) and drag in an ant and a campfire, then press Play: they all work.
-- Cookie Meadow: play it start to the cliff with F3 on; report the time (target ~5 min) and crumbs (target ~150); the title card shows once; rest is blocked near enemies; dying sends you to the last candle with pickups as they were at that rest.
+- **3a, test room slopes:** stand still on a slope (no slide); walk up and down (same speed); run down without bouncing, including off the top corner; jump and coyote-jump from a slope; dash up and down a slope; slope into a wall and off a ledge; the ant walks over the hill and turns only at the wall and ledge.
+- **3a, test room enemies:** each enemy alone (hit, flash, knockback, death, crumbs, telegraph); resting is blocked near them; dummies still work.
+- **3b, editor:** Build All makes the prefabs and the Tile Palette and never touches an existing Outdoor scene; Bake → Cookie Meadow fills the scene; paint a few tiles (solid, slope, pink platform, ladder) and drag in an ant and a campfire, then press Play: they all work.
+- **3b, Cookie Meadow:** play it start to the cliff with F3 on; report the time (target ~5 min) and crumbs (target ~150); the title card shows once; rest is blocked near enemies; dying sends you to the last candle with pickups as they were at that rest.
