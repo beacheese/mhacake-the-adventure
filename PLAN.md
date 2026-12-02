@@ -21,10 +21,10 @@ Based on the latest `GAME_SPEC.md` (CSC265 final). Section numbers (§) refer to
 | **1a** | `Tools > Cake Dog > Build All` (project setup, layers, placeholder art, sprite import, animators, asset catalog, animation-preview test scene), managers, input. **Stop here for your test.** | Run Build All; open the preview scene and step through all 14 Brownie animations; check the timer, F3 overlay and fade |
 | **1b** | Brownie movement and climb, Pixel Perfect Camera follow with level bounds, all animation states, ASCII test room. **Stop here for your test.** | Move, jump, dash and climb in the test room |
 | 2 | Punch, pogo, shoot, sugar, medicine flasks, hurt and death, campfires (light, rest, refill, save, enemy respawn), Defeat Screen and retry, HUD, training dummy | Rest, die, retry; confirm state is restored and the dummy respawns |
-| 3 | Enemy base, ant, bee, beetle, full loader, difficulty config, Level 1 and tutorial signs | Play Level 1, time it with F3, check crumbs per run; resting is blocked near enemies |
-| 4 | Hazards, bounce pads, melting platforms, rope climbing, Level 2, Gummy Bear | One-button test on the elite |
-| 5 | Rat guard, Level 3, safe room, shop, King Cheddar; then Uncle Scoop's pity stock | Both phases, stagger, heal windows; each pity tier using a debug key for boss deaths |
-| 6 | Main menu (Continue, New Game, How to Play, Quit), pause, **save to disk (§15)**, 3 cutscenes, Win Screen, transitions, Build Settings, campfire fast travel, Assist Mode with the "+3 boss deaths" button | Full run from menu to credits; quit and Continue; travel between campfires; F9 level select |
+| 3 | Ant, bee, beetle; prefabs, Tile Palette and **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
+| 4 | Chocolate Cave and Castle Approach zones, hazards, bounce pads, melting platforms, ropes, rat guard, 2 one-way shortcuts, castle door; the **Castle Hall** scene with the Gummy Bear | Climb the whole Outdoor map; one-button test on the elite |
+| 5 | Uncle Scoop and the shop in the Castle Hall, the **Boss Room** scene, King Cheddar; then Uncle Scoop's pity stock | Both phases, stagger, heal windows; each pity tier using a debug key for boss deaths |
+| 6 | Main menu (Continue, New Game, How to Play, Quit), pause, **save to disk (§15)**, 3 cutscenes, Win Screen, transitions, Build Settings, campfire fast travel (Outdoor and Castle Hall), Assist Mode with the "+3 boss deaths" button | Full run from menu to credits; quit and Continue; travel between campfires; F9 level select |
 | 7 | Ambient, SFX, music with fight-layer crossfade and boss music | Each area and fight transition |
 | 8 | Polish, acceptance tests (§4, §7), Assist Mode check, playtime report, Windows build | Spec checklist (§0) on the build |
 
@@ -46,9 +46,13 @@ SFX calls go in as each feature is built and stay silent until Milestone 7. Test
 | Medicine flasks and refill pickups | §5 | 2 |
 | `campfires.json` | §2, §5 | 2 |
 | Bigger Pouch replaces buying medicine | §8 | 5 |
-| King Cheddar: 70 HP, 2-heart phase 2 attacks | §7 | 5 |
-| Level 3 enemy speed ×1.3 | §6 | 5 |
-| Crumb balance: about 150 per full Level 1 run | §8 | 3 (drops), 5 (prices) |
+| King Cheddar: 70 HP, 2-heart phase 2 attacks, Boss Room 48 × 18 with following camera | §7 | 5 |
+| Zone difficulty: Meadow ×0.8 / 0.5 s, Cave ×0.9 / 0.45 s, Approach ×1.0 / 0.4 s, Castle Hall ×1.0 / 0.4 s | §6 | 3 (system + Meadow), 4 (Cave, Approach, Hall) |
+| Crumb balance: about 150 per Cookie Meadow run, about 350 for the whole Outdoor map | §8 | 3 (drops), 4 (rest of Outdoor), 5 (prices) |
+| Visual level editing: Tile Palette, entity prefabs, Bake ASCII Level to Scene, Build All never overwrites a gameplay scene | §3 | 3 |
+| Zone triggers: title card, ambient, difficulty | §6 | 3 |
+| 2 one-way shortcuts, castle door | §6 | 4 |
+| Uncle Scoop in the Castle Hall beside the throne-room doors | §8 | 5 |
 | Pity stock: Glove, Jelly Bomb, Cream Shield, Meteor Sprinkle, half price, "!" marker, HUD icons | §8, §12 | 5, after the fight works |
 | Main menu: Continue, New Game with overwrite confirm | §9 | 6 |
 | Save to disk | §15 | 6 |
@@ -75,9 +79,10 @@ Assets/
                 CoffeeBean, DropTable
     Bosses/     BossBase, GummyBear, KingCheddar, BossAttacks, CheeseWheel,
                 CheeseChunk, Shockwave, FloorMarker, ArenaController
-    Level/      GameCamera (1a), CameraFollow, LevelLoader, LevelBootstrap, DifficultyConfig,
-                Campfire, EnemySpawner, Pickup, Hazard, BouncePad, MeltingPlatform,
-                LockedGate, TutorialSign, LevelExit, Merchant, SafeRoomZone
+    Level/      GameCamera (1a), CameraFollow, LevelLoader, LevelBootstrap, LevelRuntime,
+                DifficultyConfig, ZoneTrigger, PlayerStart, CameraBounds, GroundProbe,
+                Campfire, Pickup, Hazard, BouncePad, MeltingPlatform, LockedGate,
+                Shortcut, TutorialSign, SceneDoor, Merchant
     UI/         DebugOverlay (1a), UIFactory, HUD, BossHealthBar, Popup, CandleLitBanner,
                 RestMenu, TravelMenu, MainMenu, ConfirmDialog, HowToPlay, PauseMenu,
                 LevelSelect, ShopUI, DefeatScreen, WinScreen
@@ -85,16 +90,19 @@ Assets/
   Editor/       BuildAll, ArtCatalog, EditorUtil, ProjectSetup, LayerSetup, PlaceholderArt,
                 SpriteImportSetup, AnimatorGenerator, CatalogGenerator,
                 SceneGenerator                                                  (1a)
-                TileGenerator, PrefabGenerator                                  (1b and later)
-  Scenes/       Dev/AnimPreview (1a); MainMenu, Level1, Level2, Level3, Cutscene,
-                DefeatScreen, WinScreen (later, generated)
-  Prefabs/      (generated)
+                TileGenerator (1b), PrefabGenerator, PaletteGenerator, LevelBaker (3)
+  Scenes/       Dev/AnimPreview, Dev/TestRoom; MainMenu, Outdoor, CastleHall, BossRoom,
+                Cutscene, DefeatScreen, WinScreen (generated once; gameplay scenes are
+                then edited by hand and never overwritten by Build All)
+  Shaders/      SpriteFlash.shader (3)
+  Prefabs/      (generated: entities to drag into scenes)
   Art/          Sprites/<Character>/, Sprites/Objects/, Animations/<Character>/,
                 Tiles/, UI/, Panels/
   Audio/        Ambient/, Music/, SFX/
   Resources/
     AssetCatalog.asset                                                 (generated)
-    Data/       levels/level1.txt, levels/level2.txt, levels/level3.txt,
+    Data/       levels/testroom.txt, levels/outdoor.txt, levels/castle_hall.txt,
+                levels/boss_room.txt (drafts),
                 cutscenes/intro.json, cutscenes/boss_intro.json, cutscenes/ending.json,
                 tuning.json, difficulty.json, shop.json, signs.json, campfires.json,
                 strings.json, credits.json
@@ -106,7 +114,7 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 
 | # | Issue | Status |
 |---|---|---|
-| 1 | Playtime too close to the limit | **Fixed in the spec:** L1 ~5, L2 ~7, L3 ~5, boss 3–4 min; aim for 18–20 minutes before retries |
+| 1 | Playtime too close to the limit | **Fixed in the spec:** Outdoor ~13 min (meadow 5, cave 5, approach 3), Castle Hall 2–3, boss 3–4; aim for 18–20 minutes before retries |
 | 2 | Phase 2 heal window: a 30% cut to Retreat & Toss gives 1.05 s, under the required 1.3 s | Retreat & Toss keeps its 1.5 s window in phase 2 |
 | 3 | Dash covers about 40 px, a wide boss can't be passed | Boss damage boxes may be narrower than the sprite. **If they look much smaller in playtests, increase dash distance instead of shrinking them further.** |
 | 4 | Boss "open up" windows | Bosses can be hit at any time except during the roar; attack pressure makes hitting outside punish windows risky |
@@ -120,13 +128,13 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 - **Art safety:** the placeholder generator only creates missing PNGs and never overwrites real art.
 - **Sprite strips:** frames are square, so frame width equals the PNG height. 16×16 for most characters, 32×32 for the bears, King Cheddar and Uncle Scoop. Characters use a bottom-center pivot; objects use a center pivot.
 - **Audio:** a generated catalog references the clips in `Assets/Audio` by file name; re-run `Build All` after adding files.
-- **Level maps:** a few extra map characters mark arena bounds and the safe-room zone.
-- **Level starts:** Picnic Blanket, Cave Mouth and Castle Gate sit at the player start, so arriving lights them and saves.
-- **Safe room:** the campfire is on the path before Uncle Scoop, so it is lit before any purchase. Their interact ranges don't overlap.
+- **Level maps:** a few extra map characters mark arena bounds; zones are rectangles declared in the draft's header (see Milestone 3).
+- **Scene starts:** Picnic Blanket sits at the Outdoor start and Castle Gate just inside the Castle Hall entrance, so arriving lights them and saves.
+- **Castle Hall:** Castle Gate is on the path before the Gummy Bear and Uncle Scoop, so it is lit before any purchase. Their interact ranges don't overlap.
 - **Shop:** the flask from Bigger Pouch arrives filled. Half price rounds up (Peppermint costs 2 cherries).
 - **Pity items:** pogo counts as a punch for the Glove. Thrown Jelly Bombs are saved at once. A hit blocked by the Shield does no damage or knockback and doesn't cancel healing.
 - **Meteor:** the once-per-attempt use is spent only when the meteor falls. It can't be started during the roar, and it staggers once and resets the stagger counter.
-- **Boss intro:** Level 3 reloads at the arena after the cutscene. The "seen" flag survives retries, so it doesn't replay.
+- **Boss intro:** the Boss Room loads after the cutscene. The "seen" flag survives retries, so it doesn't replay.
 - **Save timing (my addition, say no to drop it):** besides rest, shop close and level start, the game also saves when `bossDeaths` changes, so quitting from the Defeat Screen doesn't lose a death.
 - **Iris wipe:** the optional circular transition is left for Milestone 8; the fade comes first.
 
@@ -137,7 +145,7 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 | 1a Tooling | **Done**, tested in Unity |
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
-| 3 Enemies + Level 1 | **Next**: plan prepared (see "Next: Milestone 3" below), no code yet |
+| 3 Enemies + Outdoor part 1 | **Next**: plan rewritten for the new spec (see "Next: Milestone 3" below), waiting for your OK; no code yet |
 | 4 to 8 | Not started |
 
 ### Done in Milestone 1a
@@ -198,57 +206,77 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 ### Notes for Milestone 3
 - Real enemies implement `IDamageable` and `IRespawnable` and register with `EnemyRegistry`, like `TrainingDummy`. They set `BlocksRest` and `IsAggroed`, so rest blocking and the fight-music layer work.
 - Enemies need the same pink-platform check as Brownie (physics ignores those platforms).
-- Each enemy's white hit-flash needs a shader or material approach, because their sprites are animated (the dummy just tints a white box).
-- Healing now comes only from flasks (2 per rest; medicine pickups: 2 in Level 1, 1 in Level 2, 0 in Level 3), so enemy damage and pickup placement should be tuned with that in mind.
-- Pogo now refills the double jump and air dash, so bees and beetles placed over gaps can be used as stepping stones; place them with that in mind.
-- `d` and `z` are test-only map characters; keep them out of Levels 1–3.
+- Each enemy's white hit-flash needs a shader, because their sprites are animated (the dummy just tints a white box).
+- Healing comes only from flasks (2 per rest; 3 medicine pickups in the whole Outdoor map, none inside the castle), so enemy damage and pickup placement are tuned with that in mind.
+- Pogo refills the double jump and air dash, so enemies over gaps work as stepping stones.
+- `d` and `z` are test-only map characters; keep them out of the real scenes.
 
-### Next: Milestone 3, enemies + Level 1 (Easy) — prepared, not started
+### Next: Milestone 3, enemies + Outdoor part 1 — plan for the new spec, not started
+
+**What changes from the old plan.** Levels are no longer built from ASCII every time you press Play. A draft is **baked once** into a real scene (painted Tilemaps + prefab instances), and from then on the team edits that scene in Unity with the Tile Palette and the prefabs. That means:
+- Every entity (campfire, sign, pickup, enemy, player start, zone, door) becomes a **prefab** with its settings in Inspector fields, made by a new `PrefabGenerator`. Re-running Build All updates the prefab assets in place (same GUID), so instances in scenes keep working.
+- At runtime, `LevelRuntime` reads whatever is in the scene instead of a text file. Pink-platform strips and ladder climb zones are built on Play **from the painted tiles**, with the same rules as now, so painting `oneway` or `ladder` tiles just works.
+- The current runtime classes (`Campfire.Spawn`, `Pickup.Spawn`, `TrainingDummy.Spawn`) become plain components that set themselves up in `Awake`, so they work both as placed prefabs and when spawned.
+- The **test room stays a runtime ASCII sandbox** (quick for me to change), but it spawns the same prefabs, so there is only one version of each entity.
+
+**Baking zone by zone (my proposal, the main thing to OK).** After a scene is baked it is the source of truth and I can't edit scene files, so a single bake of the whole Outdoor map in Milestone 3 would leave me no way to add the Cave and Approach in Milestone 4 without wiping your edits. So:
+- `levels/outdoor.txt` is the full 200 × 100 draft. A header at the top declares each zone as a rectangle, for example `@zone meadow 0 0 200 34 "COOKIE MEADOW" ambient_meadow meadow` (id, x, y, width, height, title, ambient, difficulty key).
+- `Tools > Cake Dog > Bake ASCII Level to Scene` offers **one zone at a time**. Baking a zone only touches that zone's rectangle in the tilemaps and its own `Zone_<id>` object (entities are parented under it). Other zones are left alone.
+- Re-baking a zone that is already baked asks first ("this replaces hand edits in Cookie Meadow").
+- Milestone 3 bakes **Cookie Meadow** only. In Milestone 4 I fill in the Cave and Approach parts of `outdoor.txt` and you bake those two zones into the same scene, keeping your Meadow edits. Rule for the team: don't paint inside a zone that hasn't been baked yet.
+- The Castle Hall and Boss Room drafts are one zone each and get baked in Milestones 4 and 5.
 
 **Build order** (each step compiles on its own):
-1. Shared enemy pieces: `EnemyBase`, ground and platform check shared with Brownie, hit-flash shader, crumb drops, difficulty values.
-2. Soldier Ant, Mercenary Bee, Bitter Beetle (+ `CoffeeBean`), each added to the test room first (`a`, `b`, `t`) so they can be tried before Level 1 exists.
-3. Loader: `a b t`, tutorial signs `S`, level exit `D`, pits.
-4. `Level1` scene and `level1.txt`, then playtest and tune.
+1. Shared enemy pieces: `EnemyBase`, `GroundProbe` (pink-platform-aware ground check shared with Brownie), hit-flash shader, crumb drops, `DifficultyConfig`.
+2. Soldier Ant, Mercenary Bee, Bitter Beetle (+ `CoffeeBean`), tried first in the test room (`a`, `b`, `t`).
+3. Prefabs for every entity, the generated Tile Palette, and the runtime switch from "build from text" to "read the scene" (`LevelRuntime`, `PlayerStart`, `CameraBounds`).
+4. Zone triggers: title card on first entry, ambient switch, difficulty for the enemies inside the zone.
+5. `LevelBaker` and the `Outdoor` scene; Cookie Meadow drafted, baked, playtested and tuned.
 
-**New files**
+**New and changed files**
 - `Scripts/Enemies/`: `EnemyBase`, `SoldierAnt`, `MercenaryBee`, `BitterBeetle`, `CoffeeBean`, `DropTable`.
-- `Scripts/Level/`: `DifficultyConfig`, `TutorialSign`, `LevelExit`, `GroundProbe` (the pink-platform-aware ground check, pulled out of `PlayerController` so enemies use the same rules).
+- `Scripts/Level/`: `LevelRuntime`, `PlayerStart`, `CameraBounds`, `ZoneTrigger`, `DifficultyConfig`, `GroundProbe`, `TutorialSign`, `Hazard` (pits); `LevelBootstrap` handles both baked scenes and the ASCII test room.
 - `Shaders/SpriteFlash.shader`: unlit sprite shader with a "flash to white" amount (a plain text file, not a Unity YAML asset).
-- Data: `difficulty.json`, `signs.json`, `levels/level1.txt`.
-- Editor: `SceneGenerator` makes `Assets/Scenes/Level1.unity` with `LevelBootstrap` set to `level1` / meadow theme; `ArtCatalog` gets placeholder `sign` and `exit` objects.
+- Editor: `PrefabGenerator` (entity prefabs into `Assets/Prefabs/`), `PaletteGenerator` (Tile Palette with every tile), `LevelBaker` (menu `Bake ASCII Level to Scene`). `SceneGenerator` creates `Outdoor`, `CastleHall` and `BossRoom` **only if they don't exist** and never overwrites them; it also switches Build Settings to the new scene names.
+- Data: `levels/outdoor.txt` (Meadow filled in, Cave and Approach left as solid rock to be carved in Milestone 4), `difficulty.json`, `signs.json`, `campfires.json` with the new names (Picnic Blanket, Lollipop Grove, Jelly Falls, Cliffside Perch; Castle Gate).
+- `ArtCatalog`: placeholder `sign` object.
 
-**Enemies (spec §7, Level 1 values from §6)**
+**Per-instance data in the Inspector (spec §3).** Campfire id and name, sign text and zone settings live on each instance. The baker fills them from `campfires.json` and `signs.json`, so the drafts and the data files stay the starting point. Pickup ids come from the scene name plus the tile the pickup sits on, so pickups dragged in by hand get stable ids too. Duplicate campfire ids are reported in the Console on Play.
 
-| | HP | Behaviour | Telegraph | Crumbs |
+**Enemies (spec §7; Meadow values from §6)**
+
+| | HP | Behaviour | Telegraph (Meadow) | Crumbs |
 |---|---|---|---|---|
 | Soldier Ant | 2 | Patrols, turns at walls and ledges (and pink-platform edges), contact damage 1 | none (contact only) | 3 |
-| Mercenary Bee | 2 | Sine-wave hover around its spawn; when Brownie is near, flashes and swoops at where he was, then flies back | 0.5 s flash in Level 1 | 4 |
-| Bitter Beetle | 3 | Stationary turret; when Brownie is in range, glows, then fires a coffee bean straight at him every 2 s | 0.5 s glow in Level 1 | 5 |
+| Mercenary Bee | 2 | Sine-wave hover around its spawn; when Brownie is near, flashes and swoops at where he was, then flies back | 0.5 s flash | 4 |
+| Bitter Beetle | 3 | Stationary turret; when Brownie is in range, glows, then fires a coffee bean straight at him every 2 s | 0.45 s glow (Cave) | 5 |
 
-- All enemies: white hit-flash, small knockback on hit, a puff on death, crumbs pop out and fly to Brownie (no hunting for them). Contact damage 1.
-- Aggro: an enemy is aggroed while Brownie is within ~6 tiles and it is attacking or chasing. Aggroed or within 8 tiles blocks resting (already built). Two or more aggroed enemies switch on the fight-music layer (`AudioManager.SetFightMode`), silent until audio arrives in Milestone 7.
-- Beetles are built and tested now but first placed in Level 2, because the spec lists only ants and bees for Level 1.
+- All enemies: white hit-flash, small knockback on hit, a puff on death, crumbs pop out and fly to Brownie. Contact damage 1.
+- Aggro: aggroed while Brownie is within ~6 tiles and it is attacking or chasing. Aggroed or within 8 tiles blocks resting (already built). Two or more aggroed enemies switch on the fight-music layer, silent until Milestone 7.
+- Beetles are built and tested now but first placed in the Chocolate Cave (Milestone 4); the Meadow has only ants and bees.
 
-**`difficulty.json`** (per level): speed ×0.8 / 1.0 / 1.3, attack rate ×0.8 / 1.0 / 1.3, telegraph 0.5 / 0.4 / 0.3 s. Enemies read their level's values when spawned.
+**Zones and `difficulty.json`.** Keys `meadow` (speed and attack rate ×0.8, telegraph 0.5 s), `cave` (×0.9, 0.45 s), `approach` (×1.0, 0.4 s), `castle_hall` (×1.0, 0.4 s). An enemy uses the values of the zone it was placed in. Entering a zone for the first time shows its title card for ~2 s ("COOKIE MEADOW") and switches the ambient loop; the zones already seen are remembered for the rest of the run.
 
-**Level 1 — Cookie Meadow (~400 tiles wide, target ~5 min first-time)**
-1. *Picnic Blanket* (campfire at the start). Signs: move, jump and double jump. Short tutorial ladder.
-2. Punch section: single ants on flat ground, then an ant in a dip to teach the auto-pogo.
-3. *Lollipop Grove* campfire. Signs: shoot, medicine. First bees, one at a time; a medicine pickup.
-4. Dash and climb section: small pits to dash across, a taller ladder; an ant over a gap as a pogo stepping stone (pogo refills the double jump and dash).
-5. *Wafer Bridge* campfire. Sign: resting at a campfire. A few pits, ants and bees mostly alone; the second medicine pickup.
-6. Exit `D`.
-- Golden cherries: 2, each off the main path (one up a side ladder, one below a drop you climb back out of).
-- Crumbs: about 20 enemies × ~3.5 + ~40 crumb pickups × 2 ≈ 150 per full run (spec §8 anchor).
-- Signs (from `signs.json`): move, jump, punch, pogo, shoot, dash, climb, medicine, campfire. Each sign shows its text in a box while Brownie stands near it.
+**Outdoor map and Cookie Meadow (target ~5 min first-time)**
+- Whole map ~200 × 100 tiles as a switchback: Meadow along the bottom (left to right), Cave through the cliff in the middle (right to left), Approach along the top cliffs (left to right) to the castle door. The main path always leads up.
+- Meadow, in order:
+  1. *Picnic Blanket* at the start. Signs: move, jump and double jump. A short tutorial ladder.
+  2. Punch section: single ants on flat ground, then an ant in a dip for the auto-pogo sign.
+  3. *Lollipop Grove*. Signs: shoot, medicine. First bees, one at a time; the Meadow's medicine pickup.
+  4. Dash and climb: small pits to dash across, a taller ladder, an ant over a gap as a pogo stepping stone. Sign: dash, climb.
+  5. Sign: campfire resting (next to Lollipop Grove, so it can be tried at once).
+  6. The climb up into the cliff, where the Cave entrance will be (blocked until Milestone 4).
+- Golden cherries: 2 of the Outdoor's 4, each in a side branch. Medicine pickups: 1 of the Outdoor's 3.
+- Crumbs: about 20 enemies × ~3.5 + ~40 crumb pickups × 2 ≈ 150 per Meadow run (spec §8 anchor).
 
 **Decisions I'll use unless you say otherwise**
-- **Pits:** falling into a pit costs 1 heart and puts Brownie back on the last safe ground he stood on (same rule the spec gives spikes and the chocolate river). Falling no longer sends him back to the campfire.
-- **Level exit before Level 2 exists:** touching `D` plays yay and shows "Cookie Meadow cleared!"; it loads Level 2 from Milestone 4 on.
-- **Forgiving defaults:** generous telegraphs, bees swoop at where Brownie *was* (so moving dodges them), and enemies over pits are placed so a missed pogo lands on ground, not in the pit.
-- The test room stays as the sandbox: one ant, bee and beetle get added next to the dummies.
+- **Pits:** falling into a pit costs 1 heart and puts Brownie back on the last safe ground he stood on (same rule as spikes and the chocolate river). A `Pit` hazard prefab marks pit bottoms, since in a tall map "falling off the bottom" only happens at the very bottom.
+- **Zones from the draft:** zone triggers come from the `@zone` rectangles in the draft header, so the `Z` character isn't needed in drafts; the zone prefab can still be dragged in and resized by hand.
+- **Camera:** follows inside the bounds of the painted tiles; a `CameraBounds` object can override them for a room.
+- **Brownie** stays built in code at the `PlayerStart` marker (no player prefab needed).
+- **Forgiving defaults:** generous telegraphs, bees swoop at where Brownie *was*, and enemies over pits are placed so a missed pogo lands on ground.
 
 **How Milestone 3 will be tested**
-- Test room: each enemy alone (hit, flash, knockback, death, crumbs, its telegraph); resting is blocked near them; dummies still work.
-- Level 1: play start to exit with F3 on; report the time (target ~5 min) and crumbs collected (target ~150); rest blocked near enemies; dying sends you to the last candle with pickups restored as at that rest.
+- Test room: each enemy alone (hit, flash, knockback, death, crumbs, telegraph); resting is blocked near them; dummies still work.
+- Editor: Build All makes the prefabs and the Tile Palette and never touches an existing Outdoor scene; Bake → Cookie Meadow fills the scene; paint a few tiles (solid, pink platform, ladder) and drag in an ant and a campfire, then press Play: they all work.
+- Cookie Meadow: play it start to the cliff with F3 on; report the time (target ~5 min) and crumbs (target ~150); the title card shows once; rest is blocked near enemies; dying sends you to the last candle with pickups as they were at that rest.
