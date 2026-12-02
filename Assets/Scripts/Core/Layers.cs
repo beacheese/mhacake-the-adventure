@@ -35,8 +35,5 @@ namespace CakeDog
         public static int PlayerAttack => LayerMask.NameToLayer(PlayerAttackName);
         public static int EnemyAttack => LayerMask.NameToLayer(EnemyAttackName);
         public static int Pickup => LayerMask.NameToLayer(PickupName);
-
-        /// <summary>Mask of everything Brownie can stand on.</summary>
-        public static int WalkableMask => LayerMask.GetMask(GroundName, OneWayName);
     }
 }

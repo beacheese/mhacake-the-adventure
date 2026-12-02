@@ -13,9 +13,11 @@ After every pull or art change, run **Tools > Cake Dog > Build All**. It is safe
 | Layers | Creates Player, Enemy, Ground, OneWay, Hazard, Climbable, PlayerAttack, EnemyAttack, Pickup |
 | Placeholder art | Draws a placeholder PNG for every animation that has no file yet. Never overwrites existing PNGs |
 | Sprite import | PPU 16, Point filter, no compression, slices each strip into square frames |
+| Tiles | Draws 16x16 placeholder tile images (missing files only) and one Tile asset per image in `Assets/Art/Tiles` |
 | Animators | One clip per strip, one controller per character (states only, no transitions) |
-| Asset catalog | Finds audio clips and animator controllers for runtime code |
-| Scenes | Builds the animation preview scene; keeps Build Settings in sync once game scenes exist |
+| Asset catalog | Finds audio clips, animator controllers and tiles for runtime code |
+| Scenes | Builds the AnimPreview and TestRoom development scenes; keeps Build Settings in sync once game scenes exist |
+| Font metadata | Upgrades old font importer metadata (removes the TextMesh Pro `LiberationSans.ttf` warning) |
 
 The individual steps are under `Tools > Cake Dog > Steps`.
 
@@ -57,11 +59,49 @@ Missing clips are skipped silently. Add every third-party file to `Resources/Dat
 5. Also check: Edit > Project Settings > Tags and Layers shows the nine game layers, and `Assets/Art/Sprites/Brownie` contains 14 PNGs.
 6. Run Build All a second time. It should finish with no changes and no errors.
 
+## Milestone 1b: how to test
+
+1. Wait for scripts to compile (no Console errors), then run **Tools > Cake Dog > Build All** again. It creates the tiles and the TestRoom scene, and the `LiberationSans.ttf` warning should be gone.
+2. Run **Tools > Cake Dog > Open Test Room**, set the Game view to 1280x720, and press Play.
+3. Controls (from the spec, section 2):
+
+| Key | Action |
+|---|---|
+| A / D or Left / Right | Walk (90 px/s) |
+| Space | Jump (about 3.25 tiles). Press Space again in the air for a double jump (about 2.6 tiles more) |
+| L or Shift | Dash: about 2.5 tiles in 0.15 s, invincible, 0.6 s cooldown, one air dash per jump |
+| W / S or Up / Down | Grab a ladder and climb (60 px/s). Space lets go with a small jump |
+| S or Down (tap) | On a pink platform: drop straight through it. On solid ground nothing happens; at a ladder top it climbs down instead |
+| 1 to 8, 0 | Debug only: play attack, attack_down, shoot, heal, hurt, die, yay, rest. 0 revives. Rest ends on any movement |
+| F3 | Debug overlay (timer should count while Brownie is alive) |
+
+4. What to check in the test room (a 64 x 24 tile map, `Resources/Data/levels/testroom.txt`):
+
+| Area | Check |
+|---|---|
+| Start, left | Walk, jump, turn around; the sprite flips |
+| Stairs of 1, 2 and 3 tiles | Jumps clear all three |
+| Zig-zag of one-way platforms (3 tiles apart, the first 3 tiles above the floor) | Jump up through them from below and land on top. Tap S on one to drop to the platform or floor below. Only the 3-pixel pink strip is solid. Coming down with his feet just inside the strip lifts Brownie onto it. Standing on a platform he must not flicker or sink Jump, dash into a platform at half height, then let go of every key: Brownie lands on top or falls past, never blinks |
+| Pit under the top platform, and a 3-wide pit near the tower | Jump or dash across. Falling in respawns at the start |
+| Ladder under the long platform | Walk to its foot and press Up. At the top Brownie steps onto the platform. Standing on the platform and pressing Down climbs back down. Space lets go |
+| 3-tile wall | Jump over it |
+| Tower ladder, right | Climb to the tower top and walk across it |
+| Dash | Works on the ground and once in the air; a second air dash needs a landing; spamming L does not beat the 0.6 s cooldown |
+| Jump feel | Every jump is the same height; holding Space changes nothing. A second press in the air double jumps, a third does nothing until you land or grab a ladder. Walking off a ledge still allows the double jump. A jump pressed just before landing still happens. A jump just after walking off a ledge still works as a normal jump |
+| Camera | Follows with a small look-ahead, never shows outside the map, no shimmering sprites |
+
+Please report anything that feels off with the value you would change; speeds, jump height, gravity, coyote time and dash values are all in `Assets/Resources/Data/tuning.json` (pixel units, no recompile needed, stop and press Play again).
+
+## Level map rule: ladders
+
+Every ladder (`H` column) must have a pink platform (`=`) directly above its top tile. The ladder then reaches up through that platform, and climbing to the top puts Brownie on it. A ladder with nothing above it cannot be climbed off at the top: Brownie pops off and drops back down.
+
 ## Managers
 
 `GameState`, `GameTimer`, `SceneFlow`, `AudioManager` and the F3 overlay are created automatically on one persistent `[Managers]` object before any scene loads, so pressing Play in any scene works. Input is defined in code in `GameInput` (the key table is in the spec, section 2).
 
 ## Milestone status
 
-- **1a Tooling: done, waiting for your test.**
-- 1b Movement: not started.
+- 1a Tooling: done and tested.
+- **1b Movement: written, waiting for your test.**
+- 2 Combat core: not started.

@@ -16,6 +16,7 @@ namespace CakeDog.EditorTools
     {
         public const string DevFolder = "Assets/Scenes/Dev";
         public const string PreviewScenePath = DevFolder + "/AnimPreview.unity";
+        public const string TestRoomScenePath = DevFolder + "/TestRoom.unity";
 
         /// <summary>Game scenes in Build Settings order (the first one is the one a build starts in).</summary>
         static readonly string[] GameScenes =
@@ -35,28 +36,38 @@ namespace CakeDog.EditorTools
 
             string previousScene = SceneManager.GetActiveScene().path;
 
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var root = new GameObject("AnimPreview");
-            root.AddComponent<AnimPreview>();
-            EditorSceneManager.SaveScene(scene, PreviewScenePath);
+            CreateScene(PreviewScenePath, "AnimPreview", root => root.AddComponent<AnimPreview>());
+            CreateScene(TestRoomScenePath, "LevelBootstrap", root => root.AddComponent<LevelBootstrap>());
 
             // Put the user back where they were.
-            if (!string.IsNullOrEmpty(previousScene) && previousScene != PreviewScenePath)
+            if (!string.IsNullOrEmpty(previousScene) && previousScene != PreviewScenePath && previousScene != TestRoomScenePath)
                 EditorSceneManager.OpenScene(previousScene);
 
             SyncBuildSettings();
-            Debug.Log("SceneGenerator: scene " + PreviewScenePath + " is up to date.");
+            Debug.Log("SceneGenerator: dev scenes in " + DevFolder + " are up to date.");
         }
 
-        public static void OpenPreview()
+        static void CreateScene(string path, string rootName, System.Action<GameObject> setup)
         {
-            if (!File.Exists(EditorUtil.FullPath(PreviewScenePath)))
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var root = new GameObject(rootName);
+            setup(root);
+            EditorSceneManager.SaveScene(scene, path);
+        }
+
+        public static void OpenPreview() => OpenScene(PreviewScenePath);
+
+        public static void OpenTestRoom() => OpenScene(TestRoomScenePath);
+
+        static void OpenScene(string path)
+        {
+            if (!File.Exists(EditorUtil.FullPath(path)))
             {
-                Debug.LogWarning("SceneGenerator: the preview scene does not exist yet. Run Tools > Cake Dog > Build All first.");
+                Debug.LogWarning("SceneGenerator: " + path + " does not exist yet. Run Tools > Cake Dog > Build All first.");
                 return;
             }
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-                EditorSceneManager.OpenScene(PreviewScenePath);
+                EditorSceneManager.OpenScene(path);
         }
 
         /// <summary>

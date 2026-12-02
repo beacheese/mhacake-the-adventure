@@ -27,9 +27,11 @@ namespace CakeDog.EditorTools
                 ("Layers", LayerSetup.Run),
                 ("Placeholder art", PlaceholderArt.Run),
                 ("Sprite import", SpriteImportSetup.Run),
+                ("Tiles", TileGenerator.Run),
                 ("Animators", AnimatorGenerator.Run),
                 ("Asset catalog", CatalogGenerator.Run),
                 ("Scenes", SceneGenerator.Run),
+                ("Font metadata", ProjectSetup.FixLegacyFontMetas),
             };
 
             try
@@ -57,6 +59,9 @@ namespace CakeDog.EditorTools
         [MenuItem(Menu + "Open Animation Preview", false, 1)]
         static void OpenPreview() => SceneGenerator.OpenPreview();
 
+        [MenuItem(Menu + "Open Test Room", false, 2)]
+        static void OpenTestRoom() => SceneGenerator.OpenTestRoom();
+
         [MenuItem(Menu + "Steps/Project Setup", false, 20)]
         static void StepProject() => ProjectSetup.Run();
 
@@ -72,13 +77,19 @@ namespace CakeDog.EditorTools
         [MenuItem(Menu + "Steps/Sprite Import", false, 23)]
         static void StepImport() => SpriteImportSetup.Run();
 
-        [MenuItem(Menu + "Steps/Animators", false, 24)]
+        [MenuItem(Menu + "Steps/Tiles", false, 24)]
+        static void StepTiles() => TileGenerator.Run();
+
+        [MenuItem(Menu + "Steps/Animators", false, 25)]
         static void StepAnimators() => AnimatorGenerator.Run();
 
-        [MenuItem(Menu + "Steps/Asset Catalog", false, 25)]
+        [MenuItem(Menu + "Steps/Asset Catalog", false, 26)]
         static void StepCatalog() => CatalogGenerator.Run();
 
-        [MenuItem(Menu + "Steps/Scenes", false, 26)]
+        [MenuItem(Menu + "Steps/Scenes", false, 27)]
         static void StepScenes() => SceneGenerator.Run();
+
+        [MenuItem(Menu + "Steps/Font Metadata", false, 28)]
+        static void StepFonts() => ProjectSetup.FixLegacyFontMetas();
     }
 }

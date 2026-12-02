@@ -1,0 +1,28 @@
+{
+  "player": {
+    "walkSpeedPx": 90,
+    "groundAccelPx": 1120,
+    "groundDecelPx": 1440,
+    "airAccelPx": 720,
+
+    "jumpHeightPx": 52,
+    "airJumpHeightPx": 42,
+    "gravityPx": 640,
+    "fallGravityMultiplier": 1.4,
+    "maxFallSpeedPx": 352,
+    "coyoteTime": 0.1,
+    "jumpBuffer": 0.1,
+
+    "dashSpeedMultiplier": 3,
+    "dashDuration": 0.15,
+    "dashCooldown": 0.6,
+    "dashBuffer": 0.1,
+
+    "climbSpeedPx": 60,
+    "climbGrabCooldown": 0.2,
+    "climbJumpMultiplier": 0.8,
+
+    "bodyWidthPx": 11,
+    "bodyHeightPx": 11
+  }
+}

@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEngine;
@@ -34,6 +36,31 @@ namespace CakeDog.EditorTools
 
             ImportTextMeshProEssentials();
             Debug.Log("ProjectSetup: product name, window size and folders are set.");
+        }
+
+        /// <summary>
+        /// Fonts imported from older packages (the TextMeshPro essentials include one) have a .meta
+        /// written at an old importer version, which makes Unity warn on every import. Re-saving
+        /// the metadata upgrades it. Only fonts below the supported version are touched, so
+        /// running this again does nothing.
+        /// </summary>
+        public static void FixLegacyFontMetas()
+        {
+            var oldFonts = new List<string>();
+            foreach (string guid in AssetDatabase.FindAssets("t:Font", new[] { "Assets" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                string metaPath = path + ".meta";
+                if (!File.Exists(metaPath)) continue;
+
+                Match match = Regex.Match(File.ReadAllText(metaPath), @"TrueTypeFontImporter:\s*\r?\n\s*serializedVersion:\s*(\d+)");
+                if (match.Success && int.Parse(match.Groups[1].Value) < 4) oldFonts.Add(path);
+            }
+
+            if (oldFonts.Count == 0) return;
+
+            AssetDatabase.ForceReserializeAssets(oldFonts, ForceReserializeAssetsOptions.ReserializeMetadata);
+            Debug.Log("ProjectSetup: upgraded the importer metadata of " + oldFonts.Count + " font(s).");
         }
 
         static void ImportTextMeshProEssentials()

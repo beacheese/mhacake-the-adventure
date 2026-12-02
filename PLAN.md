@@ -19,7 +19,7 @@ Based on the latest `GAME_SPEC.md` (CSC265 final). Section numbers (§) refer to
 | # | Build | Test |
 |---|---|---|
 | **1a** | `Tools > Cake Dog > Build All` (project setup, layers, placeholder art, sprite import, animators, asset catalog, animation-preview test scene), managers, input. **Stop here for your test.** | Run Build All; open the preview scene and step through all 14 Brownie animations; check the timer, F3 overlay and fade |
-| 1b | Brownie movement and climb, Pixel Perfect Camera follow with level bounds, all animation states, ASCII test room | Move, jump, dash and climb in the test room |
+| **1b** | Brownie movement and climb, Pixel Perfect Camera follow with level bounds, all animation states, ASCII test room. **Stop here for your test.** | Move, jump, dash and climb in the test room |
 | 2 | Punch, pogo, shoot, sugar, Sugar Heal, medicine flasks, hurt and death, campfires (light, rest, refill, save, enemy respawn), Defeat Screen and retry, HUD, training dummy | Rest, die, retry; confirm state is restored and the dummy respawns |
 | 3 | Enemy base, ant, bee, beetle, full loader, difficulty config, Level 1 and tutorial signs | Play Level 1, time it with F3, check crumbs per run; resting is blocked near enemies |
 | 4 | Hazards, bounce pads, melting platforms, rope climbing, Level 2, Gummy Bear | One-button test on the elite |
@@ -132,4 +132,6 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 
 ## Status
 
-Milestone 1a is written and waiting for your test. Milestone 1b has not been started.
+Milestone 1a is done and tested. Milestone 1b (movement, climb, camera, test room) is written and waiting for your test. Milestone 2 has not been started.
+
+Notes from 1b: the player is built from code (`PlayerFactory`) instead of a prefab, so `PrefabGenerator` is not needed yet. Ladders are one trigger box per vertical run instead of a trigger tilemap, because the climb code needs each ladder's top and bottom. A ladder with a `=` directly above it reaches up through that platform. Player scripts are `PlayerState`, `PlayerController` and `PlayerFactory`; tuning lives in `Tuning` and `Resources/Data/tuning.json`.

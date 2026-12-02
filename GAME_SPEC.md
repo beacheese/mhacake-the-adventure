@@ -66,8 +66,8 @@ Single-player, cute dessert theme, pixel art. Combat feel inspired by Hollow Kni
 | Action | Keys |
 |---|---|
 | Move left/right | A/D, ←/→ |
-| Up/Down (climb) | W/S, ↑/↓ |
-| Jump | Space |
+| Up/Down (climb; Down on a one-way platform drops through it) | W/S, ↑/↓ |
+| Jump (press again in the air to double jump) | Space |
 | Punch | J (in the air: hold Down + J = pogo punch) |
 | Shoot | K |
 | Dash | L / Shift |
@@ -168,9 +168,10 @@ Animations rely on **squash & stretch** (3–4 frames per animation is enough).
 | Action | Behavior (starting values) |
 |---|---|
 | Walk | 90 px/s, bouncy squash |
-| Jump | Variable height (release early = short hop), coyote time 0.1 s, jump buffer 0.1 s |
+| Jump | Fixed height (~3.25 tiles) plus one **double jump**: press Space again in the air (~2.6 tiles, 80% of a jump). Landing or grabbing a ladder gives the double jump back. Coyote time 0.1 s, jump buffer 0.1 s |
 | Dash | Roll forward, 0.15 s at ~3× walk speed, 0.6 s cooldown, **invincible during dash**, 1 air dash per airtime |
 | Climb | Press Up/Down while overlapping `H` to grab. 60 px/s. Jump to let go. No attacks while climbing; taking damage knocks Brownie off |
+| Drop down | Press Down (S) while standing on a one-way platform: Brownie falls straight through it (no hop). Does nothing on solid ground. At the top of a ladder, Down climbs the ladder instead |
 | Punch (Attack) | Paw punch, hitbox ~20 px ahead, 1 dmg, 2-hit combo + 0.3 s recovery. On hit: Brownie recoils back ~6 px. **Each hit on an enemy or boss gives +1 sugar** (max 9) |
 | Pogo punch | In the air, hold Down + Punch → punch downward. On hitting an enemy or boss, Brownie bounces up (≈80% of jump height) and the air dash resets. Lets the player answer "jump over the attack" with "hit on the way down" |
 | Shoot | **Bark wave** projectile, costs 3 sugar, 2 dmg, travels straight |

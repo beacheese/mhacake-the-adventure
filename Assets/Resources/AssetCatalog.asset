@@ -98,3 +98,22 @@ MonoBehaviour:
     folder: Objects
     isObject: 1
     controller: {fileID: 9100000, guid: 2edff7d04e3922247a9557cd30fb9421, type: 2}
+  tiles:
+  - name: bounce
+    tile: {fileID: 11400000, guid: ebb4eeb44bb79c548869839d6ed3a2d9, type: 2}
+  - name: castle_solid
+    tile: {fileID: 11400000, guid: 9050427761c43454b9dee612a281ccab, type: 2}
+  - name: cave_solid
+    tile: {fileID: 11400000, guid: bbf481bce61b3ff4bbf5fee0302d1b4e, type: 2}
+  - name: ladder
+    tile: {fileID: 11400000, guid: e6d818353bc7ac147bc1b0cf2fec29bd, type: 2}
+  - name: meadow_solid
+    tile: {fileID: 11400000, guid: bac19cef65cff8f4089253fc51a80ca6, type: 2}
+  - name: melting
+    tile: {fileID: 11400000, guid: 4241cec5e5c17f442bc2bb966a8ba2fc, type: 2}
+  - name: oneway
+    tile: {fileID: 11400000, guid: 48770ed5f8fe02a4984eb1bfdea94980, type: 2}
+  - name: river
+    tile: {fileID: 11400000, guid: adf195d7e6fa09045a72ca0ae74a5907, type: 2}
+  - name: spikes
+    tile: {fileID: 11400000, guid: 00dbf6f4d4189f34ab7b83a0d726fc42, type: 2}

@@ -65,9 +65,24 @@ namespace CakeDog.EditorTools
             }
             catalog.spriteSets = catalog.spriteSets.OrderBy(e => e.isObject).ThenBy(e => e.id).ToList();
 
+            catalog.tiles.Clear();
+            if (AssetDatabase.IsValidFolder(TileGenerator.TilesRoot))
+            {
+                foreach (string guid in AssetDatabase.FindAssets("t:TileBase", new[] { TileGenerator.TilesRoot }))
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    catalog.tiles.Add(new TileEntry
+                    {
+                        name = Path.GetFileNameWithoutExtension(path),
+                        tile = AssetDatabase.LoadAssetAtPath<UnityEngine.Tilemaps.TileBase>(path),
+                    });
+                }
+            }
+            catalog.tiles = catalog.tiles.OrderBy(e => e.name).ToList();
+
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
-            Debug.Log("CatalogGenerator: " + catalog.audio.Count + " audio clip(s) and " + catalog.spriteSets.Count + " sprite set(s) in the catalog.");
+            Debug.Log("CatalogGenerator: " + catalog.audio.Count + " audio clip(s), " + catalog.spriteSets.Count + " sprite set(s) and " + catalog.tiles.Count + " tile(s) in the catalog.");
         }
     }
 }
