@@ -128,9 +128,43 @@ The dummies never stop you resting (they are test objects). Real enemies will. A
 
 New map characters this milestone: `C` campfire, `$` crumb, `*` golden cherry, `m` medicine, plus the test-only `d` and `z`. Campfires are named from `campfires.json` in order from the left side of the map.
 
+## Milestone 3a: how to test (slopes and enemies, test room)
+
+1. Wait for scripts to compile with no Console errors, then run **Tools > Cake Dog > Build All**. It now also:
+   - makes the 45° slope tiles for each theme (`meadow_slope_r`, `meadow_slope_l`, and the same for `cave` and `castle`) with an exact triangle collider;
+   - puts the hit-flash shader (`Assets/Shaders/SpriteFlash.shader`) into the asset catalog.
+2. Open the test room and press Play. It is now 125 tiles wide: the old part is unchanged apart from a bee and a beetle, and the slope section starts right of the tower (climb the tower and drop down on its right side, or walk right from the pocket next to it).
+
+**Slopes** (left to right after the tower):
+
+| Place | Check |
+|---|---|
+| Hill (up 4, flat top, down 4) | Stand still on the slope: no sliding. Walk up and down: same speed both ways. Run down: Brownie stays on the slope, no hops, also over the top corner where the flat top turns into the downhill. The sprite sits on the slope, not floating |
+| Any slope | Jump from it, and jump just after running off its top (coyote time). Dash up and down it: the dash follows the slope. The double jump comes back when you land on it |
+| Valley (down 3, flat 4, up 3) | Run through both ways; no bump at the bottom corners |
+| Long slope down into a wall | Running down stops at the wall; no getting stuck |
+| High ledge with a slope ending at a drop | Running down the slope carries you off the drop in a normal fall |
+| Pink platform next to a small slope (far right) | Walk from the slope onto the platform and back; tap S on the platform to drop through |
+
+**Enemies**
+
+| Enemy | Where | Check |
+|---|---|---|
+| Soldier Ant (2 HP) | One on the floor between the hill and the valley, one on the high ledge | It walks over the hill and through the valley and turns only at the wall at the bottom of the long slope and at the tower wall. The high one turns at both edges of its ledge. Touching it hurts. A punch flashes it white and shoves it back almost a tile (never off a ledge or through a wall); 2 hits defeat it |
+| Mercenary Bee (2 HP) | Hovering over the open floor in the old part | Gets close: it glows for 0.5 s, then swoops at where you were. Moving away dodges it. A hit stops the swoop |
+| Bitter Beetle (3 HP) | Floor right of the short wall, near the tower ladder | Within about 8 tiles it turns to you, glows, and fires a slow coffee bean straight at you about every 2.6 s. Dashing passes through the bean unhurt; walls stop it |
+| All | — | Only a punch shoves the enemy away from Brownie (bees also float up a little). Bark, bombs and pogo don't shove, and elite enemies and bosses are never shoved (`punchKnockback` off), and for 0.4 s after any hit touching the enemy does no damage, so a hit never turns into an accidental touch. Defeated enemies puff and drop crumbs that fly to Brownie (the HUD counts them up). Resting at a candle with an enemy within 8 tiles is blocked. Resting brings defeated enemies back. Hits also give sugar |
+
+The test room uses the `meadow` difficulty (speed and attack rate ×0.8, 0.5 s telegraphs, from `difficulty.json`). Enemy numbers are serialized fields on each enemy component; difficulty values are in `difficulty.json`.
+
+New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant, `b` bee, `t` beetle.
+
+**Brownie changed slightly:** his sprite and animator now live on a child object called `Visual`, so the picture can sit on a slope while the physics box rests on its corner. Nothing to do for you; the animations work as before.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
 - 1b Movement: done and tested.
 - 2 Combat core: done and playtested.
-- **3 Enemies + Level 1: next.**
+- **3a Slopes and enemies (test room): written, waiting for your test.**
+- 3b Prefabs, Tile Palette, baking, zones and Cookie Meadow: after 3a.

@@ -9,7 +9,9 @@ namespace CakeDog
     /// Builds a level from an ASCII map in Resources/Data/levels (1 character = 1 tile = 1 world unit).
     /// The first text line is the top row. Understood so far:
     ///   #  solid ground     =  one-way platform     H  ladder     P  player start     . or space  empty
+    ///   /  45° slope rising to the right     \  45° slope rising to the left (part of the solid ground)
     ///   C  campfire   $  crumb   *  golden cherry   m  medicine   (entities, built by EntitySpawner)
+    ///   a  soldier ant   b  mercenary bee   t  bitter beetle
     ///   d  training dummy   z  spiky dummy   (test objects for Milestone 2)
     /// Other characters from the spec are skipped with a warning until their milestone.
     /// </summary>
@@ -65,6 +67,8 @@ namespace CakeDog
             Tilemap ladder = CreateTilemap(root.transform, "Ladder", Layers.ClimbableName, -9, false); // behind the pink strips
 
             TileBase solidTile = FindTile(catalog, theme + "_solid");
+            TileBase slopeRightTile = FindTile(catalog, theme + "_slope_r");
+            TileBase slopeLeftTile = FindTile(catalog, theme + "_slope_l");
             TileBase oneWayTile = FindTile(catalog, "oneway");
             TileBase ladderTile = FindTile(catalog, "ladder");
 
@@ -83,6 +87,12 @@ namespace CakeDog
                     {
                         case '.':
                         case ' ':
+                            break;
+                        case '/':   // 45° slope rising to the right
+                            solid.SetTile(cell, slopeRightTile);
+                            break;
+                        case '\\':  // 45° slope rising to the left
+                            solid.SetTile(cell, slopeLeftTile);
                             break;
                         case '#':
                             solid.SetTile(cell, solidTile);
@@ -105,6 +115,9 @@ namespace CakeDog
                         case 'z':   // spiky dummy (test)
                         case '$':   // crumb
                         case '*':   // golden cherry
+                        case 'a':   // soldier ant
+                        case 'b':   // mercenary bee
+                        case 't':   // bitter beetle
                         case 'm':   // medicine
                             result.spawns.Add(new Spawn { symbol = line[x], x = x, y = y });
                             break;

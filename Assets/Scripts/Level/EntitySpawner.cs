@@ -11,7 +11,7 @@ namespace CakeDog
             public readonly List<Campfire> campfires = new List<Campfire>();
         }
 
-        public static Result Spawn(LevelLoader.Result level, string levelName, AssetCatalog catalog)
+        public static Result Spawn(LevelLoader.Result level, string levelName, string difficultyKey, AssetCatalog catalog)
         {
             var result = new Result();
             var parent = new GameObject("Entities").transform;
@@ -38,6 +38,16 @@ namespace CakeDog
                 string id = spawn.Id(levelName);
                 switch (spawn.symbol)
                 {
+                    case 'a':
+                        EnemyFactory.Spawn(EnemyKind.SoldierAnt, FeetOf(spawn), difficultyKey, catalog, parent);
+                        break;
+                    case 'b':
+                        // Bees hover around the middle of their tile.
+                        EnemyFactory.Spawn(EnemyKind.MercenaryBee, FeetOf(spawn) + new Vector2(0f, 0.3f), difficultyKey, catalog, parent);
+                        break;
+                    case 't':
+                        EnemyFactory.Spawn(EnemyKind.BitterBeetle, FeetOf(spawn), difficultyKey, catalog, parent);
+                        break;
                     case 'd':
                     case 'z':
                         TrainingDummy.Spawn(spawn.symbol == 'z', FeetOf(spawn), parent);

@@ -42,7 +42,24 @@ namespace CakeDog
         public List<SpriteSetEntry> spriteSets = new List<SpriteSetEntry>();
         public List<TileEntry> tiles = new List<TileEntry>();
 
+        /// <summary>CakeDog/SpriteFlash, referenced here so builds include it (enemy hit flash).</summary>
+        public Shader flashShader;
+
         [NonSerialized] Dictionary<string, AudioClip> audioLookup;
+        [NonSerialized] Material flashMaterial;
+
+        /// <summary>A shared material using the flash shader, or null if the shader is missing.</summary>
+        public Material FlashMaterial
+        {
+            get
+            {
+                if (flashMaterial != null) return flashMaterial;
+                Shader shader = flashShader != null ? flashShader : Shader.Find("CakeDog/SpriteFlash");
+                if (shader == null) return null;
+                flashMaterial = new Material(shader) { name = "SpriteFlash (runtime)" };
+                return flashMaterial;
+            }
+        }
 
         /// <summary>Returns the tile with this name, or null.</summary>
         public TileBase FindTile(string tileName)

@@ -118,7 +118,7 @@ Assets/
 - **`AudioManager`** (singleton): separate AudioSources for ambient, two music sources (for crossfades) and a small SFX pool; volumes controlled in code (no AudioMixer required). API: `PlaySfx(name)`, `SetAmbient(name)`, `PlayMusic(name)`, `SetFightMode(bool)` (crossfade to fight layer), boss-music switch. Clips loaded by name; missing clips fail silently.
 - **`GameTimer`** (singleton): gameplay timer that counts only while the player has control (paused during cutscenes, menus, pause, transitions, defeat/win screens). **F3** toggles a debug overlay (timer + FPS). The Win screen shows total play time — proof of the >15 min requirement.
 - **Player:** explicit state machine in C# (Idle, Walk, Jump, Fall, Dash, Attack, AttackDown, Shoot, Heal, Climb, Hurt, Dead, Yay)
-- **Enemy base class:** HP, contact damage, knockback, white hit-flash, death effect, drop table, reads difficulty multipliers
+- **Enemy base class:** HP, contact damage, knockback (from punches, normal enemies only), white hit-flash, death effect, drop table, reads difficulty multipliers
 
 ### Level authoring
 **Final workflow: scenes are edited visually in Unity.** The ASCII maps below are only the first draft. `Tools > Cake Dog > Bake ASCII Level to Scene` converts a draft once into its scene (Tilemaps painted with a generated **Tile Palette** + **prefab instances** for every entity). After baking, **the scene is the source of truth**: the team paints tiles with the Tile Palette and drags prefabs from `Assets/Prefabs/` into the scene. `Build All` must never overwrite a gameplay scene that already exists. Per-instance data (campfire name, sign text, zone name, etc.) is set in the Inspector. Only one person edits a given scene at a time (Git can't merge scene files well). The Outdoor scene also needs **zone trigger areas** (name, ambient, difficulty) placed as prefabs.
@@ -259,7 +259,7 @@ Every enemy attack has a **visible telegraph** (wind-up animation or flash). All
 **Normal**
 - **Soldier Ant** — HP 2. Patrols, turns at walls/edges, contact damage. Teaches punching.
 - **Mercenary Bee** — HP 2. Hovers in a sine wave, swoops at the player every few seconds. Teaches shooting.
-- **Bitter Beetle** — HP 3. Stationary turret, fires a coffee bean every 2 s when the player is in range. Teaches dashing through bullets.
+- **Bitter Beetle** — HP 3. Stationary turret, fires a slow coffee bean about every 2.6 s when the player is in range. Teaches dashing through bullets.
 - **Rat Guard** (Castle Approach only) — HP 4. Walks toward the player holding a cracker shield that blocks frontal punches and shots. Lunges with a spear (telegraphed). Must be hit from behind or above → jump over / dash behind.
 
 **Elite — Giant Gummy Bear** (Castle Hall, King Cheddar's hired bodyguard)

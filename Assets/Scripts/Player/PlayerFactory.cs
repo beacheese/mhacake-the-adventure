@@ -15,10 +15,16 @@ namespace CakeDog
             if (layer >= 0) go.layer = layer;
             else Debug.LogWarning("PlayerFactory: layer 'Player' is missing. Run Tools > Cake Dog > Build All.");
 
-            var spriteRenderer = go.AddComponent<SpriteRenderer>();
+            // The picture lives on a child, so it can be lowered onto slopes without moving the body.
+            // The animator sits next to the sprite renderer, so the clips' "" path still finds it.
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(go.transform, false);
+            if (layer >= 0) visual.layer = layer;
+
+            var spriteRenderer = visual.AddComponent<SpriteRenderer>();
             spriteRenderer.sortingOrder = 10;
 
-            var animator = go.AddComponent<Animator>();
+            var animator = visual.AddComponent<Animator>();
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             SpriteSetEntry set = catalog != null ? catalog.FindSpriteSet("brownie") : null;
             if (set != null) animator.runtimeAnimatorController = set.controller;

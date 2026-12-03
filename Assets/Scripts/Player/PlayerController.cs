@@ -16,6 +16,14 @@ namespace CakeDog
     /// Pink one-way platforms are trigger boxes that physics never collides with. Standing on them,
     /// landing on them and dropping through them is decided here, in one place
     /// (<see cref="FindPlatformSupport"/>), so there is nothing to disagree and nothing to flicker.
+    ///
+    /// 45° slopes are part of the solid ground. The states work out a plain horizontal speed as on
+    /// flat ground; when Brownie stands on a slope, that speed is turned into movement along the
+    /// slope surface (<see cref="FollowSlope"/>), so walking is equally fast up and down, standing
+    /// still never slides, and the dash follows the slope. Running down a slope (or over the edge
+    /// where flat ground turns into a downward slope) snaps him back onto the surface each step
+    /// (<see cref="TrySnapDown"/>), so he never bounces off. Because the body is a box, it rests on
+    /// its uphill corner on a slope; the sprite (on a child object) is lowered to the surface.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
     public class PlayerController : MonoBehaviour
@@ -43,6 +51,22 @@ namespace CakeDog
         /// <summary>Safety limit: a platform Brownie dropped through counts again after this long at most.</summary>
         const float DropThroughTimeout = 0.6f;
 
+        /// <summary>
+        /// After standing on solid ground, ground at most this far below the feet pulls Brownie down
+        /// onto it (running down slopes, over the top of a downward slope, small steps down). Even a
+        /// dash down a 45° slope drops less than this per physics step.
+        /// </summary>
+        const float SlopeSnapDistance = 0.5f;
+
+        /// <summary>A ground normal with y above this counts as flat (no slope handling).</summary>
+        const float FlatNormalY = 0.995f;
+
+        /// <summary>
+        /// For this long after a jump, bounce or knockback, ground underneath is ignored, so the
+        /// take-off isn't cancelled by the ground he is leaving.
+        /// </summary>
+        const float TakeOffTime = 0.1f;
+
         /// <summary>The one Brownie in the scene (null before he spawns).</summary>
         public static PlayerController Current { get; private set; }
 
@@ -53,6 +77,9 @@ namespace CakeDog
         public int Facing { get; private set; } = 1;
         public bool Grounded { get; private set; }
         public Vector2 Velocity => rb != null ? rb.linearVelocity : Vector2.zero;
+
+        /// <summary>Standing on a slope (solid ground that isn't flat).</summary>
+        public bool OnSlope => onSolidGround && groundNormal.y < FlatNormalY;
 
         /// <summary>True while hits must be ignored: the dash, the flicker after a hit, and while dead.</summary>
         public bool Invincible => State == PlayerState.Dash || State == PlayerState.Dead || Time.time < invincibleUntil;
@@ -107,6 +134,17 @@ namespace CakeDog
         float forcedUntil;
         CombatTuning combat;
 
+        // Solid ground and slopes.
+        bool onSolidGround;       // standing on solid ground (flat or slope) this step
+        bool wasOnSolidGround;    // ...and last step
+        Vector2 groundNormal = Vector2.up;
+        bool slopeProjected;      // last step's velocity was turned along a slope
+        float slopeAlongSpeed;    // the horizontal speed it came from
+        Vector2 lastSetVelocity;  // what we gave the rigidbody last step
+        float ignoreGroundUntil;  // take-off: ground is ignored until then
+        Transform visual;         // child holding the sprite and animator
+        float visualOffset;       // how far the sprite is lowered onto a slope
+
         // Pink platforms.
         bool onPlatform;          // standing on a pink platform this step (not solid ground)
         bool platformsIgnored;    // true while climbing: ladders pass through platforms
@@ -128,8 +166,11 @@ namespace CakeDog
             Current = this;
             rb = GetComponent<Rigidbody2D>();
             box = GetComponent<BoxCollider2D>();
-            animator = GetComponent<Animator>();
-            spriteRenderer = GetComponent<SpriteRenderer>();
+            // The sprite and animator live on a child ("Visual"), so the picture can be lowered
+            // onto a slope without moving the physics body.
+            animator = GetComponentInChildren<Animator>();
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            if (spriteRenderer != null && spriteRenderer.transform != transform) visual = spriteRenderer.transform;
 
             rb.gravityScale = 0f;
             rb.freezeRotation = true;
@@ -224,9 +265,18 @@ namespace CakeDog
             float dt = Time.fixedDeltaTime;
             Vector2 v = rb.linearVelocity;
 
+            // Last step's slope movement goes back to a plain horizontal speed, so every state works
+            // as on flat ground. Only if nothing else changed the velocity since (a hit, a pogo).
+            if (slopeProjected && (v - lastSetVelocity).sqrMagnitude < 0.0004f)
+                v = new Vector2(slopeAlongSpeed, 0f);
+            slopeProjected = false;
+
             UpdateDropThrough();
 
             bool onSolid = CheckSolidGround(v.y);
+            if (!onSolid) onSolid = TrySnapDown(v.y);
+            onSolidGround = onSolid;
+            if (!onSolid) groundNormal = Vector2.up;
             onPlatform = false;
             if (!onSolid && FindPlatformSupport(v.y, dt, out float platformTop))
             {
@@ -274,21 +324,106 @@ namespace CakeDog
                     break;
             }
 
+            v = FollowSlope(v);
             rb.linearVelocity = v;
+            lastSetVelocity = v;
+            wasOnSolidGround = onSolidGround && Grounded;
+            UpdateSlopeVisual();
             UpdateAnimation();
         }
 
-        /// <summary>True when standing on solid ground (the # tiles).</summary>
+        /// <summary>
+        /// True when standing on solid ground (# tiles and slopes). Records the ground's normal.
+        /// While rising it only counts if Brownie was already on the ground last step and didn't
+        /// just take off: walking up onto a slope makes the body rise, and that is still walking.
+        /// </summary>
         bool CheckSolidGround(float verticalSpeed)
         {
-            if (verticalSpeed > 0.1f) return false;
+            if (Time.time < ignoreGroundUntil) return false;
+            if (verticalSpeed > 0.1f && !wasOnSolidGround) return false;
 
             int count = box.Cast(Vector2.down, groundFilter, hitBuffer, GroundCheckDistance);
+            return PickGround(count, out groundNormal, out _);
+        }
+
+        /// <summary>
+        /// Of the cast hits, picks the walkable one (not steeper than 45°) that touches highest:
+        /// that is the surface the body rests on, for example the slope once a corner reaches it.
+        /// </summary>
+        bool PickGround(int count, out Vector2 normal, out float distance)
+        {
+            normal = Vector2.up;
+            distance = 0f;
+            bool found = false;
+            float bestY = float.MinValue;
             for (int i = 0; i < count; i++)
             {
-                if (hitBuffer[i].normal.y > 0.6f) return true;
+                RaycastHit2D hit = hitBuffer[i];
+                if (hit.normal.y <= GroundProbe.MinWalkableNormalY) continue;
+                if (found && hit.point.y <= bestY + 0.001f) continue;
+                found = true;
+                bestY = hit.point.y;
+                normal = hit.normal;
+                distance = hit.distance;
             }
-            return false;
+            return found;
+        }
+
+        /// <summary>
+        /// Keeps Brownie on the ground when it drops away under him: running down a slope, over
+        /// the top edge of a downward slope, or down a small step. Only right after standing on solid
+        /// ground, never while rising, climbing or dropping through a platform.
+        /// </summary>
+        bool TrySnapDown(float verticalSpeed)
+        {
+            if (!wasOnSolidGround || verticalSpeed > 0.01f || Time.time < ignoreGroundUntil) return false;
+            if (platformsIgnored || State == PlayerState.Climb || State == PlayerState.Dead) return false;
+
+            int count = box.Cast(Vector2.down, groundFilter, hitBuffer, SlopeSnapDistance);
+            if (!PickGround(count, out Vector2 normal, out float distance)) return false;
+
+            // Land a hair above the surface, like resting contact.
+            float drop = Mathf.Max(0f, distance - 0.005f);
+            rb.position += new Vector2(0f, -drop);
+            groundNormal = normal;
+            return true;
+        }
+
+        /// <summary>
+        /// On a slope, turns the horizontal speed the states asked for into movement along the slope
+        /// surface at the same speed (up or down). Standing still gives zero speed: no sliding.
+        /// Leaves jumps, knockback and anything airborne alone.
+        /// </summary>
+        Vector2 FollowSlope(Vector2 v)
+        {
+            if (!onSolidGround || !Grounded || groundNormal.y >= FlatNormalY) return v;
+            if (v.y > 0.01f || State == PlayerState.Climb) return v;
+
+            // Tangent pointing right along the surface: (1,1)/sqrt2 on '/', (1,-1)/sqrt2 on '\'.
+            var tangent = new Vector2(groundNormal.y, -groundNormal.x);
+            slopeAlongSpeed = v.x;
+            slopeProjected = true;
+            return tangent * v.x;
+        }
+
+        /// <summary>
+        /// The body is a box, so on a slope it rests on its uphill corner and its centre floats a few
+        /// pixels above the surface. Lower the sprite by that gap (whole pixels only).
+        /// </summary>
+        void UpdateSlopeVisual()
+        {
+            if (visual == null) return;
+
+            float target = 0f;
+            if (OnSlope && Grounded)
+            {
+                Vector2 feet = rb.position;
+                RaycastHit2D hit = Physics2D.Raycast(feet + Vector2.up * 0.5f, Vector2.down, 1.2f, LayerMask.GetMask(Layers.GroundName));
+                if (hit.collider != null) target = Mathf.Clamp(hit.point.y - feet.y, -0.45f, 0f);
+            }
+
+            visualOffset = Mathf.Round(target * Tuning.PixelsPerUnit) / Tuning.PixelsPerUnit;
+            visual.localPosition = new Vector3(0f, visualOffset, 0f);
         }
 
         /// <summary>
@@ -384,6 +519,7 @@ namespace CakeDog
                 if (canGroundJump)
                 {
                     v.y = jumpVelocity;
+                    ignoreGroundUntil = Time.time + TakeOffTime;
                     jumpPressedAt = -10f;
                     lastGroundedAt = -10f;
                     Grounded = false;
@@ -517,6 +653,7 @@ namespace CakeDog
             if (JumpBuffered)
             {
                 jumpPressedAt = -10f;
+                ignoreGroundUntil = Time.time + TakeOffTime;
                 LeaveClimb(PlayerState.Jump);
                 return new Vector2(inputX * walkSpeed, jumpVelocity * tuning.climbJumpMultiplier);
             }
@@ -596,6 +733,7 @@ namespace CakeDog
             if (drinking && JumpBuffered && (Grounded || Time.time - lastGroundedAt <= tuning.coyoteTime))
             {
                 v.y = jumpVelocity * Mathf.Sqrt(Mathf.Clamp01(combat.medicineJumpHeightFraction)); // v scales with sqrt(height)
+                ignoreGroundUntil = Time.time + TakeOffTime;
                 jumpPressedAt = -10f;
                 lastGroundedAt = -10f;
                 Grounded = false;
@@ -655,6 +793,7 @@ namespace CakeDog
         {
             float v = jumpVelocity * Mathf.Sqrt(heightFractionOfJump); // v scales with sqrt(height)
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, v);
+            ignoreGroundUntil = Time.time + TakeOffTime;
             airJumpAvailable = true;
             airDashAvailable = true;
             Grounded = false;
@@ -669,6 +808,7 @@ namespace CakeDog
             Vector2 push = new Vector2(knockbackDirection * combat.knockbackPx / Tuning.PixelsPerUnit,
                                        combat.knockbackUpPx / Tuning.PixelsPerUnit);
             rb.linearVelocity = push;
+            ignoreGroundUntil = Time.time + TakeOffTime;
             SetForcedVelocityX(push.x, stunSeconds);
             Grounded = false;
             lastGroundedAt = -10f;
@@ -720,6 +860,7 @@ namespace CakeDog
             rb.position = feet;
             transform.position = feet;
             rb.linearVelocity = Vector2.zero;
+            ClearGroundMemory();
         }
 
         // --- Animation ---
@@ -748,7 +889,18 @@ namespace CakeDog
             droppingThrough.Clear();
             rb.position = RespawnPoint;
             rb.linearVelocity = Vector2.zero;
+            ClearGroundMemory();
             Machine.Set(PlayerState.Idle);
+        }
+
+        /// <summary>Forget last step's ground and slope state (after a teleport, so nothing carries over).</summary>
+        void ClearGroundMemory()
+        {
+            slopeProjected = false;
+            wasOnSolidGround = false;
+            onSolidGround = false;
+            groundNormal = Vector2.up;
+            lastSetVelocity = Vector2.zero;
         }
     }
 }

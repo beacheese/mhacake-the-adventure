@@ -13,6 +13,8 @@ namespace CakeDog
         [SerializeField] string levelName = "testroom";
         [SerializeField] string theme = "meadow";
         [SerializeField] Color skyColor = new Color(0.62f, 0.82f, 0.95f);
+        [Tooltip("difficulty.json key for the enemies in this level (zones take over in Milestone 3b).")]
+        [SerializeField] string difficultyKey = "meadow";
 
         public PlayerController Player { get; private set; }
 
@@ -34,6 +36,7 @@ namespace CakeDog
 
             Camera camera = GameCamera.Create(skyColor);
             var follow = camera.gameObject.AddComponent<CameraFollow>();
+            gameObject.AddComponent<FightMusic>();
 
             UIFactory.EnsureEventSystem();
             HUD.Create();
@@ -42,7 +45,7 @@ namespace CakeDog
             Player.RespawnPoint = level.playerStart;
             Player.KillY = level.bounds.yMin - 3f;
 
-            EntitySpawner.Result entities = EntitySpawner.Spawn(level, levelName, catalog);
+            EntitySpawner.Result entities = EntitySpawner.Spawn(level, levelName, difficultyKey, catalog);
             ArriveAtCampfire(entities, state);
 
             follow.Bounds = level.bounds;

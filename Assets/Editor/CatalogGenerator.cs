@@ -12,6 +12,7 @@ namespace CakeDog.EditorTools
     public static class CatalogGenerator
     {
         const string CatalogPath = "Assets/Resources/AssetCatalog.asset";
+        const string FlashShaderPath = "Assets/Shaders/SpriteFlash.shader";
 
         public static void Run()
         {
@@ -79,6 +80,10 @@ namespace CakeDog.EditorTools
                 }
             }
             catalog.tiles = catalog.tiles.OrderBy(e => e.name).ToList();
+
+            catalog.flashShader = AssetDatabase.LoadAssetAtPath<Shader>(FlashShaderPath);
+            if (catalog.flashShader == null)
+                Debug.LogWarning("CatalogGenerator: " + FlashShaderPath + " is missing; enemies will not flash when hit.");
 
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();

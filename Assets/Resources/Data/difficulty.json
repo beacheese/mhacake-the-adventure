@@ -1,0 +1,9 @@
+{
+  "defaultKey": "meadow",
+  "zones": [
+    { "key": "meadow",      "speed": 0.8, "attackRate": 0.8, "telegraph": 0.5 },
+    { "key": "cave",        "speed": 0.9, "attackRate": 0.9, "telegraph": 0.45 },
+    { "key": "approach",    "speed": 1.0, "attackRate": 1.0, "telegraph": 0.4 },
+    { "key": "castle_hall", "speed": 1.0, "attackRate": 1.0, "telegraph": 0.4 }
+  ]
+}

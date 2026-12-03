@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using UnityEditor.U2D.Sprites;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -11,24 +13,36 @@ namespace CakeDog.EditorTools
     /// overwritten: drop real art over a placeholder (same name, 16x16) and re-run Build All.
     ///
     /// Names: meadow_solid, cave_solid, castle_solid (the # tile per level theme), oneway (=),
-    /// ladder (H), spikes (^), river (~), bounce (J), melting (I).
+    /// ladder (H), spikes (^), river (~), bounce (J), melting (I), and the 45° slopes per theme:
+    /// &lt;theme&gt;_slope_r (/ rising to the right) and &lt;theme&gt;_slope_l (\ rising to the left).
+    ///
+    /// Slope tiles use their sprite's physics shape as the collider. The shape is set to an exact
+    /// triangle here (not traced from the pixels, which would give a staircase), so it merges into
+    /// the same smooth solid collider as the # tiles. Real art for a slope keeps that triangle.
     /// </summary>
     public static class TileGenerator
     {
         public const string TilesRoot = "Assets/Art/Tiles";
         const int Size = 16;
 
-        static readonly (string name, Tile.ColliderType collider)[] Specs =
+        /// <summary>slope: 0 = not a slope, 1 = rises to the right (/), -1 = rises to the left (\).</summary>
+        static readonly (string name, Tile.ColliderType collider, int slope)[] Specs =
         {
-            ("meadow_solid", Tile.ColliderType.Grid),
-            ("cave_solid", Tile.ColliderType.Grid),
-            ("castle_solid", Tile.ColliderType.Grid),
-            ("oneway", Tile.ColliderType.Grid),
-            ("ladder", Tile.ColliderType.None),
-            ("spikes", Tile.ColliderType.None),
-            ("river", Tile.ColliderType.None),
-            ("bounce", Tile.ColliderType.None),
-            ("melting", Tile.ColliderType.None),
+            ("meadow_solid", Tile.ColliderType.Grid, 0),
+            ("cave_solid", Tile.ColliderType.Grid, 0),
+            ("castle_solid", Tile.ColliderType.Grid, 0),
+            ("meadow_slope_r", Tile.ColliderType.Sprite, 1),
+            ("meadow_slope_l", Tile.ColliderType.Sprite, -1),
+            ("cave_slope_r", Tile.ColliderType.Sprite, 1),
+            ("cave_slope_l", Tile.ColliderType.Sprite, -1),
+            ("castle_slope_r", Tile.ColliderType.Sprite, 1),
+            ("castle_slope_l", Tile.ColliderType.Sprite, -1),
+            ("oneway", Tile.ColliderType.Grid, 0),
+            ("ladder", Tile.ColliderType.None, 0),
+            ("spikes", Tile.ColliderType.None, 0),
+            ("river", Tile.ColliderType.None, 0),
+            ("bounce", Tile.ColliderType.None, 0),
+            ("melting", Tile.ColliderType.None, 0),
         };
 
         public static void Run()
@@ -49,6 +63,7 @@ namespace CakeDog.EditorTools
             {
                 string pngPath = TilesRoot + "/" + spec.name + ".png";
                 ConfigureImporter(pngPath);
+                if (spec.slope != 0) ApplyTriangleOutline(pngPath, spec.slope > 0);
                 CreateOrUpdateTile(spec.name, pngPath, spec.collider);
             }
 
@@ -94,6 +109,54 @@ namespace CakeDog.EditorTools
             importer.SaveAndReimport();
         }
 
+        /// <summary>
+        /// Gives a slope sprite an exact right-triangle physics shape. Outline points are in pixels,
+        /// measured from the centre of the sprite rect (that is how the Sprite Editor stores them).
+        /// Does nothing when the shape is already right, so re-running Build All costs no reimport.
+        /// </summary>
+        static void ApplyTriangleOutline(string pngPath, bool risingRight)
+        {
+            var importer = AssetImporter.GetAtPath(pngPath) as TextureImporter;
+            if (importer == null) return;
+
+            var factories = new SpriteDataProviderFactories();
+            factories.Init();
+            ISpriteEditorDataProvider provider = factories.GetSpriteEditorDataProviderFromObject(importer);
+            if (provider == null)
+            {
+                Debug.LogWarning("TileGenerator: could not edit the physics shape of " + pngPath);
+                return;
+            }
+            provider.InitSpriteEditorDataProvider();
+
+            SpriteRect[] rects = provider.GetSpriteRects();
+            var outlines = provider.GetDataProvider<ISpritePhysicsOutlineDataProvider>();
+            if (rects == null || rects.Length == 0 || outlines == null) return;
+
+            float half = rects[0].rect.width / 2f;
+            Vector2[] triangle = risingRight
+                ? new[] { new Vector2(-half, -half), new Vector2(half, -half), new Vector2(half, half) }
+                : new[] { new Vector2(-half, -half), new Vector2(half, -half), new Vector2(-half, half) };
+
+            GUID id = rects[0].spriteID;
+            List<Vector2[]> current = outlines.GetOutlines(id);
+            if (current != null && current.Count == 1 && SameShape(current[0], triangle)) return;
+
+            outlines.SetOutlines(id, new List<Vector2[]> { triangle });
+            provider.Apply();
+            importer.SaveAndReimport();
+        }
+
+        static bool SameShape(Vector2[] a, Vector2[] b)
+        {
+            if (a == null || a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++)
+            {
+                if ((a[i] - b[i]).sqrMagnitude > 0.0001f) return false;
+            }
+            return true;
+        }
+
         static void CreateOrUpdateTile(string tileName, string pngPath, Tile.ColliderType collider)
         {
             string assetPath = TilesRoot + "/" + tileName + ".asset";
@@ -125,6 +188,8 @@ namespace CakeDog.EditorTools
 
         static Color32 Pixel(string tileName, int x, int y)
         {
+            if (tileName.Contains("_slope_")) return SlopePixel(tileName, x, y);
+
             switch (tileName)
             {
                 case "meadow_solid":
@@ -195,6 +260,27 @@ namespace CakeDog.EditorTools
                 }
             }
             return Clear;
+        }
+
+        /// <summary>The theme's ground cut on the diagonal, with a lighter edge along the slope.</summary>
+        static Color32 SlopePixel(string tileName, int x, int y)
+        {
+            string theme = tileName.Substring(0, tileName.IndexOf('_'));
+            bool risingRight = tileName.EndsWith("_r");
+
+            // How many pixels below the diagonal this pixel is (negative = above it, empty).
+            int depth = risingRight ? x - y : (Size - 1 - x) - y;
+            if (depth < 0) return Clear;
+
+            if (theme == "meadow")
+            {
+                if (depth == 0) return Rgb(140, 214, 110);
+                if (depth <= 2) return Rgb(96, 186, 84);
+                return Pixel("meadow_solid", x, Mathf.Min(y, 12)); // cookie body, no grass band
+            }
+
+            if (depth == 0) return theme == "cave" ? Rgb(130, 84, 62) : Rgb(255, 235, 160);
+            return Pixel(theme + "_solid", x, y);
         }
     }
 }

@@ -145,7 +145,7 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 | 1a Tooling | **Done**, tested in Unity |
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
-| 3 Enemies + Outdoor part 1 | **Next**: plan approved (zone-by-zone baking, slopes, castle door top-left, see "Next: Milestone 3" below); split into 3a (test room) and 3b (Outdoor); no code yet |
+| 3 Enemies + Outdoor part 1 | **3a playtested and working** (slopes, ant, bee, beetle in the test room). Two feedback rounds applied; the latest (punch-only knockback, normal enemies only) is written and **waiting for your test**. **Next: 3b** (prefabs, palette, baking, zones, Cookie Meadow) after your OK |
 | 4 to 8 | Not started |
 
 ### Done in Milestone 1a
@@ -211,7 +211,21 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 - Pogo refills the double jump and air dash, so enemies over gaps work as stepping stones.
 - `d` and `z` are test-only map characters; keep them out of the real scenes.
 
-### Next: Milestone 3, enemies + Outdoor part 1 — plan for the new spec, not started
+### Milestone 3, enemies + Outdoor part 1 — 3a playtested (last feedback round waiting for your test), 3b next
+
+**Done in 3a**
+- 45° slope tiles for each theme, with exact triangle colliders made by `TileGenerator`; `/` and `\` in the ASCII loader.
+- Brownie on slopes: same speed up and down along the surface, no sliding, snaps down when running down, dash follows the slope. The sprite and animator moved to a `Visual` child that is lowered onto the slope (the physics box rests on its uphill corner).
+- `GroundProbe` (shared ground, wall and pink-platform checks).
+- `EnemyBase`: hit flash (`Shaders/SpriteFlash.shader`, referenced from the asset catalog), telegraph glow, contact damage, crumbs that fly to Brownie, respawn on rest, aggro for rest blocking and fight music.
+- Soldier Ant, Mercenary Bee, Bitter Beetle and `CoffeeBean`; `EnemyFactory` builds them (and will build the 3b prefabs).
+- `DifficultyConfig` + `difficulty.json` (meadow, cave, approach, castle_hall); `FightMusic` watcher.
+- Test room widened to 125 tiles: slope section (hill, valley, slope into a wall, slope ending at a drop, pink platform beside a slope), two ants, a bee and a beetle.
+
+**3a feedback applied**
+- Slopes approved as they are.
+- **Knockback on punch, normal enemies only** (second round; untested): first every hit (punch, bark, bomb) shoved every enemy, but the bark killed enemies before you could see it, so now a punch shoves a normal enemy about 0.8 tiles away from Brownie over 0.15 s (ants and beetles slide along the ground and stop at ledges and walls; bees drift up and away, then fly back). Bark, bombs and pogo don't shove. Elite enemies and bosses will have `punchKnockback` off. After any hit the enemy can't hurt by touch for 0.4 s. Tunable per enemy: `punchKnockback`, `knockbackDistance`, `knockbackTime`, `touchGraceAfterHit`.
+- **Slower beetle:** a shot about every 2.6 s (was 2 s) and a slower bean (65 px/s, was 90). Fields `shotInterval` and `beanSpeedPx`.
 
 **What changes from the old plan.** Levels are no longer built from ASCII every time you press Play. A draft is **baked once** into a real scene (painted Tilemaps + prefab instances), and from then on the team edits that scene in Unity with the Tile Palette and the prefabs. That means:
 - Every entity (campfire, sign, pickup, enemy, player start, zone, door) becomes a **prefab** with its settings in Inspector fields, made by a new `PrefabGenerator`. Re-running Build All updates the prefab assets in place (same GUID), so instances in scenes keep working.
@@ -267,9 +281,9 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 |---|---|---|---|---|
 | Soldier Ant | 2 | Patrols, turns at walls and ledges (and pink-platform edges), contact damage 1 | none (contact only) | 3 |
 | Mercenary Bee | 2 | Sine-wave hover around its spawn; when Brownie is near, flashes and swoops at where he was, then flies back | 0.5 s flash | 4 |
-| Bitter Beetle | 3 | Stationary turret; when Brownie is in range, glows, then fires a coffee bean straight at him every 2 s | 0.45 s glow (Cave) | 5 |
+| Bitter Beetle | 3 | Stationary turret; when Brownie is in range, glows, then fires a slow coffee bean straight at him about every 2.6 s | 0.45 s glow (Cave) | 5 |
 
-- All enemies: white hit-flash, small knockback on hit, a puff on death, crumbs pop out and fly to Brownie. Contact damage 1.
+- All enemies: white hit-flash, small knockback on a punch (normal enemies only; not elites or bosses), a puff on death, crumbs pop out and fly to Brownie. Contact damage 1.
 - Aggro: aggroed while Brownie is within ~6 tiles and it is attacking or chasing. Aggroed or within 8 tiles blocks resting (already built). Two or more aggroed enemies switch on the fight-music layer, silent until Milestone 7.
 - Beetles are built and tested now but first placed in the Chocolate Cave (Milestone 4); the Meadow has only ants and bees.
 

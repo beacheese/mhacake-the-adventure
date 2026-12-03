@@ -101,12 +101,24 @@ MonoBehaviour:
   tiles:
   - name: bounce
     tile: {fileID: 11400000, guid: ebb4eeb44bb79c548869839d6ed3a2d9, type: 2}
+  - name: castle_slope_l
+    tile: {fileID: 11400000, guid: 4cc0c6fb55bb22747bb1ad0a3c729ecf, type: 2}
+  - name: castle_slope_r
+    tile: {fileID: 11400000, guid: 1a0a21559bbcec44ba7496c84551e6d1, type: 2}
   - name: castle_solid
     tile: {fileID: 11400000, guid: 9050427761c43454b9dee612a281ccab, type: 2}
+  - name: cave_slope_l
+    tile: {fileID: 11400000, guid: 708f00d9dbc000146b04af78bd2079b4, type: 2}
+  - name: cave_slope_r
+    tile: {fileID: 11400000, guid: 9e648f972d880e24098583b396ae0124, type: 2}
   - name: cave_solid
     tile: {fileID: 11400000, guid: bbf481bce61b3ff4bbf5fee0302d1b4e, type: 2}
   - name: ladder
     tile: {fileID: 11400000, guid: e6d818353bc7ac147bc1b0cf2fec29bd, type: 2}
+  - name: meadow_slope_l
+    tile: {fileID: 11400000, guid: 80c8949644ae8c94bb1222c34a9d2433, type: 2}
+  - name: meadow_slope_r
+    tile: {fileID: 11400000, guid: 0e9b57614f074324bb4a322a9811f013, type: 2}
   - name: meadow_solid
     tile: {fileID: 11400000, guid: bac19cef65cff8f4089253fc51a80ca6, type: 2}
   - name: melting
@@ -117,3 +129,4 @@ MonoBehaviour:
     tile: {fileID: 11400000, guid: adf195d7e6fa09045a72ca0ae74a5907, type: 2}
   - name: spikes
     tile: {fileID: 11400000, guid: 00dbf6f4d4189f34ab7b83a0d726fc42, type: 2}
+  flashShader: {fileID: 4800000, guid: 5d637897565b09c4c941855d9d19391d, type: 3}
