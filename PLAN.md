@@ -21,7 +21,7 @@ Based on the latest `GAME_SPEC.md` (CSC265 final). Section numbers (§) refer to
 | **1a** | `Tools > Cake Dog > Build All` (project setup, layers, placeholder art, sprite import, animators, asset catalog, animation-preview test scene), managers, input. **Stop here for your test.** | Run Build All; open the preview scene and step through all 14 Brownie animations; check the timer, F3 overlay and fade |
 | **1b** | Brownie movement and climb, Pixel Perfect Camera follow with level bounds, all animation states, ASCII test room. **Stop here for your test.** | Move, jump, dash and climb in the test room |
 | 2 | Punch, pogo, shoot, sugar, medicine flasks, hurt and death, campfires (light, rest, refill, save, enemy respawn), Defeat Screen and retry, HUD, training dummy | Rest, die, retry; confirm state is restored and the dummy respawns |
-| 3 | **3a** (stop for your test): 45° slopes, ant, bee, beetle in the test room. **3b**: prefabs, Tile Palette and **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
+| 3 | **3a** (stop for your test): 45° slopes, ant, bee, beetle in the test room. **3b**: **HD art switch** (camera, import settings, real art, 22.5° slopes; see "Art pipeline switch" below), prefabs, Tile Palette and **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
 | 4 | Chocolate Cave and Castle Approach zones, hazards, bounce pads, melting platforms, ropes, rat guard, 2 one-way shortcuts, castle door; the **Castle Hall** scene with the Gummy Bear | Climb the whole Outdoor map; one-button test on the elite |
 | 5 | Uncle Scoop and the shop in the Castle Hall, the **Boss Room** scene, King Cheddar; then Uncle Scoop's pity stock | Both phases, stagger, heal windows; each pity tier using a debug key for boss deaths |
 | 6 | Main menu (Continue, New Game, How to Play, Quit), pause, **save to disk (§15)**, 3 cutscenes, Win Screen, transitions, Build Settings, campfire fast travel (Outdoor and Castle Hall), Assist Mode with the "+3 boss deaths" button | Full run from menu to credits; quit and Continue; travel between campfires; F9 level select |
@@ -51,6 +51,11 @@ SFX calls go in as each feature is built and stay silent until Milestone 7. Test
 | Crumb balance: about 150 per Cookie Meadow run, about 350 for the whole Outdoor map | §8 | 3 (drops), 4 (rest of Outdoor), 5 (prices) |
 | Visual level editing: Tile Palette, entity prefabs, Bake ASCII Level to Scene, Build All never overwrites a gameplay scene | §3 | 3 |
 | Zone triggers: title card, ambient, difficulty | §6 | 3 |
+| HD art pipeline: no Pixel Perfect Camera (ortho 5.625), PPU 128 / Bilinear imports, backgrounds `_hd` at PPU 64 | §2, §2a | 3b |
+| Real tiles (RuleTile 4-neighbour mask, 4 px gutter slicing), objects, items, HUD icons, Meadow deco, parallax backgrounds | §2a, `Docs/Art/` | 3b (Meadow), 4–5 (rest) |
+| 22.5° slopes (`[[` / `]]`) and slope feet | §2a, §3 | 3b (test room first) |
+| One sorting-order table; pickup sprite and `fx_sparkle` duplicates resolved | §2a | 3b |
+| Integrate art-side scripts: `ParallaxLayer`, `ParallaxGroup`, `DecoSway`, `PickupBob` | §2a | 3b |
 | 2 one-way shortcuts, castle door | §6 | 4 |
 | Uncle Scoop in the Castle Hall beside the throne-room doors | §8 | 5 |
 | Pity stock: Glove, Jelly Bomb, Cream Shield, Meteor Sprinkle, half price, "!" marker, HUD icons | §8, §12 | 5, after the fight works |
@@ -96,8 +101,9 @@ Assets/
                 then edited by hand and never overwritten by Build All)
   Shaders/      SpriteFlash.shader (3)
   Prefabs/      (generated: entities to drag into scenes)
-  Art/          Sprites/<Character>/, Sprites/Objects/, Animations/<Character>/,
-                Tiles/, UI/, Panels/
+  Art/          Sprites/<Character>/ (placeholders until drawn), Animations/<Character>/,
+                Tiles/, Backgrounds/, Deco/, Objects/, Items/, UI/Icons/, UI/HUD/, Panels/
+Docs/Art/       TILESET.md, BACKGROUNDS.md, DECO.md, OBJECTS.md, ITEMS.md (the team's art docs)
   Audio/        Ambient/, Music/, SFX/
   Resources/
     AssetCatalog.asset                                                 (generated)
@@ -126,7 +132,7 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 
 - **Tuning:** values live in `tuning.json`, so re-running setup never overwrites balance changes.
 - **Art safety:** the placeholder generator only creates missing PNGs and never overwrites real art.
-- **Sprite strips:** frames are square, so frame width equals the PNG height. 16×16 for most characters, 32×32 for the bears, King Cheddar and Uncle Scoop. Characters use a bottom-center pivot; objects use a center pivot.
+- **Sprite strips:** frames are square, so frame width equals the PNG height. **HD now (PPU 128): 128×128** for 1-tile characters, **256×256** for the bears, King Cheddar and Uncle Scoop (was 16 / 32 px). Characters use a bottom-centre pivot. Object and item pivots follow `Docs/Art/OBJECTS.md` and `ITEMS.md`.
 - **Audio:** a generated catalog references the clips in `Assets/Audio` by file name; re-run `Build All` after adding files.
 - **Level maps:** a few extra map characters mark arena bounds; zones are rectangles declared in the draft's header (see Milestone 3).
 - **Scene starts:** Picnic Blanket sits at the Outdoor start and Castle Gate just inside the Castle Hall entrance, so arriving lights them and saves.
@@ -145,8 +151,34 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 | 1a Tooling | **Done**, tested in Unity |
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
-| 3 Enemies + Outdoor part 1 | **3a playtested and working** (slopes, ant, bee, beetle in the test room). Two feedback rounds applied; the latest (punch-only knockback, normal enemies only) is written and **waiting for your test**. **Next: 3b** (prefabs, palette, baking, zones, Cookie Meadow) after your OK |
+| 3 Enemies + Outdoor part 1 | **3b scope grew: the team switched to HD low-poly art** (see "Art pipeline switch" below). **3a playtested and working** (slopes, ant, bee, beetle in the test room). Two feedback rounds applied; the latest (punch-only knockback, normal enemies only) is written and **waiting for your test**. **Next: 3b** (prefabs, palette, baking, zones, Cookie Meadow) after your OK |
 | 4 to 8 | Not started |
+
+### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
+
+The team replaced pixel art with **soft pastel HD low-poly art** and produced real tiles, Meadow deco, gameplay objects, items, HUD icons and parallax backgrounds. Their docs are in `Docs/Art/`; spec §2 and §2a are updated and decide any conflict.
+
+**What changes in code and tools**
+1. **Camera:** remove the Pixel Perfect Camera; plain orthographic camera, size 5.625 (20 tiles across), follow without pixel snapping. World units stay 1 unit = 1 tile and gameplay values stay in game px (1/16 tile), so movement, combat and enemy tuning don't change.
+2. **Import settings by folder** in the setup tool: PPU 128, Bilinear, no mips, Clamp; tiles sliced 128×128 with Offset 4×4 / Padding 8×8; backgrounds use the `_hd` files at PPU 64.
+3. **Tiles:** `TileGenerator` builds RuleTiles from the zone sheets (4-neighbour mask, fill/top random variants, slopes/feet/hazards count as solid), one-way and common tiles (ladder, rope, spikes, river), animated river, jelly pad and melting platform, with slope physics shapes from the `TILESET.md` table. The placeholder tiles go.
+4. **22.5° slopes** (`[[` / `]]`) plus feet tiles under every low end; tried in the test room before the Outdoor map uses them.
+5. **Prefabs use the real sprites:** campfire (unlit / ignite / lit / glow), sign, gate, doors, merchant cart, prompts (`OBJECTS.md`); pickups from `ITEMS.md` with `PickupBob`; HUD icons (`ITEMS.md`). Colliders, pivots and sizes from those docs.
+6. **Backgrounds:** `ParallaxLayer` / `ParallaxGroup` per zone in the Outdoor scene, switched by zone triggers; room backgrounds in the Castle Hall and Boss Room.
+7. **Deco:** Meadow deco prefabs with `DecoSway` where the doc says so; deco for other zones comes later.
+8. **One sorting table** (spec §2a) replaces the per-doc numbers.
+9. **Characters stay placeholders** at the new size (128 / 256 px frames) until drawn.
+
+**Conflicts resolved (spec §2a)**
+- Pickup sprites: the ITEMS.md set is used; OBJECTS.md's duplicate crumb/cherry/medicine sprites are not.
+- Two files named `fx_sparkle.png`: the white ITEMS particle is used; the OBJECTS strip becomes `fx_sparkle_strip.png` if kept.
+- Sorting: ITEMS.md and OBJECTS.md disagreed on pickups vs. Brownie; Brownie is now above pickups (+3 vs. +2) and below foreground grass (+5).
+- One-way platforms keep the code trigger strip, lined up with the top of the wafer art (TILESET.md's `PlatformEffector2D` note is ignored).
+
+**To check during 3b**
+- The four art-side scripts were never compiled; review and fix them.
+- Background vs. ground contrast with the new tile colours (Chocolate Cave especially).
+- Brownie readable in front of every ground colour.
 
 ### Done in Milestone 1a
 - `Tools > Cake Dog > Build All`: project setup (title, 1280x720 window, folders, TextMeshPro essentials), layers, placeholder art, sprite import, animators, tiles, asset catalog, dev scenes, and a font metadata fix for the TextMesh Pro `LiberationSans.ttf` warning.

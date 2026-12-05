@@ -3,7 +3,7 @@
 **Game title: MhaCake The Adventure** ("Mha" = หมา, dog in Thai). Use it for the main menu title, the window title and Player Settings → Product Name. Code namespace and tool menus stay `CakeDog`.
 
 You are building a complete, playable 2D side-view action-platformer for a university course project (CSC265 final).
-Single-player, cute dessert theme, pixel art. Combat feel inspired by Hollow Knight: tight controls, telegraphed enemy attacks, fair difficulty.
+Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)**. Combat feel inspired by Hollow Knight: tight controls, telegraphed enemy attacks, fair difficulty.
 
 **Engine: Unity (C#), edited in VS Code — required by the course.**
 
@@ -59,8 +59,8 @@ Single-player, cute dessert theme, pixel art. Combat feel inspired by Hollow Kni
 - **Engine:** **Unity 6000.6.10f1** (Unity 6). Every teammate installs exactly this Editor version through Unity Hub (mixed versions cause reimports and broken merges). Project template: **Universal 2D (URP)**.
 - **Language / IDE:** C#, edited in **VS Code** (VS Code set as Unity's External Script Editor). Namespace `CakeDog`.
 - **First step for you (Claude Code):** read `ProjectSettings/ProjectVersion.txt` and `Packages/manifest.json` to learn the Unity version and installed packages before writing anything.
-- **Rendering:** URP **Pixel Perfect Camera**, reference resolution 320×180, Assets PPU 16; game view 1280×720 (×4). Sprite import settings: PPU 16, Filter Mode **Point**, Compression **None**. Camera follow with level bounds and pixel snapping (Cinemachine if installed, otherwise a simple custom follow script).
-- **Physics:** Rigidbody2D (Dynamic, rotation frozen, interpolate) + colliders. Ground check via BoxCast. One-way platforms are thin trigger strips handled in code (standing, landing, dropping through), not `PlatformEffector2D`. Solid ground can include 45° slopes. Physics layers: Player, Enemy, Ground, OneWay, Hazard, Climbable, PlayerAttack, EnemyAttack, Pickup (created by the setup tool, §3).
+- **Rendering (HD art):** **no Pixel Perfect Camera** (it renders at 320×180 and would blur/pixelate the HD art). Plain orthographic camera, **size 5.625** (20 × 11.25 tiles visible; at 1280×720 one tile = 64 screen px). Game view 1280×720. Camera follow with level bounds, no pixel snapping (a small smoothing is fine). Import settings per art type are in §2a.
+- **Physics:** Rigidbody2D (Dynamic, rotation frozen, interpolate) + colliders. Ground check via BoxCast. One-way platforms are thin trigger strips handled in code (standing, landing, dropping through), not `PlatformEffector2D`. Solid ground can include slopes (45° now; 22.5° tiles exist too, §2a). Physics layers: Player, Enemy, Ground, OneWay, Hazard, Climbable, PlayerAttack, EnemyAttack, Pickup (created by the setup tool, §3).
 - **Input:** Input System package. Define actions in code (or an `.inputactions` JSON asset):
 
 | Action | Keys |
@@ -77,15 +77,44 @@ Single-player, cute dessert theme, pixel art. Combat feel inspired by Hollow Kni
 | Interact / advance dialog | E |
 | Pause / skip cutscene | Esc |
 
-- **Tile size:** 16×16. Brownie sprite ≈ 16×16.
+- **Tile size / units:** **1 world unit = 1 tile.** Gameplay numbers in this spec are in **game px = 1/16 tile** (e.g. walk 90 px/s ≈ 5.6 tiles/s); keep them that way in code and data. Art resolution is separate (below). Brownie ≈ 1 tile tall.
+- **Art style: soft pastel HD low-poly, NOT pixel art** (the team switched in Dec 2026). Flat triangle facets, light from the top-left, anti-aliased edges, no outlines. The art rules, file lists, sizes, pivots, colliders and sorting live in `Docs/Art/` (copied from the team's art docs): `TILESET.md`, `BACKGROUNDS.md`, `DECO.md`, `OBJECTS.md`, `ITEMS.md`. **Read the relevant doc before building prefabs, tiles or backgrounds.** Where those docs and this spec disagree, §2a below decides.
 - **UI:** TextMeshPro. **In-game text in English** (avoids Thai font asset issues). All display strings live in data files.
-- **Placeholder art:** the team will draw the real pixel art later. Generate simple placeholder sprites (colored shapes with a visible facing direction), e.g. with an editor tool that writes PNGs via `Texture2D.EncodeToPNG`. Rules:
-  - Sprite sheets live in `Assets/Art/Sprites/<Character>/` and are named `<character>_<anim>.png`: a horizontal strip of 16×16 frames (larger frame size allowed for bosses, documented in the README)
+- **Placeholder art:** real art now exists for tiles, Meadow deco, gameplay objects, items, HUD and backgrounds (see `Docs/Art/`). Characters, enemies, bosses, Uncle Scoop, UI panels and cutscene panels are **not drawn yet**, so the placeholder generator keeps making them. Rules:
+  - Sprite sheets live in `Assets/Art/Sprites/<Character>/` and are named `<character>_<anim>.png`: a horizontal strip of square frames at **PPU 128** — **128×128 frames** for 1-tile characters (Brownie, ants, bees, beetles, rat guard), **256×256** for the Gummy Bear, King Cheddar and Uncle Scoop. Bottom-centre pivot.
   - Brownie's animations are named exactly: `idle, walk, jump, fall, dash, attack, attack_down, shoot, heal, hurt, die, climb, yay, rest`. Enemies use the subset they need.
-  - Replacing a placeholder PNG with real art of the same name and frame layout must not require code changes — only re-running the setup tool.
+  - Replacing a placeholder PNG with real art of the same name and frame layout must not require code changes — only re-running the setup tool. The placeholder generator never overwrites an existing file.
 - **Animation:** Unity **Animator**, generated by the setup tool: one AnimationClip per sprite strip and one AnimatorController per character, **states only, no transition graph**. The player/enemy state machines in code call `animator.Play("<anim>")` directly.
 - **Tunable values** (speeds, HP, damage, prices, timings, difficulty multipliers) are `[SerializeField]` fields or live in the JSON data files. All numbers in this spec are **starting values** — tune by feel.
 - Code comments in English. No copyrighted assets of any kind.
+
+### 2a. Art integration rules (decides conflicts between the art docs)
+- **Import:** every sprite **PPU 128** (128 px = 1 tile), Filter **Bilinear**, Compression **None** (or High Quality), Mip Maps **off**, Wrap **Clamp**, Generate Physics Shape **off** except tiles. **Exception — backgrounds:** the `*_hd.png` files use **PPU 64** (BACKGROUNDS.md keeps its game-px maths), and only the `_hd` files are used; the pixel-art v1 files are obsolete. The setup tool applies these settings by folder.
+- **Tiles** (`TILESET.md`): zone sheets with a **4 px extruded gutter** → slice Grid 128×128, **Offset 4×4, Padding 8×8**. Ground RuleTile = 4-neighbour mask (UP 1, RIGHT 2, DOWN 4, LEFT 8) with fill/top random variants; slope tiles, feet and hazard cells count as solid for the ground rule. Slope physics shapes are set by the setup tool from the table in `TILESET.md` (not the auto outline).
+- **Slopes:** the controller already handles 45°. The tile sheets also have **22.5°** slopes (2 cells, ASCII `[[` / `]]`). Support them too (the controller's walkable limit is ~53°, so it should mostly work); test in the test room first. Feet tiles go under the low end of each slope (the baker places them).
+- **One-way platforms:** the art is a 56 px wafer at the top of the cell; the code keeps its own thin trigger strip (not `PlatformEffector2D`, ignore that line in `TILESET.md`). Line the strip up with the visual top of the wafer.
+- **Pickups:** use the **ITEMS.md** sprites (`item_crumb_a/b/c`, `item_golden_cherry`, `item_medicine`) and `PickupBob`. The duplicate pickup sprites in OBJECTS.md (`obj_crumb_*`, `obj_golden_cherry`, `obj_medicine`) are not used. Two different files are both called `fx_sparkle.png`: use the **white ITEMS version** (tinted particle); rename the OBJECTS strip to `fx_sparkle_strip.png` if it is kept.
+- **Sorting orders** (one table for the whole game; tilemaps = 0):
+
+| Order | What |
+|---|---|
+| −100 … −60 | background layers (BACKGROUNDS.md) |
+| −10 | back deco |
+| −8 | doors |
+| −6 | campfire glow |
+| −5 | campfire, sign, merchant cart, Uncle Scoop |
+| 0 | tilemaps |
+| +1 | shortcut gate · pickup glow |
+| +2 | pickups |
+| +3 | enemies, Brownie |
+| +5 | foreground grass (covers Brownie's feet) |
+| +8 | fx (sparkles, puffs) |
+| +20 | world prompts (`E`, `!`) |
+
+- **Readability rules** (all art follows them; keep them for new art): no outlines except hazards (a **dark outline means hazard**); **candy-cane stripes / licorice mean climbable**, nothing else uses them; **gold is reserved for the golden cherry**; art stays ≥ 40 RGB away from Brownie's colours (sponge `#EBAD5F`, shade `#E39A53`, cream `#FEEDB6`, white `#FEFEFC`, cherry `#C24343`); "cream" elsewhere in the game is pink-lilac. Campfire flame is pink, not orange.
+- **Scripts from the art work** (namespace `CakeDog`, written outside Unity and never compiled): `ParallaxLayer.cs`, `ParallaxGroup.cs` (backgrounds; zone triggers call `ParallaxGroup.ShowOnly`), `DecoSway.cs` (deco sway), `PickupBob.cs` (pickup bob + glow pulse). Review, fix and integrate them rather than writing new ones.
+- **Not drawn yet:** deco for Cave, Approach and the castle; characters/enemies/bosses; UI panels; cutscene panels. Brownie's real art (`Idle01.png`, 512 px) must be scaled to ~128 px tall when it is added.
+- **Open art issue:** BACKGROUNDS.md was tuned against the old tile colours; recheck background vs. ground contrast once both are in the scene (the dark Chocolate Cave background vs. the chocolate gate is the one to watch).
 
 ### Unity workflow rules (important)
 Unity scene (`.unity`) and prefab (`.prefab`) files are YAML full of internal IDs and GUIDs. **Do not hand-write or hand-edit them.** Instead:
@@ -103,7 +132,7 @@ Assets/
   Editor/     setup tools (layers, placeholder art, animators, tiles, prefabs, scenes, Build Settings)
   Scenes/     MainMenu, Outdoor, CastleHall, BossRoom, Cutscene, DefeatScreen, WinScreen   (generated; gameplay scenes are edited by hand after baking, §3)
   Prefabs/    generated by setup tools
-  Art/        Sprites/, Tiles/, UI/
+  Art/        Sprites/<Character>/, Tiles/, Backgrounds/, Deco/, Objects/, Items/, UI/Icons/, UI/HUD/
   Audio/      Ambient/, Music/, SFX/
   Resources/
     Data/     levels/outdoor.txt, levels/castle_hall.txt, levels/boss_room.txt (first drafts), cutscenes/*.json, shop.json, signs.json, campfires.json, difficulty.json, credits.json
@@ -128,7 +157,8 @@ Drafts are **ASCII text maps** in `Assets/Resources/Data/levels/*.txt` (1 char =
 
 ```
 #  solid ground (tile style per level theme)
-/  45° slope rising to the right     \  45° slope rising to the left   (45° only)
+/  45° slope rising to the right     \  45° slope rising to the left
+[[ 22.5° slope rising to the right (low cell, high cell)   ]] 22.5° slope rising to the left (high cell, low cell)
 =  one-way platform
 H  climbable (licorice rope / candy-cane ladder)
 ^  rock-candy spikes (1 damage + respawn at last safe ground)
@@ -176,7 +206,7 @@ Animations rely on **squash & stretch** (3–4 frames per animation is enough).
 | Dash | Roll forward, 0.15 s at ~3× walk speed, 0.6 s cooldown, **invincible during dash**, 1 air dash per airtime |
 | Climb | Press Up/Down while overlapping `H` to grab. 60 px/s. Jump to let go. No attacks while climbing; taking damage knocks Brownie off |
 | Drop down | Press Down (S) while standing on a one-way platform: Brownie falls straight through it (no hop). Does nothing on solid ground. At the top of a ladder, Down climbs the ladder instead |
-| Slopes (45° only) | Standing still on a slope: no sliding. Walks at the same speed up and down. Running down stays glued to the slope (no bouncing off). Counts as ground for jumping and coyote time. Dash follows the slope. Enemies that walk (ants) walk over slopes and only turn at real ledges and walls |
+| Slopes (45° and 22.5°) | Standing still on a slope: no sliding. Walks at the same speed up and down. Running down stays glued to the slope (no bouncing off). Counts as ground for jumping and coyote time. Dash follows the slope. Enemies that walk (ants) walk over slopes and only turn at real ledges and walls |
 | Punch (Attack) | Paw punch, hitbox ~20 px ahead, 1 dmg, 2-hit combo + 0.3 s recovery. On hit: Brownie recoils back slightly (~3 px). **Each hit on an enemy or boss gives +1 sugar** (max 9) |
 | Pogo punch | In the air, press Punch with an enemy close below Brownie (within ~2 tiles) → he punches downward instead of forward (holding Down forces it). Mash Punch while bouncing to chain pogos. On hitting an enemy or boss, Brownie bounces up (≈80% of jump height) and both the double jump and the air dash come back (the 0.6 s dash cooldown still applies). Lets the player answer "jump over the attack" with "hit on the way down" |
 | Shoot | **Bark wave** projectile, costs 3 sugar, 2 dmg, travels straight |
@@ -444,9 +474,9 @@ After each milestone: make sure the code compiles with no Console errors, update
 
 1. **Setup & movement**, in two parts. **Stop after 1a** so I can test; continue with 1b when I say so.
    - **1a — Tooling:** read the project's Unity version/packages, add missing packages, `Tools > Cake Dog > Build All` (layers, placeholder art generator, sprite import, animator generator, test scene), singleton managers, input actions
-   - **1b — Movement:** Brownie movement incl. **climb**, all animation states with placeholders, Pixel Perfect Camera follow with level bounds, ASCII test room
+   - **1b — Movement:** Brownie movement incl. **climb**, all animation states with placeholders, camera follow with level bounds, ASCII test room (built with the Pixel Perfect Camera; replaced by the HD camera in 3b, §2)
 2. **Combat core** — punch (light recoil + pogo), shoot, sugar, medicine flasks, hurt/die, **campfires** (light, rest, refill, save, enemy respawn), **Defeat Screen + retry**, HUD
-3. **Enemies + Outdoor part 1** — ant, bee, beetle; Tile Palette, prefabs and **Bake ASCII Level to Scene**; zone triggers (name card, ambient, difficulty); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs included
+3. **Enemies + Outdoor part 1** — ant, bee, beetle; **switch to the HD art pipeline (§2, §2a): camera, import settings, real tiles/objects/items/HUD/Meadow deco/backgrounds, 22.5° slopes**; Tile Palette, prefabs and **Bake ASCII Level to Scene**; zone triggers (name card, ambient, difficulty); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs included
 4. **Outdoor part 2 + Castle Hall** — Chocolate Cave and Castle Approach zones, hazards, bounce pads, melting platforms, ropes, rat guard, 2 shortcuts, castle door; the **Castle Hall** scene with the Gummy Bear
 5. **Merchant + Boss Room** — Uncle Scoop and the shop UI in the Castle Hall, the **Boss Room** scene, King Cheddar duel (two phases, punish windows, stagger, heal windows); then, once the fight works, **Uncle Scoop's pity stock** (§8)
 6. **Flow** — main menu (**Continue / New Game / How to Play / Quit**), how-to-play, pause, **save to disk (§15)**, cutscene system + 3 cutscenes, **Win / End Screen** with play time and credits, scene transitions, all scenes registered in Build Settings by the setup tool, **campfire fast travel** between the Outdoor and Castle Hall campfires
