@@ -21,7 +21,7 @@ Based on the latest `GAME_SPEC.md` (CSC265 final). Section numbers (§) refer to
 | **1a** | `Tools > Cake Dog > Build All` (project setup, layers, placeholder art, sprite import, animators, asset catalog, animation-preview test scene), managers, input. **Stop here for your test.** | Run Build All; open the preview scene and step through all 14 Brownie animations; check the timer, F3 overlay and fade |
 | **1b** | Brownie movement and climb, Pixel Perfect Camera follow with level bounds, all animation states, ASCII test room. **Stop here for your test.** | Move, jump, dash and climb in the test room |
 | 2 | Punch, pogo, shoot, sugar, medicine flasks, hurt and death, campfires (light, rest, refill, save, enemy respawn), Defeat Screen and retry, HUD, training dummy | Rest, die, retry; confirm state is restored and the dummy respawns |
-| 3 | **3a** (stop for your test): 45° slopes, ant, bee, beetle in the test room. **3b**: **HD art switch** (camera, import settings, real art, 22.5° slopes; see "Art pipeline switch" below), prefabs, Tile Palette and **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
+| 3 | **3a** (stop for your test): 45° slopes, ant, bee, beetle in the test room. **3b part 1** (stop for your check): **HD art switch** in the test room (camera, import settings, real tiles, 22.5° slopes, prefabs with real art, Tile Palette, HUD icons, Meadow deco and backgrounds; see "Art pipeline switch" below). **3b part 2**: **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty, background); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Part 1: the art checklist below. Part 2: play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
 | 4 | Chocolate Cave and Castle Approach zones, hazards, bounce pads, melting platforms, ropes, rat guard, 2 one-way shortcuts, castle door; the **Castle Hall** scene with the Gummy Bear | Climb the whole Outdoor map; one-button test on the elite |
 | 5 | Uncle Scoop and the shop in the Castle Hall, the **Boss Room** scene, King Cheddar; then Uncle Scoop's pity stock | Both phases, stagger, heal windows; each pity tier using a debug key for boss deaths |
 | 6 | Main menu (Continue, New Game, How to Play, Quit), pause, **save to disk (§15)**, 3 cutscenes, Win Screen, transitions, Build Settings, campfire fast travel (Outdoor and Castle Hall), Assist Mode with the "+3 boss deaths" button | Full run from menu to credits; quit and Continue; travel between campfires; F9 level select |
@@ -151,23 +151,85 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 | 1a Tooling | **Done**, tested in Unity |
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
-| 3 Enemies + Outdoor part 1 | **3b scope grew: the team switched to HD low-poly art** (see "Art pipeline switch" below). **3a playtested and working** (slopes, ant, bee, beetle in the test room). Two feedback rounds applied; the latest (punch-only knockback, normal enemies only) is written and **waiting for your test**. **Next: 3b** (prefabs, palette, baking, zones, Cookie Meadow) after your OK |
+| 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b plan approved** (see "Art pipeline switch" below): **part 1** = HD art switch in the test room (**stop for your check**), **part 2** = baking, zones and Cookie Meadow. Old pixel tiles and the replaced placeholder object sets are deleted; coding not started |
 | 4 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
 
 The team replaced pixel art with **soft pastel HD low-poly art** and produced real tiles, Meadow deco, gameplay objects, items, HUD icons and parallax backgrounds. Their docs are in `Docs/Art/`; spec §2 and §2a are updated and decide any conflict.
 
-**What changes in code and tools**
-1. **Camera:** remove the Pixel Perfect Camera; plain orthographic camera, size 5.625 (20 tiles across), follow without pixel snapping. World units stay 1 unit = 1 tile and gameplay values stay in game px (1/16 tile), so movement, combat and enemy tuning don't change.
-2. **Import settings by folder** in the setup tool: PPU 128, Bilinear, no mips, Clamp; tiles sliced 128×128 with Offset 4×4 / Padding 8×8; backgrounds use the `_hd` files at PPU 64.
-3. **Tiles:** `TileGenerator` builds RuleTiles from the zone sheets (4-neighbour mask, fill/top random variants, slopes/feet/hazards count as solid), one-way and common tiles (ladder, rope, spikes, river), animated river, jelly pad and melting platform, with slope physics shapes from the `TILESET.md` table. The placeholder tiles go.
-4. **22.5° slopes** (`[[` / `]]`) plus feet tiles under every low end; tried in the test room before the Outdoor map uses them.
-5. **Prefabs use the real sprites:** campfire (unlit / ignite / lit / glow), sign, gate, doors, merchant cart, prompts (`OBJECTS.md`); pickups from `ITEMS.md` with `PickupBob`; HUD icons (`ITEMS.md`). Colliders, pivots and sizes from those docs.
-6. **Backgrounds:** `ParallaxLayer` / `ParallaxGroup` per zone in the Outdoor scene, switched by zone triggers; room backgrounds in the Castle Hall and Boss Room.
-7. **Deco:** Meadow deco prefabs with `DecoSway` where the doc says so; deco for other zones comes later.
-8. **One sorting table** (spec §2a) replaces the per-doc numbers.
-9. **Characters stay placeholders** at the new size (128 / 256 px frames) until drawn.
+**Findings from the file check (before coding)**
+- All art files are in `Assets/Art/` and their pixel sizes match the docs, gutters included. Only the `_hd` backgrounds exist (no pixel v1).
+- **Gameplay numbers don't change.** The HD camera size (5.625) equals the old pixel camera's, and 1 unit is still 1 tile. Speeds, hitboxes and enemy values stay in game px (`Tuning.PixelsPerUnit = 16`); only the art import PPU becomes 128 (`ArtCatalog.PixelsPerUnit`).
+- **22.5° slopes should work without controller changes:** their normal (y ≈ 0.92) is below `FlatNormalY` (0.995), so it counts as a slope, and above `MinWalkableNormalY` (0.6), so it is walkable. Slope handling reads normals, not tile names. Confirmed in the test room.
+- **Old pixel placeholders would block the new ones** (the generator never overwrites). Fix: a placeholder strip still at the old 16/32 px frame size is regenerated. No real character art exists yet, so nothing real can be hit.
+- `DECO.md`'s "known issue" (Meadow ground too close to Brownie's colour) is already fixed by `TILESET.md` v2; ignored.
+
+**Review of the 4 art-side scripts**
+| Script | Problem | Fix |
+|---|---|---|
+| `DecoSway` | Loops frame strips, but `DECO.md` v2 says it rotates around the bottom pivot and there are no strips | Rewrite as a rotation sway: angle, period, random phase/speed (flowers 4°/2.4 s, grass 2.5°/2.0 s) |
+| `ParallaxLayer` | Snaps to 1/16 unit, so layers jitter by 4 screen px under the smooth camera | No snapping by default; the 16 px scale stays only for `screenOffset` |
+| `ParallaxLayer` | Bottom extension is 480 texels, so at PPU 64 it is 4× shorter (7.5 tiles) and hills can end when climbing | Extension length set in tiles |
+| `ParallaxLayer` | Finds `Camera.main` only once in `Start`; our camera is built at runtime | Look it up again until found |
+| `ParallaxLayer` | Bilinear filtering can leave a hairline seam between wrapped copies and the bottom strip | Overlap them by a hair |
+| `ParallaxGroup` | During a crossfade both skies are half transparent, so the camera's clear colour shows through | Fade only the layers above the sky |
+| `PickupBob` | Saves its rest position in `Awake`, before a spawned pickup gets its position | Save it in `Start` |
+
+**3b part 1: art switch in the test room. Stop here for your check.**
+1. **Camera:** no Pixel Perfect Camera; plain orthographic camera, size 5.625; follow and shake without pixel snapping.
+2. **Import settings by folder:**
+   - `Tiles/` and `Objects/` strips sliced with the gutter (Offset 4×4, Padding 8×8); slope slices get the physics shapes from the `TILESET.md` table.
+   - Deco: bottom pivot. Items and HUD: centre pivot. Objects: pivots from `OBJECTS.md`.
+   - Backgrounds: PPU 64, Full Rect.
+   - Everything else: PPU 128, Bilinear, no mips, Clamp.
+   - Character placeholders regenerated at 128 px frames (bears, King Cheddar, Uncle Scoop at 256 px).
+3. **Tiles (`TileGenerator`):**
+   - A `GroundRuleTile` per zone (4-neighbour mask, random fill/top variants). Slopes, feet (and later hazards) of any zone count as solid, so zone borders join cleanly.
+   - Slope and foot tiles (slopes Collider Type Sprite, feet Grid).
+   - One-way left/middle/right/single, chosen by neighbours.
+   - Ladder and ladder top, rope pieces, spikes, animated river, jelly pad and melting platform (generated now, used in Milestone 4).
+   - A generated Tile Palette.
+4. **Test room loader:**
+   - `[[` / `]]` for 22.5° slopes.
+   - Feet under every 45° slope tile and under each 22.5° low cell (the slope's frosting dips into the cell below); only replaces a `#`, warns otherwise.
+   - One-way trigger strip lined up with the top of the wafer art.
+   - Ladder grab width measured from the new ladder rails.
+   - Ladder top piece in the `=` cell behind the wafer (where the ladder is drawn today).
+5. **Prefabs (`PrefabGenerator`):**
+   - Campfire: unlit, ignite (once, 12 fps), lit loop (10 fps), pulsing glow child at (0, 2.03); collider from `OBJECTS.md`.
+   - Sign with its text.
+   - Crumb, golden cherry and medicine pickups with the `ITEMS.md` sprites, `PickupBob` and glow tints (no glow on crumbs).
+   - Ant, bee, beetle.
+   - All 14 Meadow deco pieces (`DecoSway` on flowers and grass).
+   - A `BG_Meadow` parallax group.
+   - The test room spawns these same prefabs.
+6. **Sorting:** one table (spec §2a). Tilemaps 0 (ladder tilemap −1, behind the wafer), pickups +2 (glow +1), Brownie and enemies +3 (were +10 and +5).
+7. **HUD:** heart, flask and sugar-cube icons, crumb and cherry icons. The canvas reference is 640×360, so the doc's 48/48/32 px become 24/24/16.
+8. **FX:** one-shot sparkles use `fx_sparkle_strip`; particle bursts use the white `fx_sparkle` (tinted).
+9. **Test room content:** a 22.5° section (hill, valley, 22.5° joining 45°, an ant patrolling it), a sign, Meadow deco from `@deco` lines in the map header, the Meadow backgrounds.
+
+**Part 1 check:**
+- Smooth picture with no jitter; parallax scrolls and wraps.
+- No seams at tile edges, corners and slope feet.
+- On 22.5° slopes: walk, stand still, dash, run down; the ant turns only at real walls and ledges.
+- One-way wafer and ladder line up with their art.
+- The campfire lights up (ignite, then lit loop, glow).
+- Pickups bob and glow; flowers and grass sway.
+- HUD icons show.
+
+**3b part 2: after your OK on part 1** (the steps under "Build order" below, with the art):
+1. `LevelRuntime` reads the scene; `PlayerStart`, `CameraBounds`.
+2. Zone triggers: title card, ambient, difficulty, `ParallaxGroup.ShowOnly`.
+3. `LevelBaker` bakes one zone at a time, places slope feet and adds the zone's background group.
+4. The Outdoor scene with Cookie Meadow, timed and tuned.
+- Deco isn't in the ASCII drafts; the team drags deco prefabs in after baking.
+
+**Deleted before coding (approved; restorable from git)**
+- The 15 old pixel tile PNGs and their Tile assets in `Art/Tiles/`.
+- The placeholder object sets that now have real art: `crumb`, `cherry`, `medicine`, `campfire` (strips in `Art/Sprites/Objects/` plus their clips and controllers in `Art/Animations/Objects/`).
+- The placeholder `fx_sparkle` strip and clip. Its state in `fx.controller` is empty until the animator generator runs again in part 1.
+- Until part 1 is coded, **don't run Build All**: the current tools would recreate these placeholders.
 
 **Conflicts resolved (spec §2a)**
 - Pickup sprites: the ITEMS.md set is used; OBJECTS.md's duplicate crumb/cherry/medicine sprites are not.
@@ -243,7 +305,7 @@ The team replaced pixel art with **soft pastel HD low-poly art** and produced re
 - Pogo refills the double jump and air dash, so enemies over gaps work as stepping stones.
 - `d` and `z` are test-only map characters; keep them out of the real scenes.
 
-### Milestone 3, enemies + Outdoor part 1 — 3a playtested (last feedback round waiting for your test), 3b next
+### Milestone 3, enemies + Outdoor part 1 — 3a done and tested, 3b next (art switch first, see above)
 
 **Done in 3a**
 - 45° slope tiles for each theme, with exact triangle colliders made by `TileGenerator`; `/` and `\` in the ASCII loader.
@@ -256,7 +318,7 @@ The team replaced pixel art with **soft pastel HD low-poly art** and produced re
 
 **3a feedback applied**
 - Slopes approved as they are.
-- **Knockback on punch, normal enemies only** (second round; untested): first every hit (punch, bark, bomb) shoved every enemy, but the bark killed enemies before you could see it, so now a punch shoves a normal enemy about 0.8 tiles away from Brownie over 0.15 s (ants and beetles slide along the ground and stop at ledges and walls; bees drift up and away, then fly back). Bark, bombs and pogo don't shove. Elite enemies and bosses will have `punchKnockback` off. After any hit the enemy can't hurt by touch for 0.4 s. Tunable per enemy: `punchKnockback`, `knockbackDistance`, `knockbackTime`, `touchGraceAfterHit`.
+- **Knockback on punch, normal enemies only** (second round; tested OK): first every hit (punch, bark, bomb) shoved every enemy, but the bark killed enemies before you could see it, so now a punch shoves a normal enemy about 0.8 tiles away from Brownie over 0.15 s (ants and beetles slide along the ground and stop at ledges and walls; bees drift up and away, then fly back). Bark, bombs and pogo don't shove. Elite enemies and bosses will have `punchKnockback` off. After any hit the enemy can't hurt by touch for 0.4 s. Tunable per enemy: `punchKnockback`, `knockbackDistance`, `knockbackTime`, `touchGraceAfterHit`.
 - **Slower beetle:** a shot about every 2.6 s (was 2 s) and a slower bean (65 px/s, was 90). Fields `shotInterval` and `beanSpeedPx`.
 
 **What changes from the old plan.** Levels are no longer built from ASCII every time you press Play. A draft is **baked once** into a real scene (painted Tilemaps + prefab instances), and from then on the team edits that scene in Unity with the Tile Palette and the prefabs. That means:
