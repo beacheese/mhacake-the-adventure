@@ -1,0 +1,574 @@
+fileFormatVersion: 2
+guid: 90e7b371fb9c0f54fa6a68faac4b5d16
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4189776260251043312
+    second: bg_meadow_2_hills_hd_0
+  - first:
+      213: 4268036024406079346
+    second: bg_meadow_2_hills_hd_1
+  - first:
+      213: -593802299147499673
+    second: bg_meadow_2_hills_hd_2
+  - first:
+      213: -2709285852233168658
+    second: bg_meadow_2_hills_hd_3
+  - first:
+      213: -1956766013352818527
+    second: bg_meadow_2_hills_hd_4
+  - first:
+      213: -2525368589537207369
+    second: bg_meadow_2_hills_hd_5
+  - first:
+      213: 5332369798076710308
+    second: bg_meadow_2_hills_hd_6
+  - first:
+      213: 3738607191983804228
+    second: bg_meadow_2_hills_hd_7
+  - first:
+      213: 1450068016968570144
+    second: bg_meadow_2_hills_hd_8
+  - first:
+      213: -5352255325918741464
+    second: bg_meadow_2_hills_hd_9
+  - first:
+      213: -1437489786156608644
+    second: bg_meadow_2_hills_hd_10
+  - first:
+      213: -5057598206530205251
+    second: bg_meadow_2_hills_hd_11
+  - first:
+      213: 9187260196828685842
+    second: bg_meadow_2_hills_hd_12
+  - first:
+      213: 7606550369203138653
+    second: bg_meadow_2_hills_hd_13
+  - first:
+      213: -7092737616213353670
+    second: bg_meadow_2_hills_hd_14
+  - first:
+      213: -5859404757354736814
+    second: bg_meadow_2_hills_hd_15
+  - first:
+      213: 2097898839080826171
+    second: bg_meadow_2_hills_hd_16
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2560
+        height: 247
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01a3f5f80bcead5c0800000000000000
+      internalID: -4189776260251043312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 246
+        width: 35
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2777b43b62c1b3b30800000000000000
+      internalID: 4268036024406079346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_2
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 208
+        width: 26
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 767c08c74f362c7f0800000000000000
+      internalID: -593802299147499673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_3
+      rect:
+        serializedVersion: 2
+        x: 403
+        y: 185
+        width: 34
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee886ae2fdea66ad0800000000000000
+      internalID: -2709285852233168658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_4
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 208
+        width: 27
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a84c81adab28d4e0800000000000000
+      internalID: -1956766013352818527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_5
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 245
+        width: 34
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bb94b5d5a614fcd0800000000000000
+      internalID: -2525368589537207369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_6
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 199
+        width: 26
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ad32694412600a40800000000000000
+      internalID: 5332369798076710308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_7
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 205
+        width: 27
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44f4ae0ee6332e330800000000000000
+      internalID: 3738607191983804228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_8
+      rect:
+        serializedVersion: 2
+        x: 1093
+        y: 209
+        width: 34
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 025119bbd2daf1410800000000000000
+      internalID: 1450068016968570144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_9
+      rect:
+        serializedVersion: 2
+        x: 1435
+        y: 207
+        width: 35
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82cbb677328f8b5b0800000000000000
+      internalID: -5352255325918741464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_10
+      rect:
+        serializedVersion: 2
+        x: 1544
+        y: 222
+        width: 26
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7312e7d7a20d0ce0800000000000000
+      internalID: -1437489786156608644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_11
+      rect:
+        serializedVersion: 2
+        x: 1651
+        y: 204
+        width: 26
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db94d1b3a3dcfc9b0800000000000000
+      internalID: -5057598206530205251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_12
+      rect:
+        serializedVersion: 2
+        x: 1811
+        y: 221
+        width: 34
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2162f0b0974bf7f70800000000000000
+      internalID: 9187260196828685842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_13
+      rect:
+        serializedVersion: 2
+        x: 1900
+        y: 208
+        width: 27
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5038727245ef8960800000000000000
+      internalID: 7606550369203138653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_14
+      rect:
+        serializedVersion: 2
+        x: 2290
+        y: 202
+        width: 26
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3b5d8c87b8819d90800000000000000
+      internalID: -7092737616213353670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_15
+      rect:
+        serializedVersion: 2
+        x: 2363
+        y: 201
+        width: 27
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25313aaea663faea0800000000000000
+      internalID: -5859404757354736814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bg_meadow_2_hills_hd_16
+      rect:
+        serializedVersion: 2
+        x: 2459
+        y: 211
+        width: 35
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b35fd1601eb3d1d10800000000000000
+      internalID: 2097898839080826171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      bg_meadow_2_hills_hd_0: -4189776260251043312
+      bg_meadow_2_hills_hd_1: 4268036024406079346
+      bg_meadow_2_hills_hd_10: -1437489786156608644
+      bg_meadow_2_hills_hd_11: -5057598206530205251
+      bg_meadow_2_hills_hd_12: 9187260196828685842
+      bg_meadow_2_hills_hd_13: 7606550369203138653
+      bg_meadow_2_hills_hd_14: -7092737616213353670
+      bg_meadow_2_hills_hd_15: -5859404757354736814
+      bg_meadow_2_hills_hd_16: 2097898839080826171
+      bg_meadow_2_hills_hd_2: -593802299147499673
+      bg_meadow_2_hills_hd_3: -2709285852233168658
+      bg_meadow_2_hills_hd_4: -1956766013352818527
+      bg_meadow_2_hills_hd_5: -2525368589537207369
+      bg_meadow_2_hills_hd_6: 5332369798076710308
+      bg_meadow_2_hills_hd_7: 3738607191983804228
+      bg_meadow_2_hills_hd_8: 1450068016968570144
+      bg_meadow_2_hills_hd_9: -5352255325918741464
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
