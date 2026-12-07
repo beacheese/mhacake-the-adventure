@@ -5,11 +5,11 @@ using UnityEngine.Tilemaps;
 namespace CakeDog
 {
     /// <summary>
-    /// Reads a baked level scene on Play (spec §2, workflow rule 1): finds the painted tilemaps by
-    /// layer (Ground, OneWay, Climbable), builds the one-way platform strips and ladder climb zones
-    /// from the painted tiles, takes the level bounds from the CameraBounds object (or the painted
-    /// tiles) and finds the player start. Whatever the
+    /// Reads a level scene on Play (spec §2, workflow rule 1): finds the painted tilemaps by layer
+    /// (Ground, OneWay, Climbable; any number of each), builds the one-way platform strips and ladder
+    /// climb zones from the painted tiles, and finds the PlayerStart and CameraBounds. Whatever the
     /// team paints or places in the scene is what the game uses; no ASCII is read at runtime.
+    /// Common setup mistakes are reported in the Console.
     /// </summary>
     public static class LevelRuntime
     {
@@ -21,7 +21,10 @@ namespace CakeDog
 
         public class Result
         {
-            public Rect bounds;
+            /// <summary>The rectangle covered by the painted tiles. Falling below it is falling out of the level.</summary>
+            public Rect levelBounds;
+            /// <summary>Where the camera view stays: the CameraBounds object, or else the painted tiles.</summary>
+            public Rect cameraBounds;
             public Vector2 playerStart;
             public bool foundStart;
             public Transform zones;
@@ -30,41 +33,82 @@ namespace CakeDog
         /// <summary>Reads the open scene. Returns null when it has no painted ground (not baked yet).</summary>
         public static Result Read()
         {
-            Tilemap solid = null, oneWay = null, ladder = null;
+            var solid = new List<Tilemap>();
+            var oneWay = new List<Tilemap>();
+            var ladder = new List<Tilemap>();
             foreach (Tilemap map in Object.FindObjectsByType<Tilemap>())
             {
                 int layer = map.gameObject.layer;
-                if (layer == Layers.Ground && solid == null) solid = map;
-                else if (layer == Layers.OneWay && oneWay == null) oneWay = map;
-                else if (layer == Layers.Climbable && ladder == null) ladder = map;
+                if (layer == Layers.Ground) solid.Add(map);
+                else if (layer == Layers.OneWay) oneWay.Add(map);
+                else if (layer == Layers.Climbable) ladder.Add(map);
             }
-            if (solid == null) return null;
+            if (solid.Count == 0) return null;
 
-            // Rebuild the merged ground collider from the painted tiles, so a scene saved with stale or
+            // Rebuild the merged ground colliders from the painted tiles, so a scene saved with stale or
             // empty collider shapes (or tiles painted by hand) still has solid ground.
-            if (!RebuildGroundCollider(solid))
-                Debug.LogError("LevelRuntime: the ground tilemap '" + solid.name + "' has no collider shapes; Brownie would fall through it. Check that its tiles have a collider type.");
-
-            // The camera stays inside the CameraBounds rectangle, or the painted tiles if there is none.
-            CameraBounds cameraBounds = Object.FindAnyObjectByType<CameraBounds>();
-            var result = new Result { bounds = cameraBounds != null ? cameraBounds.Bounds : Bounds(solid, oneWay, ladder) };
-
-            PlayerStart start = Object.FindAnyObjectByType<PlayerStart>();
-            if (start != null)
+            foreach (Tilemap map in solid)
             {
-                result.playerStart = start.transform.position;
-                result.foundStart = true;
+                if (!RebuildGroundCollider(map))
+                    Debug.LogError("LevelRuntime: the ground tilemap '" + map.name + "' has no collider shapes; Brownie would fall through it. It needs a TilemapCollider2D and painted tiles with a collider type.", map);
             }
-            else
-            {
-                Debug.LogWarning("LevelRuntime: no PlayerStart in the scene; Brownie starts at the middle of the level.");
-                result.playerStart = result.bounds.center;
-            }
+
+            var all = new List<Tilemap>(solid);
+            all.AddRange(oneWay);
+            all.AddRange(ladder);
+            var result = new Result { levelBounds = PaintedBounds(all) };
+            result.cameraBounds = FindCameraBounds(result.levelBounds);
+            FindPlayerStart(result);
+
+            ExtendLaddersThroughPlatforms(ladder, oneWay);
 
             result.zones = new GameObject("RuntimeZones").transform;
-            if (oneWay != null) BuildOneWayStrips(oneWay, result.zones);
-            if (ladder != null) BuildLadderZones(ladder, result.zones);
+            foreach (Tilemap map in oneWay) BuildOneWayStrips(map, result.zones);
+            foreach (Tilemap map in ladder) BuildLadderZones(map, result.zones);
+
+            CheckCampfireIds();
             return result;
+        }
+
+        static Rect FindCameraBounds(Rect fallback)
+        {
+            CameraBounds[] found = Object.FindObjectsByType<CameraBounds>();
+            if (found.Length == 0) return fallback;
+            if (found.Length > 1)
+                Debug.LogWarning("LevelRuntime: " + found.Length + " CameraBounds in the scene; only '" + found[0].name + "' is used. Delete the others.", found[0]);
+            return found[0].Bounds;
+        }
+
+        static void FindPlayerStart(Result result)
+        {
+            PlayerStart[] found = Object.FindObjectsByType<PlayerStart>();
+            if (found.Length == 0)
+            {
+                Debug.LogWarning("LevelRuntime: no PlayerStart in the scene; Brownie starts at the middle of the camera area. Drag in Assets/Prefabs/Level/PlayerStart.");
+                result.playerStart = result.cameraBounds.center;
+                return;
+            }
+
+            if (found.Length > 1)
+                Debug.LogWarning("LevelRuntime: " + found.Length + " PlayerStarts in the scene; only '" + found[0].name + "' is used. Delete the others.", found[0]);
+
+            result.playerStart = found[0].transform.position;
+            result.foundStart = true;
+            if (!result.cameraBounds.Contains(result.playerStart))
+                Debug.LogWarning("LevelRuntime: the PlayerStart is outside the CameraBounds, so Brownie may start off screen.", found[0]);
+        }
+
+        /// <summary>Two candles with one id would light and save as one. Say so.</summary>
+        static void CheckCampfireIds()
+        {
+            var seen = new Dictionary<string, Campfire>();
+            foreach (Campfire fire in Object.FindObjectsByType<Campfire>())
+            {
+                if (seen.ContainsKey(fire.Id))
+                    Debug.LogWarning("LevelRuntime: two campfires share the id '" + fire.Id + "'. Give one of them a different Campfire Id in the Inspector.", fire);
+                else
+                    seen.Add(fire.Id, fire);
+            }
         }
 
         /// <summary>
@@ -86,30 +130,57 @@ namespace CakeDog
             return composite.pathCount > 0;
         }
 
-        /// <summary>The rectangle covered by the painted tiles (all tilemaps together).</summary>
-        static Rect Bounds(params Tilemap[] maps)
+        /// <summary>The world rectangle covered by the painted tiles (all tilemaps together).</summary>
+        static Rect PaintedBounds(List<Tilemap> maps)
         {
             bool any = false;
-            Vector3Int min = Vector3Int.zero, max = Vector3Int.zero;
+            Vector2 min = Vector2.zero, max = Vector2.zero;
             foreach (Tilemap map in maps)
             {
-                if (map == null) continue;
                 map.CompressBounds();
                 BoundsInt b = map.cellBounds;
                 if (b.size.x <= 0 || b.size.y <= 0) continue;
-                if (!any)
-                {
-                    min = b.min;
-                    max = b.max;
-                    any = true;
-                }
-                else
-                {
-                    min = Vector3Int.Min(min, b.min);
-                    max = Vector3Int.Max(max, b.max);
-                }
+
+                Vector2 low = map.CellToWorld(b.min);
+                Vector2 high = map.CellToWorld(b.max);
+                min = any ? Vector2.Min(min, low) : low;
+                max = any ? Vector2.Max(max, high) : high;
+                any = true;
             }
-            return any ? new Rect(min.x, min.y, max.x - min.x, max.y - min.y) : new Rect(0f, 0f, 1f, 1f);
+            return any ? Rect.MinMaxRect(min.x, min.y, max.x, max.y) : new Rect(0f, 0f, 1f, 1f);
+        }
+
+        /// <summary>
+        /// A ladder reaches up through a one-way platform directly above it, so climbing to the top puts
+        /// Brownie on the platform. The baker paints that top cell already; for a ladder painted by hand
+        /// that stops under the wafer, it is filled in here (for this Play only; the scene is not changed).
+        /// </summary>
+        static void ExtendLaddersThroughPlatforms(List<Tilemap> ladders, List<Tilemap> platforms)
+        {
+            foreach (Tilemap ladder in ladders)
+            {
+                var tops = new List<(Vector3Int cell, TileBase tile)>();
+                foreach (Vector3Int cell in ladder.cellBounds.allPositionsWithin)
+                {
+                    Vector3Int above = cell + Vector3Int.up;
+                    if (!ladder.HasTile(cell) || ladder.HasTile(above)) continue;
+
+                    Vector3 abovePoint = ladder.GetCellCenterWorld(above);
+                    bool platformHere = HasTileAt(platforms, ladder.GetCellCenterWorld(cell));
+                    if (!platformHere && HasTileAt(platforms, abovePoint) && !HasTileAt(ladders, abovePoint))
+                        tops.Add((above, ladder.GetTile(cell)));
+                }
+                foreach (var (cell, tile) in tops) ladder.SetTile(cell, tile);
+            }
+        }
+
+        static bool HasTileAt(List<Tilemap> maps, Vector3 worldPoint)
+        {
+            foreach (Tilemap map in maps)
+            {
+                if (map.HasTile(map.WorldToCell(worldPoint))) return true;
+            }
+            return false;
         }
 
         /// <summary>
@@ -151,8 +222,7 @@ namespace CakeDog
 
         /// <summary>
         /// One trigger box per vertical run of ladder tiles, so the climb code can read the ladder's top
-        /// and bottom. A ladder painted into a one-way platform's cell reaches up through it, so climbing
-        /// to the top puts Brownie on the platform. The box is as wide as the ladder's rails.
+        /// and bottom. The box is as wide as the ladder's rails.
         /// </summary>
         static void BuildLadderZones(Tilemap map, Transform parent)
         {

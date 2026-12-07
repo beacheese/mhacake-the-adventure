@@ -51,6 +51,17 @@ namespace CakeDog
             displayName = info.name;
         }
 
+        void Awake()
+        {
+            // Dragged into a scene by hand with no id: use the scene and the cell it stands in, so it
+            // lights and saves on its own. Init (or a value typed in the Inspector) wins.
+            if (string.IsNullOrEmpty(campfireId))
+            {
+                Vector3 p = transform.position;
+                campfireId = SceneManager.GetActiveScene().name + ":fire:" + Mathf.FloorToInt(p.x) + "," + Mathf.FloorToInt(p.y);
+            }
+        }
+
         void Start()
         {
             tuning = Tuning.Combat;

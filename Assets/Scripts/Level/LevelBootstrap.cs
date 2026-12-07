@@ -72,11 +72,11 @@ namespace CakeDog
                 Player = PlayerFactory.Create(level.playerStart, catalog);
             }
             Player.RespawnPoint = level.playerStart;
-            Player.KillY = level.bounds.yMin - 3f;
+            Player.KillY = level.levelBounds.yMin - 3f;
 
             ArriveAtCampfire(state);
 
-            follow.Bounds = level.bounds;
+            follow.Bounds = level.cameraBounds;
             follow.Target = Player.transform;
             follow.SnapToTarget();
 

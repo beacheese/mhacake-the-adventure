@@ -9,6 +9,7 @@ namespace CakeDog.EditorTools
     /// character animators. Drag them into scenes; the ASCII test room spawns the same prefabs.
     /// <list type="bullet">
     /// <item>Entities/Campfire, Entities/Sign</item>
+    /// <item>Level/PlayerStart, Level/CameraBounds</item>
     /// <item>Pickups/Pickup_Crumb, Pickup_GoldenCherry, Pickup_Medicine</item>
     /// <item>Enemies/SoldierAnt, MercenaryBee, BitterBeetle</item>
     /// <item>Dev/TrainingDummy, Dev/SpikyDummy (test room only)</item>
@@ -32,6 +33,8 @@ namespace CakeDog.EditorTools
 
             BuildCampfire();
             BuildSign();
+            BuildPlayerStart();
+            BuildCameraBounds();
             BuildPickup(PickupKind.Crumb, "Pickup_Crumb", new[] { "item_crumb_a", "item_crumb_b", "item_crumb_c" }, 0.22f, null);
             BuildPickup(PickupKind.GoldenCherry, "Pickup_GoldenCherry", new[] { "item_golden_cherry" }, 0.3f, new Color32(0xF7, 0xCF, 0x3A, 140));
             BuildPickup(PickupKind.Medicine, "Pickup_Medicine", new[] { "item_medicine" }, 0.3f, new Color32(0xF0, 0x7F, 0xA8, 140));
@@ -102,6 +105,34 @@ namespace CakeDog.EditorTools
             root.AddComponent<TutorialSign>();
             AddSprite(root.transform, "Visual", board, SortOrder.Props, new Vector2(0f, -LevelLoader.GroundSink));
             Save(root, "Entities");
+        }
+
+        // --- Level markers ---
+
+        /// <summary>
+        /// Where Brownie starts, with his first idle frame as an editor-only picture so the start shows
+        /// in the scene; PlayerStart deletes the picture when Play starts.
+        /// </summary>
+        static void BuildPlayerStart()
+        {
+            var root = new GameObject("PlayerStart");
+            root.AddComponent<PlayerStart>();
+
+            Sprite idle = AssetDatabase.LoadAllAssetsAtPath(ArtCatalog.SpritesRoot + "/Brownie/brownie_idle.png")
+                .OfType<Sprite>().OrderBy(s => s.name).FirstOrDefault();
+            if (idle != null)
+            {
+                SpriteRenderer picture = AddSprite(root.transform, "Brownie (editor only)", idle, SortOrder.Characters, Vector2.zero);
+                picture.gameObject.tag = "EditorOnly";
+            }
+            Save(root, "Level");
+        }
+
+        static void BuildCameraBounds()
+        {
+            var root = new GameObject("CameraBounds");
+            root.AddComponent<CameraBounds>();
+            Save(root, "Level");
         }
 
         static void BuildPickup(PickupKind kind, string prefabName, string[] spriteFiles, float radius, Color32? glowColor)

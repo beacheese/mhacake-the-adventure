@@ -21,7 +21,7 @@ Based on the latest `GAME_SPEC.md` (CSC265 final). Section numbers (§) refer to
 | **1a** | `Tools > Cake Dog > Build All` (project setup, layers, placeholder art, sprite import, animators, asset catalog, animation-preview test scene), managers, input. **Stop here for your test.** | Run Build All; open the preview scene and step through all 14 Brownie animations; check the timer, F3 overlay and fade |
 | **1b** | Brownie movement and climb, Pixel Perfect Camera follow with level bounds, all animation states, ASCII test room. **Stop here for your test.** | Move, jump, dash and climb in the test room |
 | 2 | Punch, pogo, shoot, sugar, medicine flasks, hurt and death, campfires (light, rest, refill, save, enemy respawn), Defeat Screen and retry, HUD, training dummy | Rest, die, retry; confirm state is restored and the dummy respawns |
-| 3 | **3a** (stop for your test): 45° slopes, ant, bee, beetle in the test room. **3b part 1** (stop for your check): **HD art switch** in the test room (camera, import settings, real tiles, 22.5° slopes, prefabs with real art, Tile Palette, HUD icons, Meadow deco and backgrounds; see "Art pipeline switch" below). **3b part 2**: **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty, background); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Part 1: the art checklist below. Part 2: play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
+| 3 | **3a** (stop for your test): 45° slopes, ant, bee, beetle in the test room. **3b part 1** (stop for your check): **HD art switch** in the test room (camera, import settings, real tiles, 22.5° slopes, prefabs with real art, Tile Palette, HUD icons, Meadow deco and backgrounds; see "Art pipeline switch" below). **3b part 2** (steps 2a, 2b, 2c; stop after each): **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty, background); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Part 1: the art checklist below. Part 2: play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
 | 4 | Chocolate Cave and Castle Approach zones, hazards, bounce pads, melting platforms, ropes, rat guard, 2 one-way shortcuts, castle door; the **Castle Hall** scene with the Gummy Bear | Climb the whole Outdoor map; one-button test on the elite |
 | 5 | Uncle Scoop and the shop in the Castle Hall, the **Boss Room** scene, King Cheddar; then Uncle Scoop's pity stock | Both phases, stagger, heal windows; each pity tier using a debug key for boss deaths |
 | 6 | Main menu (Continue, New Game, How to Play, Quit), pause, **save to disk (§15)**, 3 cutscenes, Win Screen, transitions, Build Settings, campfire fast travel (Outdoor and Castle Hall), Assist Mode with the "+3 boss deaths" button. **Menus, HUD and screens become real Canvas objects saved in their scenes** (see "Editable UI" below) | Full run from menu to credits; quit and Continue; travel between campfires; F9 level select; open each menu scene and the HUD prefab in the editor without pressing Play |
@@ -162,7 +162,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 1a Tooling | **Done**, tested in Unity |
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
-| 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Brownie and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Next: 3b part 2** (zones, Outdoor baking, Cookie Meadow) |
+| 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Brownie and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a coded, waiting for your test** |
 | 4 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -229,11 +229,16 @@ The team replaced pixel art with **soft pastel HD low-poly art** and produced re
 - Pickups bob and glow; flowers and grass sway.
 - HUD icons show.
 
-**3b part 2: after your OK on part 1** (the steps under "Build order" below, with the art):
-1. `LevelRuntime` reads the scene; `PlayerStart`, `CameraBounds`.
-2. Zone triggers: title card, ambient, difficulty, `ParallaxGroup.ShowOnly`.
-3. `LevelBaker` bakes one zone at a time, places slope feet and adds the zone's background group.
-4. The Outdoor scene with Cookie Meadow, timed and tuned.
+**3b part 2: three steps, with a stop for your test after each** (split Dec 7):
+
+| Step | Build | Your test |
+|---|---|---|
+| **2a** | `LevelRuntime`, `PlayerStart`, `CameraBounds` ready for hand-edited scenes: the camera area is separate from the level size (the pit-fall height comes from the painted tiles); several tilemaps per layer are read; a hand-painted ladder under a wafer reaches up by itself; setup mistakes are reported in the Console; a campfire dragged in by hand gets its own id; `PlayerStart` and `CameraBounds` become prefabs, with drag handles on the camera area | In the baked test room: it plays as before; paint tiles, drag prefabs, move the start, resize the camera area |
+| **2b** | Zone triggers (`ZoneTrigger` prefab): title card on first entry, ambient switch, difficulty for the enemies inside, `ParallaxGroup.ShowOnly`. Two zones in the test room | Walk back and forth between the two zones |
+| **2c** | `LevelBaker` bakes one zone at a time (slope feet, the zone's background group); the Outdoor scene with Cookie Meadow baked and playable (tutorial signs, new campfire names), tuned and timed; a guide to painting tiles and placing prefabs | Play and time Cookie Meadow; paint a tile and drag a prefab in |
+
+Done early (during part 1):
+
 5. **Test room as a baked scene** (Dec 7, **done early**, replaces the "Preview Test Room" menu): Build All bakes `testroom.txt` into `TestRoom.unity` every run (`Editor/LevelBaker.cs`, called by `SceneGenerator`), so the room is visible as soon as the scene is opened. On Play, `LevelBootstrap` + `LevelRuntime` read the scene (tilemaps by layer, one-way strips and ladder zones from painted tiles, bounds from `CameraBounds`, `PlayerStart`) like the real scenes will; the baked scene holds level content only, and the bootstrap creates the camera, Brownie, HUD and EventSystem once each (never a second copy); no ASCII at runtime. The runtime `EntitySpawner` is gone; dummies are prefabs (`Prefabs/Dev`). Part 2 extends `LevelBaker` with zones for the Outdoor scene, which is baked once and never overwritten.
 6. **Sugar and medicine on rest and retry** (added Dec 7, your rule; **done early and tested**): only **crumbs and golden cherries** carry over.
    - **Resting** (and lighting a campfire, and later arriving by fast travel): hearts full, medicine flasks full, **sugar reset to 0**.

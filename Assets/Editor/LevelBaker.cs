@@ -50,8 +50,8 @@ namespace CakeDog.EditorTools
             PlaceEntities(placer, level, TestRoomLevel, TestRoomDifficulty, entities);
             foreach (LevelLoader.Deco piece in level.decos)
                 placer.Place("Deco_" + piece.name, piece.position, deco);
-            PlacePlayerStart(level);
-            PlaceCameraBounds(level);
+            PlacePlayerStart(placer, level);
+            PlaceCameraBounds(placer, level);
 
             // The background is placed for where the camera will start on Play, so the editor shows it
             // behind the start area. (No camera is saved: the bootstrap makes it.)
@@ -121,34 +121,21 @@ namespace CakeDog.EditorTools
             if (go != null) SetFields(go.GetComponent<EnemyBase>(), ("difficultyKey", difficulty));
         }
 
-        /// <summary>
-        /// A PlayerStart at 'P', with Brownie's first idle frame as an editor-only picture so the start
-        /// shows in the scene; PlayerStart deletes the picture when Play starts.
-        /// </summary>
-        static void PlacePlayerStart(LevelLoader.Result level)
+        /// <summary>The PlayerStart prefab at 'P' (it shows Brownie standing there in the editor).</summary>
+        static void PlacePlayerStart(Placer placer, LevelLoader.Result level)
         {
-            if (!level.foundStart) return;
-            var go = new GameObject("PlayerStart");
-            go.transform.SetParent(level.root.transform, false);
-            go.transform.position = level.playerStart;
-            go.AddComponent<PlayerStart>();
-
-            Sprite idle = AssetDatabase.LoadAllAssetsAtPath(ArtCatalog.SpritesRoot + "/Brownie/brownie_idle.png")
-                .OfType<Sprite>().OrderBy(s => s.name).FirstOrDefault();
-            if (idle == null) return;
-            var picture = new GameObject("Brownie (editor only)") { tag = "EditorOnly" };
-            picture.transform.SetParent(go.transform, false);
-            var renderer = picture.AddComponent<SpriteRenderer>();
-            renderer.sprite = idle;
-            renderer.sortingOrder = SortOrder.Characters;
+            if (level.foundStart) placer.Place("PlayerStart", level.playerStart, level.root.transform);
         }
 
         /// <summary>The camera stays inside the painted level.</summary>
-        static void PlaceCameraBounds(LevelLoader.Result level)
+        static void PlaceCameraBounds(Placer placer, LevelLoader.Result level)
         {
-            var go = new GameObject("CameraBounds");
-            go.transform.SetParent(level.root.transform, false);
-            go.AddComponent<CameraBounds>().Bounds = level.bounds;
+            GameObject go = placer.Place("CameraBounds", level.bounds.center, level.root.transform);
+            if (go == null) return;
+            var cameraBounds = go.GetComponent<CameraBounds>();
+            cameraBounds.Bounds = level.bounds;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(cameraBounds);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
         }
 
         /// <summary>

@@ -16,7 +16,7 @@ After every pull or art change, run **Tools > Cake Dog > Build All**. It is safe
 | Tiles | Builds the tile assets from the HD tile sheets into `Assets/Art/Tiles/Generated` (ground rule tiles, slopes, feet, wafer platforms, ladder, rope, spikes, river) |
 | Tile palette | Builds the "CakeDog Tiles" palette (Window > 2D > Tile Palette) with every tile |
 | Animators | One clip per strip, one controller per character (states only, no transitions) |
-| Prefabs | Builds the prefabs in `Assets/Prefabs`: campfire, sign, pickups, enemies, Meadow deco, parallax backgrounds |
+| Prefabs | Builds the prefabs in `Assets/Prefabs`: player start, camera bounds, campfire, sign, pickups, enemies, Meadow deco, parallax backgrounds |
 | Asset catalog | Finds audio clips, animator controllers, tiles, prefabs and art sprites for runtime code |
 | Scenes | Builds the AnimPreview scene and **bakes the TestRoom scene from `testroom.txt`** (overwritten every run; it is a dev scene); builds the Defeat Screen; keeps Build Settings in sync. Outdoor, CastleHall and BossRoom will never be overwritten |
 | Font metadata | Upgrades old font importer metadata (removes the TextMesh Pro `LiberationSans.ttf` warning) |
@@ -25,9 +25,9 @@ The individual steps are under `Tools > Cake Dog > Steps`.
 
 ## The test room is a baked scene
 
-- `Assets/Scenes/Dev/TestRoom.unity` holds the whole room: painted tilemaps (Solid, OneWay, Ladder), linked prefab instances (campfires, sign, pickups, enemies, dummies under `Entities`; deco under `Deco`), the `BG_Meadow` background (placed behind the start area), a `PlayerStart` (Brownie standing at the start, an editor-only picture deleted as soon as Play starts, plus an orange "Brownie start" box in the Scene view) and a `CameraBounds` rectangle. **Level content only:** no camera, Brownie, HUD or EventSystem are saved; Play makes them. Open the scene and the room is all there in the Scene view, no Play needed (the Game view shows "no camera" until Play).
+- `Assets/Scenes/Dev/TestRoom.unity` holds the whole room: painted tilemaps (Solid, OneWay, Ladder), linked prefab instances (campfires, sign, pickups, enemies, dummies under `Entities`; deco under `Deco`), the `BG_Meadow` background (placed behind the start area), a `PlayerStart` prefab (Brownie standing at the start, an editor-only picture deleted as soon as Play starts, plus an orange "Brownie start" box in the Scene view) and a `CameraBounds` prefab (blue rectangle). **Level content only:** no camera, Brownie, HUD or EventSystem are saved; Play makes them. Open the scene and the room is all there in the Scene view, no Play needed (the Game view shows "no camera" until Play).
 - **Build All re-bakes it from `Resources/Data/levels/testroom.txt` every time.** Change the room by editing the text, not the scene: hand edits to TestRoom.unity are lost on the next Build All. (Outdoor, CastleHall and BossRoom work the other way round: baked once, then edited by hand, never overwritten.)
-- On Play, the scene's `LevelBootstrap` reads what is in the scene, exactly as the real levels will: it finds the tilemaps by layer, builds the one-way strips and ladder climb zones from the painted tiles, takes the level bounds from the tiles, takes the camera limits from `CameraBounds`, then creates the camera (with its follow), Brownie at the `PlayerStart`, the HUD and the EventSystem. It never makes a second copy of any of them, and one frame later it logs a check line: "LevelBootstrap check: 1 Brownie(s), 1 camera(s), 1 audio listener(s), camera follows Brownie: yes" (an error line if anything is off). No ASCII is read at runtime.
+- On Play, the scene's `LevelBootstrap` reads what is in the scene, exactly as the real levels will: it finds the tilemaps by layer, builds the one-way strips and ladder climb zones from the painted tiles, takes the level size (and so the pit-fall height) from the tiles, takes the camera limits from `CameraBounds`, then creates the camera (with its follow), Brownie at the `PlayerStart`, the HUD and the EventSystem. It never makes a second copy of any of them, and one frame later it logs a check line: "LevelBootstrap check: 1 Brownie(s), 1 camera(s), 1 audio listener(s), camera follows Brownie: yes" (an error line if anything is off). No ASCII is read at runtime.
 - Campfire names come from `campfires.json` and sign texts from `signs.json` at bake time (they are saved on each instance). Run Build All after changing them.
 
 ## HD art (spec §2a, details in `Docs/Art/`)
@@ -217,6 +217,26 @@ New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant
 
 4. Editor check: open **Window > 2D > Tile Palette** and pick "CakeDog Tiles": one row per zone (ground, slopes, feet, wafer) and a row of common tiles. Drag a prefab from `Assets/Prefabs` into any scene to see it (placing them in real levels comes in part 2).
 
+## Milestone 3b part 2a: how to test (level runtime, player start, camera bounds)
+
+1. Wait for scripts to compile with no Console errors, then run **Tools > Cake Dog > Build All**. This is needed first: it makes `Assets/Prefabs/Level/PlayerStart` and `CameraBounds` and re-bakes the test room with them.
+2. Open the test room and press Play without changing anything. It should play as before (walk, wafers, ladders, pits, candles), with the usual "LevelBootstrap check" line and no warnings.
+3. Stop, then edit the test room by hand. **These edits are only for testing: the next Build All removes them.**
+
+| Do this | Expected on Play |
+|---|---|
+| Window > 2D > Tile Palette, "CakeDog Tiles". Set **Active Tilemap** to `Solid` and paint some ground near the start | It is solid |
+| Active Tilemap `OneWay`: paint a short wafer platform about 4 tiles above the floor | Jump up through it, stand on it, tap S to drop |
+| Active Tilemap `Ladder`: paint a ladder from the floor up to the tile **just under** your wafer | Climbing it puts Brownie on the wafer; the top piece appears by itself |
+| Drag `Prefabs/Entities/Campfire` onto flat floor | It lights, rests, and Retry after a death returns to it |
+| Drag in `Prefabs/Pickups/Pickup_Crumb` and `Prefabs/Enemies/SoldierAnt` (feet on the floor) | Both work |
+| Move `PlayerStart` (under `Level_testroom` in the Hierarchy) | Brownie starts there |
+| Select `CameraBounds` and drag its blue handles to make a box about 30 x 14 around the start; walk out of it | The camera stops at the box edge; Brownie walks on out of view and is not respawned |
+| Duplicate a campfire (Ctrl+D) and move the copy | Console warning: two campfires share an id |
+| Delete `PlayerStart` | Console warning; Brownie appears in the middle of the camera area (he may be inside ground there) |
+
+Rules for hand placing: a prefab's position is its feet (pickups: their centre). A campfire dragged in has an empty **Campfire Id** and gets one from its position; type an id and **Display Name** in the Inspector for a real level.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -224,4 +244,5 @@ New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant
 - 2 Combat core: done and playtested.
 - 3a Slopes and enemies (test room): done and tested.
 - 3b part 1, HD art switch, baked test room and sugar reset: done and tested.
-- **3b part 2, zones, Outdoor baking and Cookie Meadow: next.**
+- **3b part 2a, level runtime, player start and camera bounds: ready for your test.**
+- 3b part 2b (zones), 2c (Outdoor and Cookie Meadow): next.
