@@ -5,7 +5,8 @@ namespace CakeDog
 {
     /// <summary>
     /// A copy of the run state taken whenever Brownie rests at a campfire (or closes the shop).
-    /// Retry restores it. It is plain serializable data, so the save file (spec section 15)
+    /// Retry restores it. Sugar is not kept: rest and retry always start with 0 sugar (spec §5); only
+    /// crumbs and golden cherries (and bought upgrades) carry over. It is plain serializable data, so the save file (spec section 15)
     /// can store it with JsonUtility later.
     /// </summary>
     [Serializable]
@@ -16,7 +17,6 @@ namespace CakeDog
 
         public int hearts;
         public int maxHearts;
-        public int sugar;
         public int maxSugar;
         public int medicine;
         public int medicineCapacity;
@@ -39,7 +39,6 @@ namespace CakeDog
                 campfireId = campfireId,
                 hearts = state.hearts,
                 maxHearts = state.maxHearts,
-                sugar = state.sugar,
                 maxSugar = state.maxSugar,
                 medicine = state.medicine,
                 medicineCapacity = state.medicineCapacity,
@@ -54,15 +53,15 @@ namespace CakeDog
         }
 
         /// <summary>
-        /// Writes this snapshot back into <paramref name="state"/>. Resting restores hearts and
-        /// medicine to full; sugar stays as it was.
+        /// Writes this snapshot back into <paramref name="state"/> (retry). Hearts and medicine come back
+        /// full and sugar starts at 0.
         /// </summary>
         public void ApplyTo(GameState state)
         {
             state.maxHearts = maxHearts;
             state.hearts = maxHearts;
             state.maxSugar = maxSugar;
-            state.sugar = sugar;
+            state.sugar = 0;
             state.medicineCapacity = medicineCapacity;
             state.medicine = medicineCapacity;
             state.crumbs = crumbs;

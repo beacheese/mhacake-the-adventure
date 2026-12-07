@@ -128,7 +128,7 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 | 6 | Assist Mode can't show the pity stock quickly | **Added:** a "+3 boss deaths" button in the Assist Mode pause menu |
 | 7 | No save to disk | **Added as §15** (JSON in `Application.persistentDataPath`), built in Milestone 6 |
 | 8 | UI built only at runtime can't be seen or edited in the editor | **Your change (Dec 7):** in Milestone 6 the menus, HUD and screens become real Canvas objects saved in scenes and prefabs ("Editable UI" below). Spec §2 (workflow rule 1) and §13 are updated to match |
-| 9 | Sugar carried over after rest | **Your change (Dec 7):** rest and retry reset sugar to 0 and refill medicine; only crumbs and golden cherries carry over. Built in 3b part 2. Spec §3 and §5 are updated to match |
+| 9 | Sugar carried over after rest | **Your change (Dec 7):** rest and retry reset sugar to 0 and refill medicine; only crumbs and golden cherries carry over. **Done and tested (Dec 7).** Spec §3 and §5 are updated to match |
 
 ## Editable UI (Milestone 6, added Dec 7)
 
@@ -162,7 +162,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 1a Tooling | **Done**, tested in Unity |
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
-| 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 (HD art switch in the test room) is written and waiting for your check** (see "Done in 3b part 1" below). The test room is now a **baked scene** (re-baked by Build All, read on Play like the real scenes). **Part 2** (zones, Outdoor baking, Cookie Meadow, sugar reset on rest) after your OK |
+| 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Brownie and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Next: 3b part 2** (zones, Outdoor baking, Cookie Meadow) |
 | 4 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -234,15 +234,15 @@ The team replaced pixel art with **soft pastel HD low-poly art** and produced re
 2. Zone triggers: title card, ambient, difficulty, `ParallaxGroup.ShowOnly`.
 3. `LevelBaker` bakes one zone at a time, places slope feet and adds the zone's background group.
 4. The Outdoor scene with Cookie Meadow, timed and tuned.
-5. **Test room as a baked scene** (Dec 7, **done early**, replaces the "Preview Test Room" menu): Build All bakes `testroom.txt` into `TestRoom.unity` every run (`Editor/LevelBaker.cs`, called by `SceneGenerator`), so the room is visible as soon as the scene is opened. On Play, `LevelBootstrap` + `LevelRuntime` read the scene (tilemaps by layer, one-way strips and ladder zones from painted tiles, bounds from tiles, `PlayerStart`, the scene camera) like the real scenes will; no ASCII at runtime. The runtime `EntitySpawner` is gone; dummies are prefabs (`Prefabs/Dev`). Part 2 extends `LevelBaker` with zones for the Outdoor scene, which is baked once and never overwritten.
-6. **Sugar and medicine on rest and retry** (added Dec 7, your rule): only **crumbs and golden cherries** carry over.
+5. **Test room as a baked scene** (Dec 7, **done early**, replaces the "Preview Test Room" menu): Build All bakes `testroom.txt` into `TestRoom.unity` every run (`Editor/LevelBaker.cs`, called by `SceneGenerator`), so the room is visible as soon as the scene is opened. On Play, `LevelBootstrap` + `LevelRuntime` read the scene (tilemaps by layer, one-way strips and ladder zones from painted tiles, bounds from `CameraBounds`, `PlayerStart`) like the real scenes will; the baked scene holds level content only, and the bootstrap creates the camera, Brownie, HUD and EventSystem once each (never a second copy); no ASCII at runtime. The runtime `EntitySpawner` is gone; dummies are prefabs (`Prefabs/Dev`). Part 2 extends `LevelBaker` with zones for the Outdoor scene, which is baked once and never overwritten.
+6. **Sugar and medicine on rest and retry** (added Dec 7, your rule; **done early and tested**): only **crumbs and golden cherries** carry over.
    - **Resting** (and lighting a campfire, and later arriving by fast travel): hearts full, medicine flasks full, **sugar reset to 0**.
    - **Retry after death:** hearts full, flasks full, **sugar 0**; crumbs, cherries, upgrades and collected pickups as they were at the last rest (as now).
-   - Code: `Campfire.ApplyRest` and `CampfireSnapshot.Restore` set sugar to 0, and the snapshot no longer stores sugar.
+   - Code (done): `Campfire.ApplyRest` and `CampfireSnapshot.ApplyTo` set sugar to 0, and the snapshot no longer stores sugar.
    - Spec §3 and §5 are updated to match.
 - Deco isn't in the ASCII drafts; the team drags deco prefabs in after baking.
 
-**Done in 3b part 1 (waiting for your check)**
+**Done in 3b part 1 (tested, Dec 7)**
 - **Camera:** `GameCamera` is a plain orthographic camera (size 5.625); `CameraFollow` and the shake no longer snap to pixels; Brownie's slope offset isn't rounded either.
 - **Import:** `SpriteImportSetup` now sets every folder under `Assets/Art` (table in `README_SETUP.md`); per-file numbers from the art docs live in `Editor/ArtSpecs.cs`.
 - **Placeholders:** drawn at 16/32 px and scaled up 8× to 128/256 px frames; old pixel placeholders are redrawn, real art never touched.

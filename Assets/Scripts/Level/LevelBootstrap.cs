@@ -1,23 +1,42 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace CakeDog
 {
     /// <summary>
-    /// The object every gameplay scene needs. The level itself is baked into the scene (painted
-    /// tilemaps and placed prefabs, spec §3); on Play this reads it through <see cref="LevelRuntime"/>,
-    /// sets up the camera and the HUD, and puts Brownie at the PlayerStart (or resting at a campfire
-    /// after a retry, Continue or fast travel). It never builds a level from ASCII.
+    /// The object every gameplay scene needs. The scene holds level content only (painted tilemaps,
+    /// placed prefabs, background, PlayerStart, CameraBounds; spec §3). On Play this reads it through
+    /// <see cref="LevelRuntime"/> and creates the runtime objects: the camera with its follow, Brownie,
+    /// the HUD and the EventSystem, and puts Brownie at the PlayerStart (or resting at a campfire after
+    /// a retry, Continue or fast travel). It never builds a level from ASCII.
+    ///
+    /// It never makes a second copy: if a camera, a Brownie or a HUD already exists, that one is used.
+    /// Only one bootstrap per scene runs. One frame after starting it logs a short check
+    /// (Brownies, cameras, audio listeners, camera following Brownie).
     /// </summary>
     public class LevelBootstrap : MonoBehaviour
     {
-        [Tooltip("Camera background, used only if the scene has no camera of its own.")]
+        [Tooltip("Camera background colour (the camera is made on Play).")]
         [SerializeField] Color skyColor = new Color(0.62f, 0.82f, 0.95f);
 
         public PlayerController Player { get; private set; }
 
+        static LevelBootstrap active;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => active = null;
+
         void Start()
         {
+            if (active != null && active != this)
+            {
+                Debug.LogWarning("LevelBootstrap: a second LevelBootstrap ('" + name + "') was found in the scene; only the first one runs.");
+                return;
+            }
+            active = this;
+
             AssetCatalog catalog = AssetCatalog.Load();
             if (catalog == null)
             {
@@ -36,19 +55,22 @@ namespace CakeDog
             GameState state = GameState.Instance;
             if (state != null) state.LastLevelScene = SceneManager.GetActiveScene().name;
 
-            // The baked scene keeps its camera; build one only if it has none.
-            Camera camera = Camera.main;
-            if (camera == null) camera = GameCamera.Create(skyColor);
-            camera.orthographic = true;
-            camera.orthographicSize = GameCamera.OrthographicSize;
-            CameraFollow follow = camera.GetComponent<CameraFollow>();
-            if (follow == null) follow = camera.gameObject.AddComponent<CameraFollow>();
-            gameObject.AddComponent<FightMusic>();
+            CameraFollow follow = SetUpCamera();
+            if (GetComponent<FightMusic>() == null) gameObject.AddComponent<FightMusic>();
 
             UIFactory.EnsureEventSystem();
-            HUD.Create();
+            if (HUD.Instance == null) HUD.Create();
 
-            Player = PlayerFactory.Create(level.playerStart, catalog);
+            Player = FindAnyObjectByType<PlayerController>();
+            if (Player != null)
+            {
+                Debug.LogWarning("LevelBootstrap: a Brownie was already in the scene; using it instead of making another.");
+                Player.TeleportTo(level.playerStart);
+            }
+            else
+            {
+                Player = PlayerFactory.Create(level.playerStart, catalog);
+            }
             Player.RespawnPoint = level.playerStart;
             Player.KillY = level.bounds.yMin - 3f;
 
@@ -57,6 +79,70 @@ namespace CakeDog
             follow.Bounds = level.bounds;
             follow.Target = Player.transform;
             follow.SnapToTarget();
+
+            StartCoroutine(CheckNextFrame(follow));
+        }
+
+        void OnDestroy()
+        {
+            if (active == this) active = null;
+        }
+
+        /// <summary>
+        /// Uses the camera already in the scene if there is one (a scene may carry its own), otherwise
+        /// makes the game camera. Gives it the follow script once and keeps exactly one audio listener.
+        /// </summary>
+        CameraFollow SetUpCamera()
+        {
+            // Prefer a normal (visible, saved) camera; hidden leftovers are never used.
+            Camera camera = null;
+            foreach (Camera candidate in LiveInScenes<Camera>())
+            {
+                if (candidate.gameObject.hideFlags != HideFlags.None) continue;
+                if (camera == null || candidate.CompareTag("MainCamera")) camera = candidate;
+            }
+            if (camera == null) camera = GameCamera.Create(skyColor);
+
+            camera.orthographic = true;
+            camera.orthographicSize = GameCamera.OrthographicSize;
+            if (!camera.CompareTag("MainCamera")) camera.tag = "MainCamera";
+
+            CameraFollow follow = camera.GetComponent<CameraFollow>();
+            if (follow == null) follow = camera.gameObject.AddComponent<CameraFollow>();
+
+            if (camera.GetComponent<AudioListener>() == null) camera.gameObject.AddComponent<AudioListener>();
+
+            // Exactly one camera and one listener: switch off any other (for example a leftover from an
+            // editor tool), so nothing draws over the game view.
+            foreach (Camera other in LiveInScenes<Camera>())
+            {
+                if (other == camera) continue;
+                other.enabled = false;
+                Debug.LogWarning("LevelBootstrap: turned off an extra camera '" + other.name + "'.");
+            }
+            foreach (AudioListener listener in LiveInScenes<AudioListener>())
+            {
+                if (listener.gameObject == camera.gameObject) continue;
+                listener.enabled = false;
+                Debug.LogWarning("LevelBootstrap: turned off an extra audio listener on '" + listener.name + "'.");
+            }
+            return follow;
+        }
+
+        /// <summary>
+        /// Enabled, active components of type T in the loaded scenes, including hidden ones (editor-only
+        /// objects) that FindObjectsByType does not return.
+        /// </summary>
+        static List<T> LiveInScenes<T>() where T : Component
+        {
+            var live = new List<T>();
+            foreach (T component in Resources.FindObjectsOfTypeAll<T>())
+            {
+                if (component == null || !component.gameObject.scene.IsValid() || !component.gameObject.activeInHierarchy) continue;
+                if (component is Behaviour behaviour && !behaviour.enabled) continue;
+                live.Add(component);
+            }
+            return live;
         }
 
         /// <summary>After a retry the game asks for Brownie to be resting at a campfire. Put him there.</summary>
@@ -77,6 +163,22 @@ namespace CakeDog
             }
 
             Debug.LogWarning("LevelBootstrap: campfire '" + wanted + "' was not found in this level; starting at the player start.");
+        }
+
+        /// <summary>Logs how many Brownies, cameras and listeners exist, and whether the camera follows Brownie.</summary>
+        IEnumerator CheckNextFrame(CameraFollow follow)
+        {
+            yield return null;
+
+            int brownies = LiveInScenes<PlayerController>().Count;
+            int cameras = LiveInScenes<Camera>().Count;
+            int listeners = LiveInScenes<AudioListener>().Count;
+            bool following = follow != null && Player != null && follow.Target == Player.transform && Camera.main == follow.GetComponent<Camera>();
+
+            string report = "LevelBootstrap check: " + brownies + " Brownie(s), " + cameras + " camera(s), " +
+                            listeners + " audio listener(s), camera follows Brownie: " + (following ? "yes" : "NO");
+            if (brownies == 1 && cameras == 1 && listeners == 1 && following) Debug.Log(report);
+            else Debug.LogError(report);
         }
     }
 }

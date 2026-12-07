@@ -169,7 +169,7 @@ namespace CakeDog
             busy = false;
         }
 
-        /// <summary>Heal, refill, save, respawn enemies and set the respawn point.</summary>
+        /// <summary>Heal, refill medicine, empty sugar, save, respawn enemies and set the respawn point.</summary>
         void ApplyRest(PlayerController player)
         {
             GameState state = GameState.Instance;
@@ -177,6 +177,7 @@ namespace CakeDog
 
             state.hearts = state.maxHearts;
             state.medicine = state.medicineCapacity;
+            state.sugar = 0; // sugar never carries over a rest (spec §5)
             state.SaveSnapshot(SceneManager.GetActiveScene().name, Id);
             state.NotifyChanged();
 

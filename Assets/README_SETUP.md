@@ -25,9 +25,9 @@ The individual steps are under `Tools > Cake Dog > Steps`.
 
 ## The test room is a baked scene
 
-- `Assets/Scenes/Dev/TestRoom.unity` holds the whole room: painted tilemaps (Solid, OneWay, Ladder), linked prefab instances (campfires, sign, pickups, enemies, dummies under `Entities`; deco under `Deco`), the `BG_Meadow` background, a `PlayerStart` (with a Brownie marker shown only in the editor) and a `Main Camera` framing the start. Open the scene and it is all there, no Play needed.
+- `Assets/Scenes/Dev/TestRoom.unity` holds the whole room: painted tilemaps (Solid, OneWay, Ladder), linked prefab instances (campfires, sign, pickups, enemies, dummies under `Entities`; deco under `Deco`), the `BG_Meadow` background (placed behind the start area), a `PlayerStart` (Brownie standing at the start, an editor-only picture deleted as soon as Play starts, plus an orange "Brownie start" box in the Scene view) and a `CameraBounds` rectangle. **Level content only:** no camera, Brownie, HUD or EventSystem are saved; Play makes them. Open the scene and the room is all there in the Scene view, no Play needed (the Game view shows "no camera" until Play).
 - **Build All re-bakes it from `Resources/Data/levels/testroom.txt` every time.** Change the room by editing the text, not the scene: hand edits to TestRoom.unity are lost on the next Build All. (Outdoor, CastleHall and BossRoom work the other way round: baked once, then edited by hand, never overwritten.)
-- On Play, the scene's `LevelBootstrap` reads what is in the scene, exactly as the real levels will: it finds the tilemaps by layer, builds the one-way strips and ladder climb zones from the painted tiles, takes the level bounds from the tiles, starts Brownie at the `PlayerStart` and uses the scene's camera. No ASCII is read at runtime.
+- On Play, the scene's `LevelBootstrap` reads what is in the scene, exactly as the real levels will: it finds the tilemaps by layer, builds the one-way strips and ladder climb zones from the painted tiles, takes the level bounds from the tiles, takes the camera limits from `CameraBounds`, then creates the camera (with its follow), Brownie at the `PlayerStart`, the HUD and the EventSystem. It never makes a second copy of any of them, and one frame later it logs a check line: "LevelBootstrap check: 1 Brownie(s), 1 camera(s), 1 audio listener(s), camera follows Brownie: yes" (an error line if anything is off). No ASCII is read at runtime.
 - Campfire names come from `campfires.json` and sign texts from `signs.json` at bake time (they are saved on each instance). Run Build All after changing them.
 
 ## HD art (spec §2a, details in `Docs/Art/`)
@@ -145,7 +145,7 @@ Please report anything that feels off with the value you would change; speeds, j
 | Tan block (training dummy, `d`) | Punch it: it flashes, shows `-1`, drops 2 crumbs when it dies. Mashing J must not hit faster than the combo allows. Pogo it from above. Bark it (needs sugar from punching first) |
 | Red block (spiky dummy, `z`) | Touching it costs 1 heart, knocks you back and gives 1 s of flicker. Dash through it: no damage. At 0 hearts Brownie dies and, after about 1.4 s, the Defeat Screen appears |
 | Candles (`C`, one near the start, one on top of the tower) | Walk up to an unlit one: "CANDLE LIT", Brownie plays yay, hearts and flasks refill, and it becomes your respawn point. Press E next to a lit one: Brownie rests, the screen dims, a Stand up menu opens (W/S choose, E confirm; A/D or Space also stand up). Travel is greyed out until Milestone 6 |
-| Resting | Hearts and medicine refill, the dummies come back. Sugar and collected pickups stay as they are |
+| Resting | Hearts and medicine refill, sugar empties to 0, the dummies come back. Crumbs, golden cherries and collected pickups stay as they are |
 | `$` crumbs, `*` golden cherry, `m` medicine | Walk into them. Medicine only refills a flask, so with full flasks it stays on the ground |
 | Defeat Screen | Retry: back in the test room, resting at the last candle with full hearts, crumbs and pickups as they were at that rest. With no candle lit yet, Retry restarts the room at the start. Main Menu is greyed out until Milestone 6 |
 | HUD | Hearts, sugar (cells grouped in threes), medicine, crumbs and cherries. Not enough sugar blinks the bar and shows a message |
@@ -196,8 +196,8 @@ New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant
    - builds the prefabs in `Assets/Prefabs` (Entities, Pickups, Enemies, Dev, Deco, Backgrounds);
    - bakes the test room into `Assets/Scenes/Dev/TestRoom.unity` (the Console says "LevelBaker: test room baked").
    Expected warnings: none. A "header line not understood" or "has no '#' under its low end" warning means the test map has a typo.
-2. Open the test room (**Tools > Cake Dog > Open Test Room**) **without pressing Play**: the whole room shows in the Scene view (tiles, candles, sign, pickups, enemies, dummies, deco, background behind the start, Brownie marker at the start), and the Game view shows the start area. The Hierarchy has `Level_testroom` (Solid / OneWay / Ladder tilemaps, Entities, Deco, PlayerStart, BG_Meadow) and `Main Camera`.
-3. Set the Game view to 1280x720 and press Play. Play uses the baked room as it is (nothing is rebuilt or duplicated); Brownie starts at the marker (the marker itself is hidden), and on Stop the scene is back as baked.
+2. Open the test room (**Tools > Cake Dog > Open Test Room**) **without pressing Play**: the whole room shows in the Scene view (tiles, candles, sign, pickups, enemies, dummies, deco, background behind the start, Brownie standing at the start). The Hierarchy has only `LevelBootstrap` and `Level_testroom` (Solid / OneWay / Ladder tilemaps, Entities, Deco, PlayerStart, CameraBounds, BG_Meadow); no camera, Brownie, HUD or EventSystem.
+3. Set the Game view to 1280x720 and press Play. Play uses the baked room as it is: exactly one Brownie at the start box, and the camera follows him. The Console shows "LevelBootstrap check: 1 Brownie(s), 1 camera(s), 1 audio listener(s), camera follows Brownie: yes" and no "2 audio listeners" warning. On Stop the scene is back as baked.
 
 | Check | Expected |
 |---|---|
@@ -223,5 +223,5 @@ New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant
 - 1b Movement: done and tested.
 - 2 Combat core: done and playtested.
 - 3a Slopes and enemies (test room): done and tested.
-- **3b part 1, HD art switch (test room): written, waiting for your check.**
-- 3b part 2, baking, zones and Cookie Meadow: after part 1.
+- 3b part 1, HD art switch, baked test room and sugar reset: done and tested.
+- **3b part 2, zones, Outdoor baking and Cookie Meadow: next.**

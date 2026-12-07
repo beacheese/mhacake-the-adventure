@@ -7,7 +7,8 @@ namespace CakeDog
     /// <summary>
     /// Reads a baked level scene on Play (spec §2, workflow rule 1): finds the painted tilemaps by
     /// layer (Ground, OneWay, Climbable), builds the one-way platform strips and ladder climb zones
-    /// from the painted tiles, works out the level bounds and finds the player start. Whatever the
+    /// from the painted tiles, takes the level bounds from the CameraBounds object (or the painted
+    /// tiles) and finds the player start. Whatever the
     /// team paints or places in the scene is what the game uses; no ASCII is read at runtime.
     /// </summary>
     public static class LevelRuntime
@@ -39,7 +40,14 @@ namespace CakeDog
             }
             if (solid == null) return null;
 
-            var result = new Result { bounds = Bounds(solid, oneWay, ladder) };
+            // Rebuild the merged ground collider from the painted tiles, so a scene saved with stale or
+            // empty collider shapes (or tiles painted by hand) still has solid ground.
+            if (!RebuildGroundCollider(solid))
+                Debug.LogError("LevelRuntime: the ground tilemap '" + solid.name + "' has no collider shapes; Brownie would fall through it. Check that its tiles have a collider type.");
+
+            // The camera stays inside the CameraBounds rectangle, or the painted tiles if there is none.
+            CameraBounds cameraBounds = Object.FindAnyObjectByType<CameraBounds>();
+            var result = new Result { bounds = cameraBounds != null ? cameraBounds.Bounds : Bounds(solid, oneWay, ladder) };
 
             PlayerStart start = Object.FindAnyObjectByType<PlayerStart>();
             if (start != null)
@@ -57,6 +65,25 @@ namespace CakeDog
             if (oneWay != null) BuildOneWayStrips(oneWay, result.zones);
             if (ladder != null) BuildLadderZones(ladder, result.zones);
             return result;
+        }
+
+        /// <summary>
+        /// Makes the ground tilemap's collider match its tiles right away: the tilemap collider applies
+        /// pending tile changes and the composite collider regenerates its merged shapes. Unity
+        /// normally does this a frame later, which is too late for a bake that saves the scene at once
+        /// (it saved an empty collider). Returns false when the result has no shapes.
+        /// </summary>
+        public static bool RebuildGroundCollider(Tilemap solid)
+        {
+            var tileCollider = solid.GetComponent<TilemapCollider2D>();
+            if (tileCollider == null) return false;
+            tileCollider.ProcessTilemapChanges();
+
+            var composite = solid.GetComponent<CompositeCollider2D>();
+            if (composite == null) return tileCollider.shapeCount > 0;
+            composite.GenerateGeometry();
+            Physics2D.SyncTransforms();
+            return composite.pathCount > 0;
         }
 
         /// <summary>The rectangle covered by the painted tiles (all tilemaps together).</summary>

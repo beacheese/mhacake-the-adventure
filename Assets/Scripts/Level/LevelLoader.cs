@@ -211,6 +211,7 @@ namespace CakeDog
 
             PlaceFeet(feet, lines, width, height, solid);
             solid.RefreshAllTiles(); // the ground rule tiles look at their final neighbours
+            LevelRuntime.RebuildGroundCollider(solid); // now, not at the next editor update: the bake saves right away
 
             PaintLadderTops(ladderCells, oneWayCells, width, height, ladder, ladderTile);
 
