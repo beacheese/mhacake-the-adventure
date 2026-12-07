@@ -265,5 +265,5 @@ Rules for hand placing: a prefab's position is its feet (pickups: their centre).
 - 3a Slopes and enemies (test room): done and tested.
 - 3b part 1, HD art switch, baked test room and sugar reset: done and tested.
 - 3b part 2a, level runtime, player start and camera bounds: done and tested.
-- **3b part 2b, zones: ready for your test.**
-- 3b part 2c (Outdoor and Cookie Meadow): next.
+- 3b part 2b, zones (with F3 enemy difficulty values): done and committed.
+- **3b part 2c (Outdoor and Cookie Meadow): next, not started.**
