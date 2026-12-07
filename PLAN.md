@@ -162,7 +162,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 1a Tooling | **Done**, tested in Unity |
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
-| 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Brownie and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a coded, waiting for your test** |
+| 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Brownie and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a done and tested; 2b coded, waiting for your test** |
 | 4 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b

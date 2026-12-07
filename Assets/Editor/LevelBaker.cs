@@ -7,7 +7,7 @@ namespace CakeDog.EditorTools
 {
     /// <summary>
     /// Bakes an ASCII level draft into the open scene: painted tilemaps (LevelLoader) plus linked
-    /// prefab instances for every entity and deco piece, the background group, a PlayerStart and a
+    /// prefab instances for every entity and deco piece, a zone and background per zone, a PlayerStart and a
     /// CameraBounds. Level content only: no camera, no Brownie, no HUD or EventSystem; those are made
     /// by LevelBootstrap on Play, which then reads what is in the scene.
     ///
@@ -19,8 +19,6 @@ namespace CakeDog.EditorTools
     {
         public const string TestRoomLevel = "testroom";
         const string TestRoomTheme = "meadow";
-        const string TestRoomDifficulty = "meadow";
-        const string TestRoomBackground = "BG_Meadow";
 
         const float Aspect = 16f / 9f; // the game is played at 1280x720
 
@@ -47,7 +45,7 @@ namespace CakeDog.EditorTools
             Transform entities = Child(level.root.transform, "Entities");
             Transform deco = Child(level.root.transform, "Deco");
 
-            PlaceEntities(placer, level, TestRoomLevel, TestRoomDifficulty, entities);
+            PlaceEntities(placer, level, TestRoomLevel, entities);
             foreach (LevelLoader.Deco piece in level.decos)
                 placer.Place("Deco_" + piece.name, piece.position, deco);
             PlacePlayerStart(placer, level);
@@ -57,14 +55,14 @@ namespace CakeDog.EditorTools
             // behind the start area. (No camera is saved: the bootstrap makes it.)
             Vector2 cameraPosition = CameraFollow.ClampToBounds(level.playerStart + CameraFollow.DefaultOffset,
                                                                 level.bounds, GameCamera.OrthographicSize, Aspect);
-            PlaceBackground(placer, TestRoomBackground, level, cameraPosition);
+            PlaceZones(placer, level, cameraPosition);
 
             Debug.Log("LevelBaker: test room baked (" + level.bounds.width + " x " + level.bounds.height + " tiles, " +
                       placer.Placed + " prefab instances" + (placer.Missing > 0 ? ", " + placer.Missing + " missing prefab(s)" : "") + ").");
         }
 
         /// <summary>Campfires (named left to right from campfires.json), signs (reading order, signs.json), enemies, pickups, dummies.</summary>
-        static void PlaceEntities(Placer placer, LevelLoader.Result level, string levelName, string difficulty, Transform parent)
+        static void PlaceEntities(Placer placer, LevelLoader.Result level, string levelName, Transform parent)
         {
             List<LevelLoader.Spawn> fires = level.spawns.Where(s => s.symbol == 'C')
                 .OrderBy(s => s.x).ThenByDescending(s => s.y).ToList();
@@ -87,14 +85,14 @@ namespace CakeDog.EditorTools
                         if (sign != null) SetFields(sign.GetComponent<TutorialSign>(), ("signId", text.id), ("text", text.text));
                         break;
                     case 'a':
-                        PlaceEnemy(placer, "SoldierAnt", FeetOf(spawn), difficulty, parent);
+                        placer.Place("SoldierAnt", FeetOf(spawn), parent);
                         break;
                     case 'b':
                         // Bees hover around the middle of their tile.
-                        PlaceEnemy(placer, "MercenaryBee", FeetOf(spawn) + new Vector2(0f, 0.3f), difficulty, parent);
+                        placer.Place("MercenaryBee", FeetOf(spawn) + new Vector2(0f, 0.3f), parent);
                         break;
                     case 't':
-                        PlaceEnemy(placer, "BitterBeetle", FeetOf(spawn), difficulty, parent);
+                        placer.Place("BitterBeetle", FeetOf(spawn), parent);
                         break;
                     case 'd':
                         placer.Place("TrainingDummy", FeetOf(spawn), parent);
@@ -115,12 +113,6 @@ namespace CakeDog.EditorTools
             }
         }
 
-        static void PlaceEnemy(Placer placer, string prefabName, Vector2 feet, string difficulty, Transform parent)
-        {
-            GameObject go = placer.Place(prefabName, feet, parent);
-            if (go != null) SetFields(go.GetComponent<EnemyBase>(), ("difficultyKey", difficulty));
-        }
-
         /// <summary>The PlayerStart prefab at 'P' (it shows Brownie standing there in the editor).</summary>
         static void PlacePlayerStart(Placer placer, LevelLoader.Result level)
         {
@@ -138,16 +130,55 @@ namespace CakeDog.EditorTools
             PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
         }
 
-        /// <summary>
-        /// The background group, anchored at the lowest camera position (BACKGROUNDS.md) and placed for
-        /// the starting camera, so the editor shows it as Play starts.
-        /// </summary>
-        static void PlaceBackground(Placer placer, string prefabName, LevelLoader.Result level, Vector2 cameraPosition)
+        /// <summary>The background group of each zone id (Docs/Art/BACKGROUNDS.md).</summary>
+        static string BackgroundFor(string zoneId)
         {
-            GameObject go = placer.Place(prefabName, Vector2.zero, level.root.transform);
-            if (go == null) return;
+            switch (zoneId)
+            {
+                case "cave": return "BG_Cave";
+                case "approach": return "BG_Approach";
+                case "castle_hall": return "BG_Hall";
+                case "boss": return "BG_Boss";
+                default: return "BG_Meadow";
+            }
+        }
 
-            var anchor = new Vector2(level.bounds.center.x, level.bounds.yMin + GameCamera.OrthographicSize);
+        /// <summary>
+        /// For each '@zone' line: a Zone prefab over its rectangle and its background group, anchored at
+        /// the zone's lowest camera position (BACKGROUNDS.md). The editor shows the background of the
+        /// zone Brownie starts in; the others are switched off until their zone is entered.
+        /// </summary>
+        static void PlaceZones(Placer placer, LevelLoader.Result level, Vector2 cameraPosition)
+        {
+            if (level.zones.Count == 0)
+                Debug.LogWarning("LevelBaker: the level has no '@zone' line, so it gets no background.");
+
+            foreach (LevelLoader.Zone zone in level.zones)
+            {
+                GameObject background = placer.Place(BackgroundFor(zone.id), Vector2.zero, level.root.transform);
+                bool atStart = zone.rect.Contains(level.playerStart + new Vector2(0f, 0.5f));
+                if (background != null)
+                {
+                    var anchor = new Vector2(zone.rect.center.x, zone.rect.yMin + GameCamera.OrthographicSize);
+                    SetUpBackground(background, anchor, cameraPosition, atStart);
+                }
+
+                GameObject go = placer.Place("Zone", zone.rect.center, level.root.transform);
+                if (go == null) continue;
+                go.name = "Zone_" + zone.id;
+
+                var trigger = go.GetComponent<ZoneTrigger>();
+                trigger.Bounds = zone.rect;
+                var so = new SerializedObject(trigger);
+                so.FindProperty("background").objectReferenceValue = background != null ? background.GetComponent<ParallaxGroup>() : null;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                SetFields(trigger, ("zoneId", zone.id), ("title", zone.title), ("ambient", zone.ambient), ("difficultyKey", zone.difficulty));
+                PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
+            }
+        }
+
+        static void SetUpBackground(GameObject go, Vector2 anchor, Vector2 cameraPosition, bool shownInEditor)
+        {
             foreach (ParallaxLayer layer in go.GetComponentsInChildren<ParallaxLayer>(true))
             {
                 var so = new SerializedObject(layer);
@@ -155,6 +186,10 @@ namespace CakeDog.EditorTools
                 so.ApplyModifiedPropertiesWithoutUndo();
                 layer.PlaceFor(cameraPosition);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(layer.transform);
+
+                var renderer = layer.GetComponent<SpriteRenderer>();
+                renderer.enabled = shownInEditor;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
             }
         }
 

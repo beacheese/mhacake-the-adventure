@@ -51,6 +51,8 @@ namespace CakeDog
         TextMeshProUGUI messageText;
         TextMeshProUGUI hintText;
         TextMeshProUGUI bannerText;
+        TextMeshProUGUI titleText;
+        Coroutine titleRoutine;
         Image dim;
 
         float messageUntil;
@@ -82,6 +84,9 @@ namespace CakeDog
 
         /// <summary>The big banner, for example "CANDLE LIT".</summary>
         public static void Banner(string text, float seconds = 2f) => Instance?.StartCoroutine(Instance.BannerRoutine(text, seconds));
+
+        /// <summary>A zone name across the upper part of the screen for about two seconds.</summary>
+        public static void TitleCard(string text, float seconds = 2.4f) => Instance?.ShowTitle(text, seconds);
 
         /// <summary>A small number or word that floats up from a point in the world.</summary>
         public static void Popup(Vector2 worldPosition, string text, Color? color = null)
@@ -171,6 +176,11 @@ namespace CakeDog
             bannerText = UIFactory.CreateText(canvasRect, "Banner", "", 36f, new Color(1f, 0.9f, 0.5f), TMPro.TextAlignmentOptions.Center);
             UIFactory.Anchor(bannerText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(600f, 50f));
             bannerText.enabled = false;
+
+            titleText = UIFactory.CreateText(canvasRect, "ZoneTitle", "", 28f, Cream, TMPro.TextAlignmentOptions.Center);
+            UIFactory.Anchor(titleText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 100f), new Vector2(600f, 40f));
+            titleText.characterSpacing = 8f;
+            titleText.enabled = false;
 
             // Full-screen dim, above everything else in the HUD.
             dim = UIFactory.CreateImage(canvasRect, "Dim", new Color(0f, 0f, 0f, 0f));
@@ -277,6 +287,29 @@ namespace CakeDog
         {
             signText.text = text;
             signFrame = Time.frameCount;
+        }
+
+        void ShowTitle(string text, float seconds)
+        {
+            if (titleRoutine != null) StopCoroutine(titleRoutine);
+            titleRoutine = StartCoroutine(TitleCardRoutine(text, seconds));
+        }
+
+        IEnumerator TitleCardRoutine(string text, float seconds)
+        {
+            titleText.text = text;
+            titleText.enabled = true;
+
+            float t = 0f;
+            while (t < seconds)
+            {
+                t += Time.unscaledDeltaTime;
+                Color c = titleText.color;
+                c.a = Mathf.Min(Mathf.Clamp01(t / 0.5f), Mathf.Clamp01((seconds - t) / 0.6f));
+                titleText.color = c;
+                yield return null;
+            }
+            titleText.enabled = false;
         }
 
         IEnumerator BannerRoutine(string text, float seconds)

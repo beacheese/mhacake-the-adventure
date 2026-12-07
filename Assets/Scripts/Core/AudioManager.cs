@@ -9,7 +9,7 @@ namespace CakeDog
     /// a missing clip is skipped silently.
     ///
     /// Naming convention for files in Assets/Audio (the file name is the key):
-    ///   ambient_menu, ambient_level1, ambient_level2, ambient_level3, ambient_saferoom
+    ///   ambient_menu, ambient_meadow, ambient_cave, ambient_approach, ambient_castle_hall, ambient_boss
     ///   music_menu, music_level1, music_level2, music_level3, music_fight, music_boss, music_win, music_defeat
     ///   sfx names such as punch, jump, hurt (see the spec section 11 hook list)
     /// </summary>

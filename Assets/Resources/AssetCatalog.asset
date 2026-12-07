@@ -252,6 +252,8 @@ MonoBehaviour:
     prefab: {fileID: 179832123974341794, guid: 8892a920aa86b524cb6e370dfabf8d9a, type: 3}
   - name: TrainingDummy
     prefab: {fileID: 7469586444328239264, guid: 56184d92cf440904785b5e6e0c703e22, type: 3}
+  - name: Zone
+    prefab: {fileID: 1233769931123307203, guid: 85dfe39ad02140147a90ab4745eb5e49, type: 3}
   sprites:
   - name: fx_cream_shield
     sprite: {fileID: 21300000, guid: e2b608f1cd8c0aa4b863bb656a3dc083, type: 3}

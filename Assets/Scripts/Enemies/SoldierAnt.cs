@@ -23,6 +23,8 @@ namespace CakeDog
         float fallSpeed;
         float turnBlockedUntil;
 
+        public override bool Telegraphs => false; // it only patrols
+
         protected override void ResetState()
         {
             facing = startFacing >= 0 ? 1 : -1;

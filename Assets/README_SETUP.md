@@ -25,7 +25,7 @@ The individual steps are under `Tools > Cake Dog > Steps`.
 
 ## The test room is a baked scene
 
-- `Assets/Scenes/Dev/TestRoom.unity` holds the whole room: painted tilemaps (Solid, OneWay, Ladder), linked prefab instances (campfires, sign, pickups, enemies, dummies under `Entities`; deco under `Deco`), the `BG_Meadow` background (placed behind the start area), a `PlayerStart` prefab (Brownie standing at the start, an editor-only picture deleted as soon as Play starts, plus an orange "Brownie start" box in the Scene view) and a `CameraBounds` prefab (blue rectangle). **Level content only:** no camera, Brownie, HUD or EventSystem are saved; Play makes them. Open the scene and the room is all there in the Scene view, no Play needed (the Game view shows "no camera" until Play).
+- `Assets/Scenes/Dev/TestRoom.unity` holds the whole room: painted tilemaps (Solid, OneWay, Ladder), linked prefab instances (campfires, sign, pickups, enemies, dummies under `Entities`; deco under `Deco`), two zones (`Zone_meadow`, `Zone_approach`) with their backgrounds `BG_Meadow` and `BG_Approach` (the Meadow one shows in the editor), a `PlayerStart` prefab (Brownie standing at the start, an editor-only picture deleted as soon as Play starts, plus an orange "Brownie start" box in the Scene view) and a `CameraBounds` prefab (blue rectangle). **Level content only:** no camera, Brownie, HUD or EventSystem are saved; Play makes them. Open the scene and the room is all there in the Scene view, no Play needed (the Game view shows "no camera" until Play).
 - **Build All re-bakes it from `Resources/Data/levels/testroom.txt` every time.** Change the room by editing the text, not the scene: hand edits to TestRoom.unity are lost on the next Build All. (Outdoor, CastleHall and BossRoom work the other way round: baked once, then edited by hand, never overwritten.)
 - On Play, the scene's `LevelBootstrap` reads what is in the scene, exactly as the real levels will: it finds the tilemaps by layer, builds the one-way strips and ladder climb zones from the painted tiles, takes the level size (and so the pit-fall height) from the tiles, takes the camera limits from `CameraBounds`, then creates the camera (with its follow), Brownie at the `PlayerStart`, the HUD and the EventSystem. It never makes a second copy of any of them, and one frame later it logs a check line: "LevelBootstrap check: 1 Brownie(s), 1 camera(s), 1 audio listener(s), camera follows Brownie: yes" (an error line if anything is off). No ASCII is read at runtime.
 - Campfire names come from `campfires.json` and sign texts from `signs.json` at bake time (they are saved on each instance). Run Build All after changing them.
@@ -58,7 +58,7 @@ Sorting orders (one table for the whole game, `Scripts/Core/SortOrder.cs`): back
 
 Put audio under `Assets/Audio` (`Ambient`, `Music`, `SFX`). The **file name is the key** and must be unique. Run Build All after adding files.
 
-- Ambient: `ambient_menu`, `ambient_level1`, `ambient_level2`, `ambient_level3`, `ambient_saferoom`
+- Ambient: `ambient_menu`, `ambient_meadow`, `ambient_cave`, `ambient_approach`, `ambient_castle_hall`, `ambient_boss` (each zone names its loop)
 - Music: `music_menu`, `music_level1`, `music_level2`, `music_level3`, `music_fight`, `music_boss`, `music_win`, `music_defeat`
 - Sound effects: names such as `punch`, `jump`, `hurt` (the full hook list is in the spec, section 11)
 
@@ -119,6 +119,7 @@ Please report anything that feels off with the value you would change; speeds, j
 
 - **Ladders:** every ladder (`H` column) must have a pink platform (`=`) directly above its top tile. The ladder then reaches up through that platform, and climbing to the top puts Brownie on it. Its top piece (candy-cane hooks) is drawn in the platform's cell, over the wafer. A ladder with nothing above it cannot be climbed off at the top: Brownie pops off and drops back down.
 - **Slopes:** `/` and `\` are 45°, `[[` and `]]` are 22.5° (always two cells). Every slope needs `#` directly under its low end: a foot tile goes there so the frosting doesn't pinch. The loader warns if one is missing.
+- **Zones:** `@zone <id> <x> <y> <width> <height> "<TITLE>" <ambient> <difficulty>`. The id picks the background: `meadow`, `cave`, `approach`, `castle_hall` or `boss`.
 - **Deco (test room only):** header lines at the top of the map, `@deco <name> <x> <y>`, where name is a deco prefab without `Deco_` (for example `meadow_flower_pink`), x is the world x of its centre and y the row it stands in (0 = bottom row).
 
 ## Managers
@@ -237,6 +238,25 @@ New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant
 
 Rules for hand placing: a prefab's position is its feet (pickups: their centre). A campfire dragged in has an empty **Campfire Id** and gets one from its position; type an id and **Display Name** in the Inspector for a real level.
 
+## Milestone 3b part 2b: how to test (zones, test room)
+
+1. Wait for scripts to compile with no Console errors, then run **Tools > Cake Dog > Build All** (it makes `Prefabs/Level/Zone` and re-bakes the test room with two zones).
+2. Open the test room and press Play. **Cookie Meadow** is the start area; **Castle Approach** begins at x = 42, just past the first ladder (about halfway between that ladder and the small block).
+
+| Check | Expected |
+|---|---|
+| At the start | "COOKIE MEADOW" across the upper screen for about 2 s; Meadow background, no fade |
+| Walk right past the ladder | "CASTLE APPROACH"; the background crossfades in under a second, with no flash of plain colour |
+| Walk back and forth over the border | The background crossfades both ways, also if you turn around mid-fade. Each title card shows only the first time |
+| Die and Retry | The title cards you have seen stay quiet (they show again after you stop and press Play) |
+| F3 | Shows the current zone, its difficulty and its ambient name, then each living enemy within 20 tiles with its zone key, speed multiplier and telegraph time |
+| Console | A "Zone: entered ..." line at each change |
+| Enemies (F3 on) | Stand at the border: the bee (left) reads `[meadow] speed x0.80 telegraph 0.50 s`, the beetle (right) `[approach] speed x1.00 telegraph 0.40 s`. Ants show `telegraph none` because they only patrol |
+
+**Ambient sound:** there are no audio files yet, so you hear nothing. To try the switch now, put any two loops in `Assets/Audio/Ambient` named `ambient_meadow` and `ambient_approach`, then run Build All.
+
+**Zones by hand:** drag in `Prefabs/Level/Zone`, resize it with the pink handles, and fill in Zone Id, Title, Ambient, Difficulty Key and Background (drag the background object from the Hierarchy). An enemy uses the zone it is placed in, unless you type a Difficulty Key on the enemy itself.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -244,5 +264,6 @@ Rules for hand placing: a prefab's position is its feet (pickups: their centre).
 - 2 Combat core: done and playtested.
 - 3a Slopes and enemies (test room): done and tested.
 - 3b part 1, HD art switch, baked test room and sugar reset: done and tested.
-- **3b part 2a, level runtime, player start and camera bounds: ready for your test.**
-- 3b part 2b (zones), 2c (Outdoor and Cookie Meadow): next.
+- 3b part 2a, level runtime, player start and camera bounds: done and tested.
+- **3b part 2b, zones: ready for your test.**
+- 3b part 2c (Outdoor and Cookie Meadow): next.

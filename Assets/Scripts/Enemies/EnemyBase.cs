@@ -85,6 +85,12 @@ namespace CakeDog
         public bool BlocksRest => true;
         public Vector2 Position => body != null ? body.position : (Vector2)transform.position;
 
+        /// <summary>The values in use right now (what Tick reads).</summary>
+        public DifficultyValues Difficulty => difficulty;
+
+        /// <summary>False for enemies with no attack warning, so their telegraph value is never used.</summary>
+        public virtual bool Telegraphs => true;
+
         /// <summary>The difficulty.json key this enemy uses. Setting it reloads the values.</summary>
         public string DifficultyKey
         {

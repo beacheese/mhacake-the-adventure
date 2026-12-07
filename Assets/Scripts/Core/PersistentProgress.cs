@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace CakeDog
 {
@@ -24,6 +25,9 @@ namespace CakeDog
         public int jellyBombs;
         public bool hasCreamShield;
         public bool hasMeteorSprinkle;
+
+        /// <summary>Zones whose title card has been shown.</summary>
+        public List<string> seenZones = new List<string>();
 
         public const int JellyBombCapacity = 3;
 

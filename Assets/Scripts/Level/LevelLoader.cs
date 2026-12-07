@@ -28,6 +28,9 @@ namespace CakeDog
     ///   @deco name x y    a deco prefab (Deco_name, for example meadow_flower_pink): x = world x of its
     ///                     centre, y = the row it stands in (0 = bottom row); sunk 1/32 tile into the frosting
     /// </code>
+    /// <code>
+    ///   @zone id x y width height "TITLE" ambient difficulty    a zone rectangle (spec §3)
+    /// </code>
     /// Other characters from the spec are skipped with a warning until their milestone.
     /// </summary>
     public static class LevelLoader
@@ -61,9 +64,16 @@ namespace CakeDog
             public bool foundStart;
             public readonly List<Spawn> spawns = new List<Spawn>();
             public readonly List<Deco> decos = new List<Deco>();
+            public readonly List<Zone> zones = new List<Zone>();
             public Tilemap solid;
             public Tilemap oneWay;
             public Tilemap ladder;
+        }
+
+        public class Zone
+        {
+            public string id, title, ambient, difficulty;
+            public Rect rect;
         }
 
         struct Foot
@@ -233,6 +243,16 @@ namespace CakeDog
                 string[] parts = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
                 if (parts.Length == 0) continue;
 
+                if (parts[0] == "@zone")
+                {
+                    Zone zone = ParseZone(line);
+                    if (zone != null)
+                    {
+                        result.zones.Add(zone);
+                        continue;
+                    }
+                }
+
                 if (parts[0] == "@deco"
                     && parts.Length >= 4
                     && float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float x)
@@ -244,6 +264,33 @@ namespace CakeDog
 
                 Debug.LogWarning("LevelLoader: header line not understood in level '" + levelName + "': " + line);
             }
+        }
+
+        /// <summary>@zone id x y width height "TITLE" ambient difficulty. Null when the line is malformed.</summary>
+        static Zone ParseZone(string line)
+        {
+            string[] quoted = line.Split('"');
+            if (quoted.Length != 3) return null;
+
+            var spaces = new[] { ' ', '\t' };
+            string[] before = quoted[0].Split(spaces, System.StringSplitOptions.RemoveEmptyEntries);
+            string[] after = quoted[2].Split(spaces, System.StringSplitOptions.RemoveEmptyEntries);
+            if (before.Length != 6 || after.Length != 2) return null;
+
+            var n = new float[4];
+            for (int i = 0; i < n.Length; i++)
+            {
+                if (!float.TryParse(before[i + 2], NumberStyles.Float, CultureInfo.InvariantCulture, out n[i])) return null;
+            }
+
+            return new Zone
+            {
+                id = before[1],
+                rect = new Rect(n[0], n[1], n[2], n[3]),
+                title = quoted[1],
+                ambient = after[0],
+                difficulty = after[1]
+            };
         }
 
         /// <summary>Puts a foot tile under the low end of each slope, where the map has '#'.</summary>

@@ -9,7 +9,7 @@ namespace CakeDog.EditorTools
     /// character animators. Drag them into scenes; the ASCII test room spawns the same prefabs.
     /// <list type="bullet">
     /// <item>Entities/Campfire, Entities/Sign</item>
-    /// <item>Level/PlayerStart, Level/CameraBounds</item>
+    /// <item>Level/PlayerStart, Level/CameraBounds, Level/Zone</item>
     /// <item>Pickups/Pickup_Crumb, Pickup_GoldenCherry, Pickup_Medicine</item>
     /// <item>Enemies/SoldierAnt, MercenaryBee, BitterBeetle</item>
     /// <item>Dev/TrainingDummy, Dev/SpikyDummy (test room only)</item>
@@ -35,6 +35,7 @@ namespace CakeDog.EditorTools
             BuildSign();
             BuildPlayerStart();
             BuildCameraBounds();
+            BuildZone();
             BuildPickup(PickupKind.Crumb, "Pickup_Crumb", new[] { "item_crumb_a", "item_crumb_b", "item_crumb_c" }, 0.22f, null);
             BuildPickup(PickupKind.GoldenCherry, "Pickup_GoldenCherry", new[] { "item_golden_cherry" }, 0.3f, new Color32(0xF7, 0xCF, 0x3A, 140));
             BuildPickup(PickupKind.Medicine, "Pickup_Medicine", new[] { "item_medicine" }, 0.3f, new Color32(0xF0, 0x7F, 0xA8, 140));
@@ -132,6 +133,13 @@ namespace CakeDog.EditorTools
         {
             var root = new GameObject("CameraBounds");
             root.AddComponent<CameraBounds>();
+            Save(root, "Level");
+        }
+
+        static void BuildZone()
+        {
+            var root = new GameObject("Zone");
+            root.AddComponent<ZoneTrigger>();
             Save(root, "Level");
         }
 

@@ -11,6 +11,7 @@ namespace CakeDog
     ///
     /// During a crossfade the group's back layer (the sky, lowest sorting order) of the incoming group
     /// shows at once and only the outgoing sky fades, so the camera's clear colour never shows through.
+    /// The outgoing group is moved a hair toward the camera, so with equal sorting orders it draws on top.
     /// </summary>
     public class ParallaxGroup : MonoBehaviour
     {
@@ -23,13 +24,24 @@ namespace CakeDog
         int _backOrder;
         float _alpha, _target;
         bool _refreshedOnce;
+        bool _commanded;
 
-        public static void ShowOnly(ParallaxGroup group)
+        public static void ShowOnly(ParallaxGroup group, bool instant = false)
         {
-            foreach (var g in All) g.Show(g == group);
+            foreach (var g in All) g.Show(g == group, instant);
         }
 
-        public void Show(bool on) => _target = on ? 1f : 0f;
+        public void Show(bool on, bool instant = false)
+        {
+            _commanded = true;
+            _target = on ? 1f : 0f;
+            if (instant) _alpha = _target;
+
+            Vector3 p = transform.localPosition;
+            p.z = on ? 0f : -0.1f;
+            transform.localPosition = p;
+            Apply(false);
+        }
 
         /// <summary>Sets the anchor of every layer in the group (for example the lowest camera position in a zone).</summary>
         public void SetAnchor(Vector2 anchor)
@@ -43,7 +55,8 @@ namespace CakeDog
 
         void Start()
         {
-            _alpha = _target = startVisible ? 1f : 0f;
+            // A zone may already have chosen before this Start ran.
+            if (!_commanded) _alpha = _target = startVisible ? 1f : 0f;
             Apply(true);
         }
 
