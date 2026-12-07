@@ -22,7 +22,7 @@ Based on the latest `GAME_SPEC.md` (CSC265 final). Section numbers (§) refer to
 | **1b** | Brownie movement and climb, Pixel Perfect Camera follow with level bounds, all animation states, ASCII test room. **Stop here for your test.** | Move, jump, dash and climb in the test room |
 | 2 | Punch, pogo, shoot, sugar, medicine flasks, hurt and death, campfires (light, rest, refill, save, enemy respawn), Defeat Screen and retry, HUD, training dummy | Rest, die, retry; confirm state is restored and the dummy respawns |
 | 3 | **3a** (stop for your test): 45° slopes, ant, bee, beetle in the test room. **3b part 1** (stop for your check): **HD art switch** in the test room (camera, import settings, real tiles, 22.5° slopes, prefabs with real art, Tile Palette, HUD icons, Meadow deco and backgrounds; see "Art pipeline switch" below). **3b part 2** (steps 2a, 2b, 2c; stop after each): **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty, background); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Part 1: the art checklist below. Part 2: play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
-| 4 | Chocolate Cave and Castle Approach zones, hazards, bounce pads, melting platforms, ropes, rat guard, 2 one-way shortcuts, castle door; the **Castle Hall** scene with the Gummy Bear | Climb the whole Outdoor map; one-button test on the elite |
+| 4 | In steps 4a to 4d, stop after each (see "Milestone 4" below). Chocolate Cave and Castle Approach zones, hazards, bounce pads, melting platforms, ropes, rat guard, 2 one-way shortcuts, castle door; the **Castle Hall** scene with the Gummy Bear | Climb the whole Outdoor map; one-button test on the elite |
 | 5 | Uncle Scoop and the shop in the Castle Hall, the **Boss Room** scene, King Cheddar; then Uncle Scoop's pity stock | Both phases, stagger, heal windows; each pity tier using a debug key for boss deaths |
 | 6 | Main menu (Continue, New Game, How to Play, Quit), pause, **save to disk (§15)**, 3 cutscenes, Win Screen, transitions, Build Settings, campfire fast travel (Outdoor and Castle Hall), Assist Mode with the "+3 boss deaths" button. **Menus, HUD and screens become real Canvas objects saved in their scenes** (see "Editable UI" below) | Full run from menu to credits; quit and Continue; travel between campfires; F9 level select; open each menu scene and the HUD prefab in the editor without pressing Play |
 | 7 | Ambient, SFX, music with fight-layer crossfade and boss music | Each area and fight transition |
@@ -165,7 +165,8 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
 | 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Brownie and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a, 2b and 2c done and tested (Dec 7)**; 3b is complete (see "Done in 3b part 2c") |
-| 4 to 8 | Not started |
+| 4 Outdoor part 2 + Castle Hall | **Planned** (Dec 8) in steps 4a to 4d, waiting for your OK (see "Milestone 4" at the end) |
+| 5 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
 
@@ -467,3 +468,84 @@ Done early (during part 1):
 - **3a, test room enemies:** each enemy alone (hit, flash, knockback, death, crumbs, telegraph); resting is blocked near them; dummies still work.
 - **3b, editor:** Build All makes the prefabs and the Tile Palette and never touches an existing Outdoor scene; Bake → Cookie Meadow fills the scene; paint a few tiles (solid, slope, pink platform, ladder) and drag in an ant and a campfire, then press Play: they all work.
 - **3b, Cookie Meadow:** play it start to the cliff with F3 on; report the time (target ~5 min) and crumbs (target ~150); the title card shows once; rest is blocked near enemies; dying sends you to the last candle with pickups as they were at that rest.
+
+## Milestone 4: Outdoor part 2 + Castle Hall (planned Dec 8, waiting for your OK)
+
+Four steps, **with a stop for your test after each**. All numbers are starting values, set generously, and tunable.
+
+| Step | Build | Your test |
+|---|---|---|
+| **4a** | Chocolate river, spikes, jelly pad, melting platform, ropes, rat guard, all in the test room | Try each one |
+| **4b** | Chocolate Cave drafted and baked into Outdoor, with the way up from the Meadow and shortcut 1 | Play Meadow → Cave, time it |
+| **4c** | Castle Approach, shortcut 2, castle door | Climb the whole Outdoor map |
+| **4d** | Castle Hall scene with the Gummy Bear | The fight and the one-button test |
+
+### Keeping the Meadow untouched (4b and 4c)
+- **I never ask you to re-bake Cookie Meadow.** Baking the Cave or Approach only replaces tiles inside that zone's rectangle and its own `Zone_<id>` object. The shared `CameraBounds` grows upward, and a new `Hazard` tilemap is added.
+- **The way up needs no Meadow tiles.** The Meadow ends on a ledge at about x 196, y 21, and the Cave starts at y 34, more than a jump and double jump above it. A **hanging rope prefab**, stored under `Zone_cave`, reaches from the Cave floor down to that ledge.
+- **Shortcut 1 works the same way:** its rope hangs through the Meadow's open air without painting anything there.
+- **One hand edit is yours:** the sign at the Meadow exit still says the Cave is closed. Change its text in the Inspector to "Climb the rope to the Chocolate Cave." (I update `signs.json` to match.)
+- **Before baking:** commit, and make sure nobody else has `Outdoor.unity` open.
+- If your team added anything high up in the Meadow where a rope hangs, move the rope prefab sideways.
+
+### 4a: new mechanics in the test room
+
+| Mechanic | Map char | Behaviour |
+|---|---|---|
+| Chocolate river | `~` | 1 heart, back to the last safe ground. Animated surface, body tiles below |
+| Rock-candy spikes | `^` | Same rule. The hit area is a bit smaller than the art |
+| Jelly pad | `J` | Landing on it bounces Brownie about 7 tiles and gives back the double jump and air dash |
+| Melting platform | `I` | Starts melting when stood on, gone after 1.2 s (4 art stages), returns after 3 s, never while Brownie is in the way |
+| Rope | `\|` (new) | Climbs like a ladder, with rope art. `H` stays the candy-cane ladder |
+| Hanging rope / shortcut | `@rope x y length [closed]` header line | A prefab, resizable in the Inspector. `closed` = coiled at the top; press E up there to drop it |
+| Rat guard | `r` | HP 4, walks toward Brownie, shield blocks frontal punches and bark. Lunges after a telegraph. Takes about 0.6 s to turn around, so there is time to hit its back. Pogo always works. Drops 7 crumbs |
+
+- Rivers and spikes are painted on a `Hazard` tilemap; their trigger areas are built on Play, so hand-painted ones work.
+- "Safe ground" excludes melting platforms, jelly pads and spots next to spikes, so Brownie is never put back into trouble.
+- Prefabs: `JellyPad`, `MeltingPlatform`, `HangingRope`, `RatGuard`. All appear in Assets/Prefabs after Build All; the palette already has river, spikes and rope.
+- Code: `Hazard`, `BouncePad`, `MeltingPlatform`, `HangingRope`, `RatGuard`; changes to `LevelLoader`, `LevelRuntime`, `LevelBaker`, `PlayerController`, `EnemyFactory`, `PrefabGenerator`.
+- The test room gets one new section on the far right.
+
+**Test:** river and spikes cost 1 heart and return you safely; jelly pad height; melting timing and return; climb a rope and jump off it over the river; drop a closed rope; the rat guard blocks from the front, can be hit from behind and by pogo, and its lunge is readable.
+
+### 4b: Chocolate Cave (target about 5 min first time)
+- `outdoor.txt` grows upward to 200 x 66; the Meadow rows don't change. `@zone cave 0 34 200 32`.
+- Route runs right to left: rope up from the Meadow → jelly pads taught over safe floor → river with ropes → first beetles → ***Jelly Falls*** (near x 95, above Lollipop Grove) → melting platforms over the river → exit shaft up on the left.
+- **Shortcut 1:** a closed rope beside Jelly Falls drops down to Lollipop Grove.
+- The shaft that shortcut 2 comes down is carved now, so 4c doesn't re-bake the Cave.
+- Content: ants, bees, beetles at Cave difficulty; about 120 crumbs; 1 golden cherry in a side branch; 1 medicine.
+- No Cave deco (not drawn). I check the dark background against the ground and Brownie.
+
+**Test:** bake Cave only, confirm the Meadow is unchanged, play from the Meadow ledge to the exit, report time and crumbs.
+
+### 4c: Castle Approach, shortcut 2, castle door (target about 3 min)
+- `outdoor.txt` becomes 200 x 100. `@zone approach 0 66 200 34`.
+- Route: out of the Cave on the left → right along the lower cliffs (spikes, rat guards) → back left along the top → ***Cliffside Perch*** → long ladder climb under bee fire → castle door at the top-left.
+- **Shortcut 2:** a long closed rope by Cliffside Perch drops down to Jelly Falls.
+- **Castle door:** E opens it and loads the Castle Hall. Until 4d it only shows a message.
+- Content: about 80 crumbs (about 350 for all Outdoor); the 4th golden cherry; the 3rd medicine.
+
+**Test:** bake Approach only; climb from Picnic Blanket to the door; use both shortcuts; die after opening one and check it is still open.
+
+### 4d: Castle Hall and the Gummy Bear (target 2 to 3 min)
+- `levels/castle_hall.txt`, 32 x 12, baked into a new `CastleHall.unity` with the same Bake window; Build All never overwrites it.
+- Entrance → ***Castle Gate*** → arena (about 16 tiles) → empty spot for Uncle Scoop (Milestone 5) → throne-room doors. 1 hidden golden cherry, no medicine.
+- **Arena:** gates close when Brownie walks in, HP bar at the bottom, fight music hook; opens on victory, with the meow cue.
+- **Gummy Bear (HP 20, telegraph 0.4 s, never knocked back):**
+  - Jump Slam: low shockwaves both ways; jump them.
+  - Bounce Charge: dash through or jump over.
+  - Each attack ends in a recovery of about 1 s to punish.
+  - At half HP: splits into 2 small bears (HP 6 each, faster). They take turns attacking, so the two never overlap unfairly.
+- Dying resets the fight. Defeat is kept at the next rest (spec §5).
+- Throne doors open after the bear; going through says the Boss Room comes in Milestone 5.
+- Code: `GummyBear`, `Shockwave`, `ArenaController`, `SceneDoor`, boss HP bar in `HUD`.
+
+**Test:** door from Outdoor; full fight; die and retry; mash punch with only left/right, which must fail; rest after winning and check the bear stays gone.
+
+### Choices I made (say if you want any changed)
+1. **Opened shortcuts stay open even after dying** without a rest.
+2. **`|` for rope** and the `@rope` line are additions to the spec's map characters.
+3. **Shortcuts are drop ropes**, not gates; the gate art is used for the arena.
+4. **The Gummy Bear blocks resting only while the fight is on**, since Castle Gate is within 8 tiles of the arena.
+5. **Rat guard's slow turn** is the forgiving part; set it to 0 for a stricter guard.
+6. **Ground under a river keeps its frosting lip** (the rule tile can't see the Hazard tilemap). I only change this if it looks wrong.
