@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CakeDog
 {
@@ -11,49 +12,58 @@ namespace CakeDog
 
     /// <summary>
     /// A crumb, golden cherry or medicine bottle lying in the level. Walk into it to collect it.
-    /// Its id (level + grid position) is stored in GameState, so a collected pickup stays gone after
+    /// Its id (level + grid cell) is stored in GameState, so a collected pickup stays gone after
     /// the campfire snapshot that includes it (and comes back if Brownie dies before resting).
+    ///
+    /// Built as a prefab by the setup tool (Docs/Art/ITEMS.md): the root holds this component and a
+    /// trigger circle on the Pickup layer; the "Visual" child holds the sprite and <see cref="PickupBob"/>
+    /// (bob, tilt, glow), so the bob never moves the pickup itself. Crumbs pick one of three sprites.
     /// </summary>
     public class Pickup : MonoBehaviour
     {
         public const int CrumbValue = 2;
         const float CollectRadius = 0.7f;
 
-        PickupKind kind;
+        [SerializeField] PickupKind kind = PickupKind.Crumb;
+        [Tooltip("Crumbs pick one of these at random.")]
+        [SerializeField] Sprite[] variants;
+        [SerializeField] SpriteRenderer visual;
+
         string id;
-        Vector3 basePosition;
-        float bobOffset;
 
-        public static Pickup Spawn(PickupKind kind, string id, Vector2 tileCenter, AssetCatalog catalog, Transform parent)
+        /// <summary>The collected-pickup id for the pickup in this grid cell of this level.</summary>
+        public static string MakeId(string levelName, int x, int y) => levelName + ":" + x + "," + y;
+
+        /// <summary>Sets the id before the first frame (used when spawned from a level map).</summary>
+        public void Init(string pickupId)
         {
-            string set = kind == PickupKind.Crumb ? "crumb" : kind == PickupKind.GoldenCherry ? "cherry" : "medicine";
-            GameObject go = SpriteFactory.CreateAnimated(set, "Pickup_" + set, catalog, 2, "idle");
-            go.transform.SetParent(parent, false);
-            go.transform.position = tileCenter;
-            int layer = Layers.Pickup;
-            if (layer >= 0) go.layer = layer;
+            id = pickupId;
+        }
 
-            // Crumbs are small; the others are drawn at full size.
-            if (kind == PickupKind.Crumb) go.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
+        void Awake()
+        {
+            if (visual != null && variants != null && variants.Length > 0)
+                visual.sprite = variants[Random.Range(0, variants.Length)];
+        }
 
-            var pickup = go.AddComponent<Pickup>();
-            pickup.kind = kind;
-            pickup.id = id;
-            pickup.basePosition = tileCenter;
-            pickup.bobOffset = Random.value * 6.28f;
-            return pickup;
+        void Start()
+        {
+            if (!string.IsNullOrEmpty(id)) return;
+
+            // Placed by hand in a scene: the id comes from the scene and the cell it sits in.
+            Vector3 p = transform.position;
+            id = MakeId(SceneManager.GetActiveScene().name, Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y));
+            GameState state = GameState.Instance;
+            if (state != null && state.IsCollected(id)) Destroy(gameObject);
         }
 
         void Update()
         {
-            // A gentle bob.
-            transform.position = basePosition + new Vector3(0f, Mathf.Sin(Time.time * 3f + bobOffset) * 0.06f, 0f);
-
             PlayerController player = PlayerController.Current;
             if (player == null || player.State == PlayerState.Dead) return;
 
             Vector2 center = player.FeetPosition + new Vector2(0f, 0.4f);
-            if (Vector2.Distance(center, basePosition) > CollectRadius) return;
+            if (Vector2.Distance(center, transform.position) > CollectRadius) return;
 
             Collect(player);
         }
@@ -62,19 +72,22 @@ namespace CakeDog
         {
             GameState state = GameState.Instance;
             if (state == null) return;
+            Vector2 position = transform.position;
 
             switch (kind)
             {
                 case PickupKind.Crumb:
                     state.AddCrumbs(CrumbValue);
-                    HUD.Popup(basePosition, "+" + CrumbValue, new Color(1f, 0.88f, 0.6f));
+                    HUD.Popup(position, "+" + CrumbValue, new Color(1f, 0.88f, 0.6f));
                     AudioManager.Instance?.PlaySfx("crumb_pickup", 1f, 0.08f);
                     break;
 
                 case PickupKind.GoldenCherry:
                     state.AddGoldenCherries(1);
-                    HUD.Popup(basePosition, "+1 golden cherry", new Color(1f, 0.82f, 0.25f));
+                    HUD.Popup(position, "+1 golden cherry", new Color(1f, 0.82f, 0.25f));
                     AudioManager.Instance?.PlaySfx("cherry_pickup");
+                    Fx.Sparkle(position, 1.5f);
+                    Fx.Burst(position, new Color(0.97f, 0.81f, 0.23f), 16);
                     if (player.CanAct) player.PlayYay();
                     break;
 
@@ -87,8 +100,9 @@ namespace CakeDog
                     }
                     state.medicine++;
                     state.NotifyChanged();
-                    HUD.Popup(basePosition, "+1 medicine", new Color(0.6f, 1f, 0.65f));
+                    HUD.Popup(position, "+1 medicine", new Color(0.6f, 1f, 0.65f));
                     AudioManager.Instance?.PlaySfx("pickup_medicine");
+                    Fx.Burst(position, new Color(0.94f, 0.5f, 0.66f), 10);
                     break;
             }
 

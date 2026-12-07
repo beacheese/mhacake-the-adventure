@@ -13,9 +13,13 @@ namespace CakeDog
 
         public static void Spawn(Vector2 position, int index, int count, AssetCatalog catalog)
         {
-            GameObject go = SpriteFactory.CreateAnimated("crumb", "CrumbDrop", catalog, 15, "idle");
+            var go = new GameObject("CrumbDrop");
             go.transform.position = position + Vector2.up * 0.4f;
-            go.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = SortOrder.Fx;
+            string[] variants = { "item_crumb_a", "item_crumb_b", "item_crumb_c" };
+            renderer.sprite = catalog != null ? catalog.FindSprite(variants[Random.Range(0, variants.Length)]) : null;
+            if (renderer.sprite == null) renderer.sprite = SpriteFactory.Box();
 
             // Fan the crumbs out in a little fountain.
             float spread = count > 1 ? (index / (float)(count - 1) - 0.5f) : 0f;

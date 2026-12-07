@@ -78,9 +78,9 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 128
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
-  spriteGenerateFallbackPhysicsShape: 1
+  spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
   alphaIsTransparency: 1
   spriteTessellationMethod: 0
@@ -101,10 +101,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -145,12 +145,12 @@ TextureImporter:
       name: obj_campfire_ignite_0
       rect:
         serializedVersion: 2
-        x: 407
-        y: 0
-        width: 187
-        height: 286
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 4
+        y: 4
+        width: 192
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -167,12 +167,12 @@ TextureImporter:
       name: obj_campfire_ignite_1
       rect:
         serializedVersion: 2
-        x: 469
-        y: 278
-        width: 11
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 204
+        y: 4
+        width: 192
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -189,12 +189,12 @@ TextureImporter:
       name: obj_campfire_ignite_2
       rect:
         serializedVersion: 2
-        x: 520
-        y: 283
-        width: 13
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 404
+        y: 4
+        width: 192
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -211,12 +211,12 @@ TextureImporter:
       name: obj_campfire_ignite_3
       rect:
         serializedVersion: 2
-        x: 607
-        y: 0
-        width: 187
-        height: 318
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 604
+        y: 4
+        width: 192
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -229,143 +229,11 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: obj_campfire_ignite_4
-      rect:
-        serializedVersion: 2
-        x: 276
-        y: 259
-        width: 13
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: fce4170565b8fa960800000000000000
-      internalID: 7615458697739849423
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: obj_campfire_ignite_5
-      rect:
-        serializedVersion: 2
-        x: 313
-        y: 266
-        width: 11
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 517c46b5d0fecc870800000000000000
-      internalID: 8704595020447270677
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: obj_campfire_ignite_6
-      rect:
-        serializedVersion: 2
-        x: 83
-        y: 248
-        width: 11
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1af9552a1f5398840800000000000000
-      internalID: 5226768154467082145
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: obj_campfire_ignite_7
-      rect:
-        serializedVersion: 2
-        x: 108
-        y: 253
-        width: 9
-        height: 9
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e2850f00f90522b10800000000000000
-      internalID: 1955213832077989934
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: obj_campfire_ignite_8
-      rect:
-        serializedVersion: 2
-        x: 207
-        y: 0
-        width: 187
-        height: 263
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 11ecaf0f4aa936b40800000000000000
-      internalID: 5432355608747232785
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: obj_campfire_ignite_9
-      rect:
-        serializedVersion: 2
-        x: 7
-        y: 0
-        width: 187
-        height: 252
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 13bb559f631b53a80800000000000000
-      internalID: -8487683073040336079
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 20a651189e298cc478ed703b733f26a9
     internalID: 0
     vertices: []
     indices: 
@@ -379,12 +247,6 @@ TextureImporter:
       obj_campfire_ignite_1: -1772776056716504939
       obj_campfire_ignite_2: 189157522600725556
       obj_campfire_ignite_3: 4755763842847862228
-      obj_campfire_ignite_4: 7615458697739849423
-      obj_campfire_ignite_5: 8704595020447270677
-      obj_campfire_ignite_6: 5226768154467082145
-      obj_campfire_ignite_7: 1955213832077989934
-      obj_campfire_ignite_8: 5432355608747232785
-      obj_campfire_ignite_9: -8487683073040336079
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

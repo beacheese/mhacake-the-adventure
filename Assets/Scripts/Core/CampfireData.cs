@@ -35,6 +35,9 @@ namespace CakeDog
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => file = null;
 
+        /// <summary>Forgets the loaded file, so the next lookup reads it again (the baker calls this).</summary>
+        public static void ClearCache() => file = null;
+
         public static CampfireInfo Get(string levelName, int index)
         {
             if (file == null) file = DataLoader.Load<CampfireFile>("campfires") ?? new CampfireFile();

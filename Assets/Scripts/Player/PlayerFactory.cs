@@ -22,7 +22,7 @@ namespace CakeDog
             if (layer >= 0) visual.layer = layer;
 
             var spriteRenderer = visual.AddComponent<SpriteRenderer>();
-            spriteRenderer.sortingOrder = 10;
+            spriteRenderer.sortingOrder = SortOrder.Characters;
 
             var animator = visual.AddComponent<Animator>();
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;

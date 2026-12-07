@@ -20,13 +20,16 @@ namespace CakeDog.EditorTools
 
     /// <summary>
     /// One character or object. The sprite strips are Assets/Art/Sprites/&lt;folder&gt;/&lt;id&gt;_&lt;anim&gt;.png,
-    /// each a horizontal strip of square frames (frame width = PNG height = frameSize).
+    /// each a horizontal strip of square frames (frame width = PNG height = frameSize, PPU 128).
     /// </summary>
     public class SpriteSetSpec
     {
         public string id;
         public string folder;
-        public int frameSize = 16;
+        public int frameSize = 128;
+
+        /// <summary>Placeholders are drawn at this low resolution, then scaled up to frameSize.</summary>
+        public int DrawSize => frameSize / ArtCatalog.PlaceholderScale;
         public bool isObject;
         public PlaceholderShape shape = PlaceholderShape.Blob;
         public Color32 body;
@@ -45,7 +48,10 @@ namespace CakeDog.EditorTools
     {
         public const string SpritesRoot = "Assets/Art/Sprites";
         public const string AnimationsRoot = "Assets/Art/Animations";
-        public const int PixelsPerUnit = 16;
+        public const int PixelsPerUnit = 128;
+
+        /// <summary>Placeholder strips are drawn at 16 (or 32) px per frame and scaled up by this.</summary>
+        public const int PlaceholderScale = 8;
         public const float DefaultFps = 8f;
 
         static AnimSpec A(string name, int frames, float fps, bool loop = true)
@@ -60,7 +66,7 @@ namespace CakeDog.EditorTools
             // --- Characters ---
             new SpriteSetSpec
             {
-                id = "brownie", folder = "Brownie", frameSize = 16,
+                id = "brownie", folder = "Brownie", frameSize = 128,
                 body = C(107, 62, 38), accent = C(250, 236, 200), topMark = C(214, 40, 60),
                 anims = new[]
                 {
@@ -72,37 +78,37 @@ namespace CakeDog.EditorTools
             },
             new SpriteSetSpec
             {
-                id = "mochi", folder = "Mochi", frameSize = 16,
+                id = "mochi", folder = "Mochi", frameSize = 128,
                 body = C(240, 200, 215), accent = C(255, 255, 255), topMark = C(250, 220, 90),
                 anims = new[] { A("idle", 4, 6), A("run", 4, 10), A("yay", 4, 8) }
             },
             new SpriteSetSpec
             {
-                id = "scoop", folder = "UncleScoop", frameSize = 32,
+                id = "scoop", folder = "UncleScoop", frameSize = 256,
                 body = C(130, 200, 235), accent = C(255, 250, 240), topMark = C(255, 140, 170),
                 anims = new[] { A("idle", 4, 4), A("talk", 4, 8) }
             },
             new SpriteSetSpec
             {
-                id = "ant", folder = "SoldierAnt", frameSize = 16,
+                id = "ant", folder = "SoldierAnt", frameSize = 128,
                 body = C(150, 45, 30), accent = C(255, 210, 90),
                 anims = new[] { A("walk", 4, 8), A("hurt", 2, 10, false), A("die", 3, 8, false) }
             },
             new SpriteSetSpec
             {
-                id = "bee", folder = "MercenaryBee", frameSize = 16, shape = PlaceholderShape.Circle,
+                id = "bee", folder = "MercenaryBee", frameSize = 128, shape = PlaceholderShape.Circle,
                 body = C(245, 200, 40), accent = C(40, 30, 20),
                 anims = new[] { A("fly", 4, 12), A("telegraph", 2, 8), A("swoop", 3, 12), A("die", 3, 8, false) }
             },
             new SpriteSetSpec
             {
-                id = "beetle", folder = "BitterBeetle", frameSize = 16,
+                id = "beetle", folder = "BitterBeetle", frameSize = 128,
                 body = C(70, 45, 30), accent = C(200, 150, 90),
                 anims = new[] { A("idle", 2, 4), A("telegraph", 3, 8), A("shoot", 3, 12, false), A("die", 3, 8, false) }
             },
             new SpriteSetSpec
             {
-                id = "ratguard", folder = "RatGuard", frameSize = 16,
+                id = "ratguard", folder = "RatGuard", frameSize = 128,
                 body = C(130, 130, 145), accent = C(235, 205, 140),
                 anims = new[]
                 {
@@ -112,7 +118,7 @@ namespace CakeDog.EditorTools
             },
             new SpriteSetSpec
             {
-                id = "gummy", folder = "GummyBear", frameSize = 32,
+                id = "gummy", folder = "GummyBear", frameSize = 256,
                 body = C(235, 60, 70), accent = C(255, 190, 190),
                 anims = new[]
                 {
@@ -122,7 +128,7 @@ namespace CakeDog.EditorTools
             },
             new SpriteSetSpec
             {
-                id = "cheddar", folder = "KingCheddar", frameSize = 32,
+                id = "cheddar", folder = "KingCheddar", frameSize = 256,
                 body = C(150, 140, 160), accent = C(255, 215, 90), topMark = C(255, 215, 90),
                 anims = new[]
                 {
@@ -134,27 +140,7 @@ namespace CakeDog.EditorTools
                 }
             },
 
-            // --- Objects (pickups, projectiles, effects) ---
-            new SpriteSetSpec
-            {
-                id = "crumb", folder = "Objects", isObject = true, shape = PlaceholderShape.Circle,
-                body = C(220, 170, 100), accent = C(255, 235, 190), anims = new[] { A("idle", 4, 8) }
-            },
-            new SpriteSetSpec
-            {
-                id = "cherry", folder = "Objects", isObject = true, shape = PlaceholderShape.Circle,
-                body = C(245, 195, 40), accent = C(255, 245, 160), anims = new[] { A("idle", 4, 8) }
-            },
-            new SpriteSetSpec
-            {
-                id = "medicine", folder = "Objects", isObject = true,
-                body = C(120, 205, 130), accent = C(255, 255, 255), anims = new[] { A("idle", 4, 8) }
-            },
-            new SpriteSetSpec
-            {
-                id = "campfire", folder = "Objects", isObject = true,
-                body = C(255, 200, 120), accent = C(255, 120, 40), anims = new[] { A("unlit", 1, 1), A("lit", 4, 8) }
-            },
+            // --- Objects (projectiles, effects). Pickups and the campfire use the real art in Art/Items and Art/Objects. ---
             new SpriteSetSpec
             {
                 id = "bark", folder = "Objects", isObject = true, shape = PlaceholderShape.Diamond,
@@ -198,7 +184,7 @@ namespace CakeDog.EditorTools
                 body = C(255, 255, 200), accent = C(255, 200, 80),
                 anims = new[]
                 {
-                    A("sparkle", 4, 10, false), A("dust", 4, 12, false),
+                    A("dust", 4, 12, false),
                     A("spark", 3, 14, false), A("glint", 3, 12, false),
                 }
             },

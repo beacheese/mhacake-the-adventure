@@ -62,30 +62,14 @@ MonoBehaviour:
     folder: Objects
     isObject: 1
     controller: {fileID: 9100000, guid: 7f1b50637d689744e9dbbd0ea765f078, type: 2}
-  - id: campfire
-    folder: Objects
-    isObject: 1
-    controller: {fileID: 9100000, guid: df6bbdd71c0d45b4991f45e31f00f89e, type: 2}
-  - id: cherry
-    folder: Objects
-    isObject: 1
-    controller: {fileID: 9100000, guid: d20cf21d9446d3240bf6ee79a836ce0d, type: 2}
   - id: chunk
     folder: Objects
     isObject: 1
     controller: {fileID: 9100000, guid: d174fea8592d75c45b13a64d14e607af, type: 2}
-  - id: crumb
-    folder: Objects
-    isObject: 1
-    controller: {fileID: 9100000, guid: 7784eba2bffde1d4bb6938bb6010019c, type: 2}
   - id: fx
     folder: Objects
     isObject: 1
     controller: {fileID: 9100000, guid: 34b69e7d32c3c9d49be363a9bfb24ff5, type: 2}
-  - id: medicine
-    folder: Objects
-    isObject: 1
-    controller: {fileID: 9100000, guid: 2fa5dc78753ff734c919f81d797c6559, type: 2}
   - id: meteor
     folder: Objects
     isObject: 1
@@ -99,34 +83,280 @@ MonoBehaviour:
     isObject: 1
     controller: {fileID: 9100000, guid: 2edff7d04e3922247a9557cd30fb9421, type: 2}
   tiles:
-  - name: bounce
-    tile: {fileID: 11400000, guid: ebb4eeb44bb79c548869839d6ed3a2d9, type: 2}
-  - name: castle_slope_l
-    tile: {fileID: 11400000, guid: 4cc0c6fb55bb22747bb1ad0a3c729ecf, type: 2}
-  - name: castle_slope_r
-    tile: {fileID: 11400000, guid: 1a0a21559bbcec44ba7496c84551e6d1, type: 2}
-  - name: castle_solid
-    tile: {fileID: 11400000, guid: 9050427761c43454b9dee612a281ccab, type: 2}
-  - name: cave_slope_l
-    tile: {fileID: 11400000, guid: 708f00d9dbc000146b04af78bd2079b4, type: 2}
-  - name: cave_slope_r
-    tile: {fileID: 11400000, guid: 9e648f972d880e24098583b396ae0124, type: 2}
-  - name: cave_solid
-    tile: {fileID: 11400000, guid: bbf481bce61b3ff4bbf5fee0302d1b4e, type: 2}
+  - name: approach_foot22_l
+    tile: {fileID: 11400000, guid: 82f442a534c48184282c8a50b0adb5a1, type: 2}
+  - name: approach_foot22_r
+    tile: {fileID: 11400000, guid: 8fe04b23ca24bf14eb8d29e3244bb1e5, type: 2}
+  - name: approach_foot45_l
+    tile: {fileID: 11400000, guid: 499446e6541c45944ba9334197c482a7, type: 2}
+  - name: approach_foot45_r
+    tile: {fileID: 11400000, guid: aeb44353812336f4490b8718afb50834, type: 2}
+  - name: approach_ground
+    tile: {fileID: 11400000, guid: cfb5a735c3b27944da2017943a4b0dfa, type: 2}
+  - name: approach_oneway
+    tile: {fileID: 11400000, guid: b5e2b02d8643d8646a4475b983bef88c, type: 2}
+  - name: approach_s22_l_high
+    tile: {fileID: 11400000, guid: 4081ec189d54c09489450a801e1375b6, type: 2}
+  - name: approach_s22_l_low
+    tile: {fileID: 11400000, guid: 1a2d6a167d7d00a4bba68f458f23b101, type: 2}
+  - name: approach_s22_r_high
+    tile: {fileID: 11400000, guid: d75bb333988daf140b94911dcfe3fc59, type: 2}
+  - name: approach_s22_r_low
+    tile: {fileID: 11400000, guid: fc28fffda9e951a4abd003caba1319f1, type: 2}
+  - name: approach_s45_l
+    tile: {fileID: 11400000, guid: e084347f3dc735343ac521d9cdd8a2f5, type: 2}
+  - name: approach_s45_r
+    tile: {fileID: 11400000, guid: c250be6e00855b64295edbc48f54a5f5, type: 2}
+  - name: castle_foot22_l
+    tile: {fileID: 11400000, guid: 23c38425d3bdd0a41b3fd7b61042d66c, type: 2}
+  - name: castle_foot22_r
+    tile: {fileID: 11400000, guid: 8e9a1bcf4117bc842a4149bc0eb05f91, type: 2}
+  - name: castle_foot45_l
+    tile: {fileID: 11400000, guid: 5bc7894f826dffa4d8bb0a0aed7d44e0, type: 2}
+  - name: castle_foot45_r
+    tile: {fileID: 11400000, guid: 5e47af6ff60155e4fabf35801d4d4012, type: 2}
+  - name: castle_ground
+    tile: {fileID: 11400000, guid: e66737d57e56e1b47b026630a2ce19f7, type: 2}
+  - name: castle_oneway
+    tile: {fileID: 11400000, guid: e1e5ed0cfa5291943814e6f0e59da0cc, type: 2}
+  - name: castle_s22_l_high
+    tile: {fileID: 11400000, guid: 50c205408ef3d544baaee483ca25fae7, type: 2}
+  - name: castle_s22_l_low
+    tile: {fileID: 11400000, guid: ed1ff72fc3e7ddc4f8d53227686baf78, type: 2}
+  - name: castle_s22_r_high
+    tile: {fileID: 11400000, guid: 040227eb77b41ea46a06b7d7b2be744a, type: 2}
+  - name: castle_s22_r_low
+    tile: {fileID: 11400000, guid: fb54bb41382f0fb4290d7a0d817cdf70, type: 2}
+  - name: castle_s45_l
+    tile: {fileID: 11400000, guid: 784e85f87064dce4684749b290173cb6, type: 2}
+  - name: castle_s45_r
+    tile: {fileID: 11400000, guid: 3d3f15fda2373f348b93cea5fe688b8c, type: 2}
+  - name: cave_foot22_l
+    tile: {fileID: 11400000, guid: 147212277488f8444b38343c9a5e7412, type: 2}
+  - name: cave_foot22_r
+    tile: {fileID: 11400000, guid: 55ad436c4d414bb4f913c63af56fde30, type: 2}
+  - name: cave_foot45_l
+    tile: {fileID: 11400000, guid: 99f3f1ce9d45ed147a08700b3fe90b47, type: 2}
+  - name: cave_foot45_r
+    tile: {fileID: 11400000, guid: 37c1f8749f4cf424f8d91c977f7081ff, type: 2}
+  - name: cave_ground
+    tile: {fileID: 11400000, guid: 2bc2395a920832d46909dca2fcec4e8b, type: 2}
+  - name: cave_oneway
+    tile: {fileID: 11400000, guid: 0dcd1138c96321a4cbfc377aaf3f4d60, type: 2}
+  - name: cave_s22_l_high
+    tile: {fileID: 11400000, guid: d7f9f4947b85b2345a0e65f574845bd2, type: 2}
+  - name: cave_s22_l_low
+    tile: {fileID: 11400000, guid: cd305ae8627743d4bb97a03e777a9922, type: 2}
+  - name: cave_s22_r_high
+    tile: {fileID: 11400000, guid: abaff92559fae1b428d874858255ee7b, type: 2}
+  - name: cave_s22_r_low
+    tile: {fileID: 11400000, guid: 769e8dd3da713ae438dc681b22cb9320, type: 2}
+  - name: cave_s45_l
+    tile: {fileID: 11400000, guid: 2526dade84788c3448a9e07f8143b739, type: 2}
+  - name: cave_s45_r
+    tile: {fileID: 11400000, guid: 75ce336b374bbe244a7f2f941b22da6f, type: 2}
   - name: ladder
-    tile: {fileID: 11400000, guid: e6d818353bc7ac147bc1b0cf2fec29bd, type: 2}
-  - name: meadow_slope_l
-    tile: {fileID: 11400000, guid: 80c8949644ae8c94bb1222c34a9d2433, type: 2}
-  - name: meadow_slope_r
-    tile: {fileID: 11400000, guid: 0e9b57614f074324bb4a322a9811f013, type: 2}
-  - name: meadow_solid
-    tile: {fileID: 11400000, guid: bac19cef65cff8f4089253fc51a80ca6, type: 2}
-  - name: melting
-    tile: {fileID: 11400000, guid: 4241cec5e5c17f442bc2bb966a8ba2fc, type: 2}
-  - name: oneway
-    tile: {fileID: 11400000, guid: 48770ed5f8fe02a4984eb1bfdea94980, type: 2}
+    tile: {fileID: 11400000, guid: 4d788ae7303892d4c9688fe6efdf6e46, type: 2}
+  - name: meadow_foot22_l
+    tile: {fileID: 11400000, guid: ed58d1bcf6bc81b4386b55c8c38542e9, type: 2}
+  - name: meadow_foot22_r
+    tile: {fileID: 11400000, guid: 170c3a042fd63ed4db3a7cd0c4e88306, type: 2}
+  - name: meadow_foot45_l
+    tile: {fileID: 11400000, guid: ae2559b2ecd1dda449349692b83f5064, type: 2}
+  - name: meadow_foot45_r
+    tile: {fileID: 11400000, guid: 5024e12c9db38a744ac261759b49692c, type: 2}
+  - name: meadow_ground
+    tile: {fileID: 11400000, guid: 50e03d9075d6196438a2e8b522c98db1, type: 2}
+  - name: meadow_oneway
+    tile: {fileID: 11400000, guid: 619eb1e42e4c5ca4f9523021f3661af2, type: 2}
+  - name: meadow_s22_l_high
+    tile: {fileID: 11400000, guid: d21bec071bfde2d4193f06d6932492d0, type: 2}
+  - name: meadow_s22_l_low
+    tile: {fileID: 11400000, guid: 964d2470eae42c54b909b92bd01951b5, type: 2}
+  - name: meadow_s22_r_high
+    tile: {fileID: 11400000, guid: 9c76c12f6de51c941828d2e1c6d2d076, type: 2}
+  - name: meadow_s22_r_low
+    tile: {fileID: 11400000, guid: bf69d4082b03c1e43850b0c347be3414, type: 2}
+  - name: meadow_s45_l
+    tile: {fileID: 11400000, guid: 92d99d47183b81c4c84146639efc5f5c, type: 2}
+  - name: meadow_s45_r
+    tile: {fileID: 11400000, guid: 119520e68ab30f146917cc5f63913baa, type: 2}
   - name: river
-    tile: {fileID: 11400000, guid: adf195d7e6fa09045a72ca0ae74a5907, type: 2}
+    tile: {fileID: 11400000, guid: 8f2b2271783cf4348b6f5b30ed5702ed, type: 2}
+  - name: river_surface
+    tile: {fileID: 11400000, guid: 6277064bf5adabc48b9935dfc91979f0, type: 2}
+  - name: rope
+    tile: {fileID: 11400000, guid: 8038cd048a50ab2488003b00cefdc7b4, type: 2}
   - name: spikes
-    tile: {fileID: 11400000, guid: 00dbf6f4d4189f34ab7b83a0d726fc42, type: 2}
+    tile: {fileID: 11400000, guid: 106eb3b07d3d7c24db02f91340d341de, type: 2}
+  prefabs:
+  - name: BG_Approach
+    prefab: {fileID: 7624838193447818941, guid: 85f50454ce3c91f4383ba6dbb37306c3, type: 3}
+  - name: BG_Boss
+    prefab: {fileID: 6587728800014521876, guid: 10a4081f45acf164fb1b58b82c704604, type: 3}
+  - name: BG_Cave
+    prefab: {fileID: 8628954673782746380, guid: 0224db380c2dabe4b8a111e584fa74f2, type: 3}
+  - name: BG_Hall
+    prefab: {fileID: 4580319742893609435, guid: 930c9bf70f230dd4da6837626626e4dc, type: 3}
+  - name: BG_Meadow
+    prefab: {fileID: 3452165412740870798, guid: 50ec05b7ccb1f644f9eb2c7daa97a28a, type: 3}
+  - name: BitterBeetle
+    prefab: {fileID: 5463859346592580976, guid: f076264d58f483940b3d11373cdbd31a, type: 3}
+  - name: Campfire
+    prefab: {fileID: 5600517569312751875, guid: 1a955390950cd6b48ba6f8f428b3c9cf, type: 3}
+  - name: Deco_meadow_cotton_candy_bush
+    prefab: {fileID: 3412050347964680644, guid: c01f044c006a2e84f9e3f6fa4c9e721f, type: 3}
+  - name: Deco_meadow_flower_blue
+    prefab: {fileID: 8962397813511530015, guid: 5ba0c0dfe0398a1499fa2c1a8fbe1622, type: 3}
+  - name: Deco_meadow_flower_pink
+    prefab: {fileID: 1873446637850420531, guid: 37116ad761e837547974f5dc7509e852, type: 3}
+  - name: Deco_meadow_grass_tuft_a
+    prefab: {fileID: 2025418984028329870, guid: c73391e246b1cb740a82af2d37205f48, type: 3}
+  - name: Deco_meadow_grass_tuft_b
+    prefab: {fileID: 2579634848103400428, guid: 59d7c347ebe83de478d458b0fd6856ea, type: 3}
+  - name: Deco_meadow_gumdrop_cluster
+    prefab: {fileID: 6547015189702649515, guid: 2a32aa27396975341bb34613d04c9089, type: 3}
+  - name: Deco_meadow_lollipop_tree_big
+    prefab: {fileID: 4457124296516175998, guid: 5bb1290095c66924e8516938ef73ddae, type: 3}
+  - name: Deco_meadow_lollipop_tree_small
+    prefab: {fileID: 6419790508734369142, guid: 532e5d17ef5971a4097de712de9411f0, type: 3}
+  - name: Deco_meadow_macaron_mushroom
+    prefab: {fileID: 7292375732655082020, guid: bb6c0724514d3494895ce9b9f27fc6f7, type: 3}
+  - name: Deco_meadow_picnic_set
+    prefab: {fileID: 6330676771955212480, guid: 882f2e947691a2640a342ae52f44c489, type: 3}
+  - name: Deco_meadow_pretzel_fence
+    prefab: {fileID: 5373486653440320562, guid: 8ac6649e1dbf4bc4ba93b6850b0d606c, type: 3}
+  - name: Deco_meadow_pretzel_fence_end_l
+    prefab: {fileID: 6241118199619652778, guid: 80bebaac820e7814e90b9d9be30faff4, type: 3}
+  - name: Deco_meadow_pretzel_fence_end_r
+    prefab: {fileID: 7119441385441065966, guid: deff10ba5f64fbc4f90c87a1f140471d, type: 3}
+  - name: Deco_meadow_wafer_leaves
+    prefab: {fileID: 3619930193255406807, guid: 0fc3be67f6dc36743b2e7fa036bfde80, type: 3}
+  - name: MercenaryBee
+    prefab: {fileID: 7744970290053298850, guid: 36eb05f123f43054ab179eda9e90b1c6, type: 3}
+  - name: Pickup_Crumb
+    prefab: {fileID: 835065178957704067, guid: dd2bf31869ec2a84d9956c83fcb6c048, type: 3}
+  - name: Pickup_GoldenCherry
+    prefab: {fileID: 2967055971244915291, guid: cf7a239b89dbb88478dd5389af793302, type: 3}
+  - name: Pickup_Medicine
+    prefab: {fileID: 7825938486098234733, guid: d1db9d74a17c31d4cb6e93f4cb10e12c, type: 3}
+  - name: Sign
+    prefab: {fileID: 6879768925369521043, guid: eb038df41403a744c88b6cd3a1d91cf7, type: 3}
+  - name: SoldierAnt
+    prefab: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
+  - name: SpikyDummy
+    prefab: {fileID: 179832123974341794, guid: 8892a920aa86b524cb6e370dfabf8d9a, type: 3}
+  - name: TrainingDummy
+    prefab: {fileID: 7469586444328239264, guid: 56184d92cf440904785b5e6e0c703e22, type: 3}
+  sprites:
+  - name: fx_cream_shield
+    sprite: {fileID: 21300000, guid: e2b608f1cd8c0aa4b863bb656a3dc083, type: 3}
+  - name: fx_pickup_glow
+    sprite: {fileID: 21300000, guid: 2f153b408c35f47439cd9f8d13f4566b, type: 3}
+  - name: fx_sparkle
+    sprite: {fileID: 21300000, guid: dd4d76da04432334f80f20f76cd4c685, type: 3}
+  - name: fx_sparkle_strip_0
+    sprite: {fileID: -2237319699798012184, guid: 90720addaadbff5479beec0202590983, type: 3}
+  - name: fx_sparkle_strip_1
+    sprite: {fileID: -5141891397967853754, guid: 90720addaadbff5479beec0202590983, type: 3}
+  - name: fx_sparkle_strip_2
+    sprite: {fileID: -4858498740656453939, guid: 90720addaadbff5479beec0202590983, type: 3}
+  - name: fx_sparkle_strip_3
+    sprite: {fileID: -3078143474945266940, guid: 90720addaadbff5479beec0202590983, type: 3}
+  - name: hud_flask_empty
+    sprite: {fileID: 21300000, guid: f88be1da23a992041a2c5dcb342a1440, type: 3}
+  - name: hud_flask_full
+    sprite: {fileID: 21300000, guid: 92f65eed0fbb67f49bdfef0f6bb2948d, type: 3}
+  - name: hud_heart_empty
+    sprite: {fileID: 21300000, guid: 19af752519af6894dbbb9507c32bc508, type: 3}
+  - name: hud_heart_full
+    sprite: {fileID: 21300000, guid: e9d8e7a42f953014dbea2401c2b48c54, type: 3}
+  - name: hud_sugar_empty
+    sprite: {fileID: 21300000, guid: 667ca66dc4cd86b4b8d6c00bb597a64b, type: 3}
+  - name: hud_sugar_full
+    sprite: {fileID: 21300000, guid: 301cca3e814f53a4e8c8981a514cf7b4, type: 3}
+  - name: icon_bigger_pouch
+    sprite: {fileID: 21300000, guid: 224e7be50620cb74fa25820cda582789, type: 3}
+  - name: icon_candy_cane_glove
+    sprite: {fileID: 21300000, guid: 4ee0479f534bdda4499016cbff563506, type: 3}
+  - name: icon_crumbs
+    sprite: {fileID: 21300000, guid: 4ecf1239646f7fc4cb7bd5ee5ff5cfce, type: 3}
+  - name: icon_heart_macaron
+    sprite: {fileID: 21300000, guid: e975db221d5e79c439152c52690030a2, type: 3}
+  - name: icon_jelly_bomb
+    sprite: {fileID: 21300000, guid: f8e8ec115919f3a429919ea765c35f87, type: 3}
+  - name: icon_meteor_sprinkle
+    sprite: {fileID: 21300000, guid: af66ea0b2ba14f6459f4395d1b8f7013, type: 3}
+  - name: icon_peppermint_candy
+    sprite: {fileID: 21300000, guid: 45edb94dcb2d045499349cbc402046af, type: 3}
+  - name: icon_sugar_jar
+    sprite: {fileID: 21300000, guid: 744cf672eadac7847adc3e022150dfd4, type: 3}
+  - name: icon_whipped_cream_shield
+    sprite: {fileID: 21300000, guid: 31bca79373c89cd4bb9ed5c67786a1bb, type: 3}
+  - name: item_crumb_a
+    sprite: {fileID: 21300000, guid: 19b61d7e83d57f7489b849ce178c6a05, type: 3}
+  - name: item_crumb_b
+    sprite: {fileID: 21300000, guid: 58177c581059d56478c7662fa0e9f3cd, type: 3}
+  - name: item_crumb_c
+    sprite: {fileID: 21300000, guid: ef85448b2951acb4eba1f139ef45c86f, type: 3}
+  - name: item_golden_cherry
+    sprite: {fileID: 21300000, guid: a8a1501444c8b70409588bf421f5a792, type: 3}
+  - name: item_medicine
+    sprite: {fileID: 21300000, guid: 4bdd629de0fa7e049aa234780c8280e5, type: 3}
+  - name: obj_campfire_glow
+    sprite: {fileID: 21300000, guid: 569838ab970795a4cbe8742dc64367c2, type: 3}
+  - name: obj_campfire_ignite_0
+    sprite: {fileID: -581385571462316414, guid: 1fc466689a09f2846b397d04d065eee1, type: 3}
+  - name: obj_campfire_ignite_1
+    sprite: {fileID: -1772776056716504939, guid: 1fc466689a09f2846b397d04d065eee1, type: 3}
+  - name: obj_campfire_ignite_2
+    sprite: {fileID: 189157522600725556, guid: 1fc466689a09f2846b397d04d065eee1, type: 3}
+  - name: obj_campfire_ignite_3
+    sprite: {fileID: 4755763842847862228, guid: 1fc466689a09f2846b397d04d065eee1, type: 3}
+  - name: obj_campfire_lit_0
+    sprite: {fileID: -1762563310293801061, guid: d54ac4626bcb1e840bd1de0a3f1413be, type: 3}
+  - name: obj_campfire_lit_1
+    sprite: {fileID: -6087752993932453714, guid: d54ac4626bcb1e840bd1de0a3f1413be, type: 3}
+  - name: obj_campfire_lit_2
+    sprite: {fileID: -8579569560390535111, guid: d54ac4626bcb1e840bd1de0a3f1413be, type: 3}
+  - name: obj_campfire_lit_3
+    sprite: {fileID: 1758893297680029846, guid: d54ac4626bcb1e840bd1de0a3f1413be, type: 3}
+  - name: obj_campfire_lit_4
+    sprite: {fileID: 1128280166066579446, guid: d54ac4626bcb1e840bd1de0a3f1413be, type: 3}
+  - name: obj_campfire_lit_5
+    sprite: {fileID: 2608621049079727008, guid: d54ac4626bcb1e840bd1de0a3f1413be, type: 3}
+  - name: obj_campfire_unlit
+    sprite: {fileID: 21300000, guid: 72d9f88a81f0dc84080d92293ff3a55e, type: 3}
+  - name: obj_door_castle_closed
+    sprite: {fileID: 21300000, guid: ce89aa1dc9a78b34aa574c6e941f3ab7, type: 3}
+  - name: obj_door_castle_open
+    sprite: {fileID: 21300000, guid: e8076d6df5ff1a94e8e8f5a976f92454, type: 3}
+  - name: obj_door_throne_closed
+    sprite: {fileID: 21300000, guid: 21d89e2b2913b4f478a34ca0b7a52f70, type: 3}
+  - name: obj_door_throne_open
+    sprite: {fileID: 21300000, guid: a115f9b92cad30b48813399ccd0a79e7, type: 3}
+  - name: obj_gate_0
+    sprite: {fileID: 5219875473908865597, guid: 7c001cdf4c2d4174a9b3deecd2c3ccce, type: 3}
+  - name: obj_gate_1
+    sprite: {fileID: 811547357, guid: 7c001cdf4c2d4174a9b3deecd2c3ccce, type: 3}
+  - name: obj_gate_2
+    sprite: {fileID: -1043362130, guid: 7c001cdf4c2d4174a9b3deecd2c3ccce, type: 3}
+  - name: obj_gate_3
+    sprite: {fileID: -71004210, guid: 7c001cdf4c2d4174a9b3deecd2c3ccce, type: 3}
+  - name: obj_gate_4
+    sprite: {fileID: -2000740441, guid: 7c001cdf4c2d4174a9b3deecd2c3ccce, type: 3}
+  - name: obj_gate_5
+    sprite: {fileID: -399009433, guid: 7c001cdf4c2d4174a9b3deecd2c3ccce, type: 3}
+  - name: obj_merchant_cart
+    sprite: {fileID: 21300000, guid: 6f77b35c0468dd942963088e20b50f86, type: 3}
+  - name: obj_sign
+    sprite: {fileID: 21300000, guid: 8f1acac34891837469b7271e17f0d676, type: 3}
+  - name: proj_jelly_bomb
+    sprite: {fileID: 21300000, guid: f17af565a724da14fa19b669d35de545, type: 3}
+  - name: proj_meteor_sprinkle
+    sprite: {fileID: 21300000, guid: fb00655b026648444947022f7df0a526, type: 3}
+  - name: ui_alert
+    sprite: {fileID: 21300000, guid: 9879d451ae65f0145b7c3e3579015d25, type: 3}
+  - name: ui_prompt_e
+    sprite: {fileID: 21300000, guid: 0483328e890ef15419391e91add7db92, type: 3}
   flashShader: {fileID: 4800000, guid: 5d637897565b09c4c941855d9d19391d, type: 3}

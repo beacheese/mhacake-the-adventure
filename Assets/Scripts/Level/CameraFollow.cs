@@ -3,21 +3,19 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Smooth follow camera with level bounds and pixel snapping. It looks a little ahead of the
-    /// direction Brownie faces, never shows anything outside <see cref="Bounds"/>, and snaps its
-    /// final position to the 16 pixels-per-unit grid so sprites do not shimmer.
+    /// Smooth follow camera with level bounds. It looks a little ahead of the direction Brownie
+    /// faces and never shows anything outside <see cref="Bounds"/>. No pixel snapping: the art is
+    /// HD and filtered, so the camera moves smoothly (spec §2).
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class CameraFollow : MonoBehaviour
     {
-        const float PixelsPerUnit = GameCamera.PixelsPerUnit;
-
         public Transform Target { get; set; }
 
         /// <summary>World rectangle the camera view must stay inside. Set a smaller one to lock it (boss arena).</summary>
         public Rect Bounds { get; set; } = new Rect(-1000f, -1000f, 2000f, 2000f);
 
-        [SerializeField] Vector2 offset = new Vector2(0f, 1f);
+        [SerializeField] Vector2 offset = DefaultOffset;
         [SerializeField] float smoothTime = 0.12f;
         [SerializeField] float lookAheadDistance = 1.5f;
         [SerializeField] float lookAheadSmoothTime = 0.3f;
@@ -27,7 +25,7 @@ namespace CakeDog
         float shakeEndsAt;
         float shakeDuration = 0.1f;
 
-        /// <summary>Small screen shake on hits. Shakes on whole pixels, so the picture stays crisp.</summary>
+        /// <summary>Small screen shake on hits (amount in tiles).</summary>
         public static void Shake(float amount, float seconds)
         {
             if (instance == null) return;
@@ -83,15 +81,19 @@ namespace CakeDog
             Apply();
         }
 
-        Vector2 Clamp(Vector2 position)
-        {
-            float halfHeight = cam.orthographicSize;
-            float halfWidth = halfHeight * cam.aspect;
+        Vector2 Clamp(Vector2 position) => ClampToBounds(position, Bounds, cam.orthographicSize, cam.aspect);
 
+        /// <summary>The camera position closest to <paramref name="position"/> whose view stays inside <paramref name="bounds"/>.</summary>
+        public static Vector2 ClampToBounds(Vector2 position, Rect bounds, float halfHeight, float aspect)
+        {
+            float halfWidth = halfHeight * aspect;
             return new Vector2(
-                ClampAxis(position.x, Bounds.xMin + halfWidth, Bounds.xMax - halfWidth, Bounds.center.x),
-                ClampAxis(position.y, Bounds.yMin + halfHeight, Bounds.yMax - halfHeight, Bounds.center.y));
+                ClampAxis(position.x, bounds.xMin + halfWidth, bounds.xMax - halfWidth, bounds.center.x),
+                ClampAxis(position.y, bounds.yMin + halfHeight, bounds.yMax - halfHeight, bounds.center.y));
         }
+
+        /// <summary>Where the camera looks relative to Brownie's feet (before look-ahead).</summary>
+        public static readonly Vector2 DefaultOffset = new Vector2(0f, 1f);
 
         // If the level is smaller than the view on this axis, centre on it instead.
         static float ClampAxis(float value, float min, float max, float center)
@@ -104,15 +106,13 @@ namespace CakeDog
             float shakeX = 0f, shakeY = 0f;
             if (Time.unscaledTime < shakeEndsAt)
             {
-                // Fade the shake out, and jump by whole pixels.
+                // Fade the shake out.
                 float strength = shakeAmount * ((shakeEndsAt - Time.unscaledTime) / shakeDuration);
-                shakeX = Mathf.Round(Random.Range(-strength, strength) * PixelsPerUnit) / PixelsPerUnit;
-                shakeY = Mathf.Round(Random.Range(-strength, strength) * PixelsPerUnit) / PixelsPerUnit;
+                shakeX = Random.Range(-strength, strength);
+                shakeY = Random.Range(-strength, strength);
             }
 
-            float x = Mathf.Round(smoothedPosition.x * PixelsPerUnit) / PixelsPerUnit + shakeX;
-            float y = Mathf.Round(smoothedPosition.y * PixelsPerUnit) / PixelsPerUnit + shakeY;
-            transform.position = new Vector3(x, y, transform.position.z);
+            transform.position = new Vector3(smoothedPosition.x + shakeX, smoothedPosition.y + shakeY, transform.position.z);
         }
     }
 }

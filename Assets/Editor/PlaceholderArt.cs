@@ -6,7 +6,11 @@ namespace CakeDog.EditorTools
 {
     /// <summary>
     /// Draws simple placeholder sprite strips for every animation in <see cref="ArtCatalog"/>.
-    /// It only creates files that do not exist yet and never overwrites real art.
+    /// It only creates files that do not exist yet and never overwrites real art. The one exception
+    /// is an old pixel-art placeholder (frames still at the low draw size, 16 or 32 px): it is
+    /// redrawn at the HD frame size (128 or 256 px). Real art is never that small.
+    ///
+    /// Frames are drawn at frameSize / 8 and scaled up 8x, so a placeholder reads clearly at any size.
     ///
     /// Each placeholder is a coloured shape with a small nub and an eye on its right side (the
     /// facing direction), squash and stretch from frame to frame, a coloured square in the top-left
@@ -23,7 +27,7 @@ namespace CakeDog.EditorTools
                 foreach (AnimSpec anim in set.anims)
                 {
                     string assetPath = folder + "/" + set.id + "_" + anim.name + ".png";
-                    if (File.Exists(EditorUtil.FullPath(assetPath))) continue;
+                    if (File.Exists(EditorUtil.FullPath(assetPath)) && !IsOldPixelPlaceholder(assetPath, set)) continue;
 
                     EditorUtil.EnsureFolder(folder);
                     WriteStrip(assetPath, set, anim);
@@ -35,17 +39,32 @@ namespace CakeDog.EditorTools
             Debug.Log("PlaceholderArt: " + created + " placeholder strip(s) created. Existing PNGs were left alone.");
         }
 
+        /// <summary>A strip whose frames are still at the low draw size: a placeholder from before the HD switch.</summary>
+        static bool IsOldPixelPlaceholder(string assetPath, SpriteSetSpec set)
+        {
+            return EditorUtil.TryReadPngSize(assetPath, out _, out int height) && height == set.DrawSize && height < set.frameSize;
+        }
+
         static void WriteStrip(string assetPath, SpriteSetSpec set, AnimSpec anim)
         {
-            int size = set.frameSize;
+            // Draw at the low size, then scale up by whole pixels (nearest neighbour).
+            int size = set.DrawSize;
             int width = size * anim.frames;
             var pixels = new Color32[width * size];
 
             for (int frame = 0; frame < anim.frames; frame++)
                 DrawFrame(pixels, width, frame * size, set, anim, frame);
 
-            var texture = new Texture2D(width, size, TextureFormat.RGBA32, false);
-            texture.SetPixels32(pixels);
+            int scale = ArtCatalog.PlaceholderScale;
+            int bigWidth = width * scale;
+            int bigHeight = size * scale;
+            var big = new Color32[bigWidth * bigHeight];
+            for (int y = 0; y < bigHeight; y++)
+                for (int x = 0; x < bigWidth; x++)
+                    big[y * bigWidth + x] = pixels[(y / scale) * width + x / scale];
+
+            var texture = new Texture2D(bigWidth, bigHeight, TextureFormat.RGBA32, false);
+            texture.SetPixels32(big);
             texture.Apply();
             File.WriteAllBytes(EditorUtil.FullPath(assetPath), texture.EncodeToPNG());
             Object.DestroyImmediate(texture);
@@ -53,7 +72,7 @@ namespace CakeDog.EditorTools
 
         static void DrawFrame(Color32[] pixels, int texWidth, int offsetX, SpriteSetSpec set, AnimSpec anim, int frame)
         {
-            int s = set.frameSize;
+            int s = set.DrawSize;
             float phase = anim.frames > 1 ? Mathf.Sin((float)frame / anim.frames * Mathf.PI * 2f) : 0f;
             float progress = anim.frames > 1 ? (float)frame / (anim.frames - 1) : 0f;
 

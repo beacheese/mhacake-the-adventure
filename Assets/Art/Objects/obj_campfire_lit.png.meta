@@ -66,9 +66,9 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 128
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
-  spriteGenerateFallbackPhysicsShape: 1
+  spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
   alphaIsTransparency: 1
   spriteTessellationMethod: 0
@@ -89,10 +89,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -133,12 +133,12 @@ TextureImporter:
       name: obj_campfire_lit_0
       rect:
         serializedVersion: 2
-        x: 7
-        y: 0
-        width: 187
-        height: 303
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 4
+        y: 4
+        width: 192
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -155,12 +155,12 @@ TextureImporter:
       name: obj_campfire_lit_1
       rect:
         serializedVersion: 2
-        x: 207
-        y: 0
-        width: 187
-        height: 307
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 204
+        y: 4
+        width: 192
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -177,12 +177,12 @@ TextureImporter:
       name: obj_campfire_lit_2
       rect:
         serializedVersion: 2
-        x: 407
-        y: 0
-        width: 187
-        height: 301
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 404
+        y: 4
+        width: 192
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -199,12 +199,12 @@ TextureImporter:
       name: obj_campfire_lit_3
       rect:
         serializedVersion: 2
-        x: 607
-        y: 0
-        width: 187
-        height: 305
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 604
+        y: 4
+        width: 192
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -221,12 +221,12 @@ TextureImporter:
       name: obj_campfire_lit_4
       rect:
         serializedVersion: 2
-        x: 807
-        y: 0
-        width: 187
-        height: 308
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 804
+        y: 4
+        width: 192
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -243,12 +243,12 @@ TextureImporter:
       name: obj_campfire_lit_5
       rect:
         serializedVersion: 2
-        x: 1007
-        y: 0
-        width: 187
-        height: 302
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 1004
+        y: 4
+        width: 192
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -265,7 +265,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 9b1260ddad5b90945b66846dc7f67920
     internalID: 0
     vertices: []
     indices: 

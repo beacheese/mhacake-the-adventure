@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -7,30 +8,95 @@ using UnityEngine;
 namespace CakeDog.EditorTools
 {
     /// <summary>
-    /// Sets the import settings of every PNG under Assets/Art/Sprites (spec section 2) and slices
-    /// each horizontal strip into square frames. Frame size = PNG height, so a 64x16 file has four
-    /// 16x16 frames and a 160x32 file has five 32x32 frames. Frames are named &lt;file&gt;_0, _1, ...
-    /// Characters get a bottom-centre pivot; files in the Objects folder get a centre pivot.
+    /// Sets the import settings of every PNG under Assets/Art by folder (spec §2a):
+    /// <list type="bullet">
+    /// <item>Sprites/ (characters, placeholder objects): strips of square frames, frame size = PNG height, no gutter.
+    ///       Characters get a bottom-centre pivot, Sprites/Objects a centre pivot.</item>
+    /// <item>Tiles/: sheets of 128x128 cells with the 4 px gutter (Offset 4, Padding 8), centre pivot.</item>
+    /// <item>Objects/: strips with the gutter (ArtSpecs.ObjectStrips) or single images with the pivot from OBJECTS.md.</item>
+    /// <item>Deco/: single, bottom pivot. Items/ and UI/: single, centre pivot.</item>
+    /// <item>Backgrounds/*_hd.png: single, PPU 64, Full Rect mesh.</item>
+    /// </list>
+    /// Every sprite: PPU 128 (backgrounds 64), Bilinear, no compression, no mip maps, Clamp, max size 4096.
+    /// Slices are named &lt;file&gt;_0, _1, ... left to right, top to bottom.
     /// Running it again only touches files whose settings are out of date.
     /// </summary>
     public static class SpriteImportSetup
     {
+        const int MaxTextureSize = 4096;
+
+        class Rule
+        {
+            public float ppu = ArtSpecs.SpritePpu;
+            public bool multiple;
+            public Vector2 pivot = ArtSpecs.Center;
+            public bool fullRect;
+            public bool physicsShape;
+
+            // Multiple: either square frames with no gutter, or a grid of cells with the gutter.
+            public bool squareStrip;
+            public int cellWidth;
+            public int cellHeight;
+        }
+
         public static void Run()
         {
-            string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { ArtCatalog.SpritesRoot });
-            int changed = 0;
+            if (!AssetDatabase.IsValidFolder(ArtSpecs.ArtRoot)) return;
 
-            foreach (string guid in guids)
+            int changed = 0, total = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { ArtSpecs.ArtRoot }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 if (!path.EndsWith(".png")) continue;
-                if (Configure(path)) changed++;
+
+                Rule rule = RuleFor(path);
+                if (rule == null) continue;
+                total++;
+                if (Configure(path, rule)) changed++;
             }
 
-            Debug.Log("SpriteImportSetup: " + changed + " sprite sheet(s) configured, " + (guids.Length - changed) + " already up to date.");
+            Debug.Log("SpriteImportSetup: " + changed + " image(s) configured, " + (total - changed) + " already up to date.");
         }
 
-        static bool Configure(string path)
+        static Rule RuleFor(string path)
+        {
+            path = path.Replace('\\', '/');
+            string file = Path.GetFileNameWithoutExtension(path);
+            string folder = Path.GetDirectoryName(path).Replace('\\', '/');
+
+            if (path.StartsWith(ArtCatalog.SpritesRoot + "/"))
+            {
+                bool isObject = folder.EndsWith("/Objects");
+                return new Rule { multiple = true, squareStrip = true, pivot = isObject ? ArtSpecs.Center : ArtSpecs.Bottom };
+            }
+
+            if (folder == ArtSpecs.TilesFolder)
+                return new Rule { multiple = true, cellWidth = 128, cellHeight = 128, fullRect = true, physicsShape = true };
+
+            if (folder == ArtSpecs.ObjectsFolder)
+            {
+                if (ArtSpecs.ObjectStrips.TryGetValue(file, out StripSpec strip))
+                    return new Rule { multiple = true, cellWidth = strip.cellWidth, cellHeight = strip.cellHeight, pivot = strip.pivot };
+                return new Rule { pivot = ArtSpecs.CenterPivotObjects.Contains(file) ? ArtSpecs.Center : ArtSpecs.Bottom };
+            }
+
+            if (folder == ArtSpecs.DecoFolder) return new Rule { pivot = ArtSpecs.Bottom };
+            if (folder == ArtSpecs.ItemsFolder || folder.StartsWith(ArtSpecs.UIFolder)) return new Rule();
+
+            if (folder == ArtSpecs.BackgroundsFolder)
+            {
+                if (!file.EndsWith("_hd"))
+                {
+                    Debug.LogWarning("SpriteImportSetup: " + path + " is not an _hd background; only the _hd files are used (spec §2a).");
+                    return null;
+                }
+                return new Rule { ppu = ArtSpecs.BackgroundPpu, fullRect = true };
+            }
+
+            return null; // Panels and anything else: not handled yet.
+        }
+
+        static bool Configure(string path, Rule rule)
         {
             if (!EditorUtil.TryReadPngSize(path, out int width, out int height))
             {
@@ -38,44 +104,51 @@ namespace CakeDog.EditorTools
                 return false;
             }
 
-            if (width % height != 0)
-                Debug.LogWarning("SpriteImportSetup: " + path + " is " + width + "x" + height + ". Frames must be squares, so the width should be a multiple of the height.");
-
-            int frameSize = height;
-            int frameCount = Mathf.Max(1, width / frameSize);
-            bool isObject = path.Replace('\\', '/').Contains("/Objects/");
-            Vector2 pivot = isObject ? new Vector2(0.5f, 0.5f) : new Vector2(0.5f, 0f);
-            string baseName = Path.GetFileNameWithoutExtension(path);
-
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) return false;
 
-            if (SettingsMatch(importer) && SlicesMatch(importer, frameSize, frameCount, pivot)) return false;
+            List<Rect> frames = rule.multiple ? FrameRects(path, rule, width, height) : null;
+            if (SettingsMatch(importer, rule) && (!rule.multiple || SlicesMatch(importer, frames, rule.pivot))) return false;
 
             // Phase 1: texture settings.
             importer.textureType = TextureImporterType.Sprite;
-            importer.spriteImportMode = SpriteImportMode.Multiple;
-            importer.spritePixelsPerUnit = ArtCatalog.PixelsPerUnit;
-            importer.filterMode = FilterMode.Point;
+            importer.spriteImportMode = rule.multiple ? SpriteImportMode.Multiple : SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = rule.ppu;
+            importer.filterMode = FilterMode.Bilinear;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.mipmapEnabled = false;
+            importer.wrapMode = TextureWrapMode.Clamp;
             importer.alphaIsTransparency = true;
-            importer.SaveAndReimport();
+            importer.maxTextureSize = MaxTextureSize; // backgrounds are 2560 px wide; the default 2048 would shrink them
 
-            // Phase 2: slice into frames, keeping the sprite ids of frames that already existed.
+            var settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            settings.spriteMeshType = rule.fullRect ? SpriteMeshType.FullRect : SpriteMeshType.Tight;
+            settings.spriteGenerateFallbackPhysicsShape = rule.physicsShape;
+            if (!rule.multiple)
+            {
+                settings.spriteAlignment = (int)SpriteAlignment.Custom;
+                settings.spritePivot = rule.pivot;
+            }
+            importer.SetTextureSettings(settings);
+            importer.SaveAndReimport();
+            if (!rule.multiple) return true;
+
+            // Phase 2: slice, keeping the sprite ids of frames that already existed.
             importer = AssetImporter.GetAtPath(path) as TextureImporter;
             ISpriteEditorDataProvider provider = GetProvider(importer);
             SpriteRect[] oldRects = provider.GetSpriteRects();
+            string baseName = Path.GetFileNameWithoutExtension(path);
 
-            var rects = new SpriteRect[frameCount];
-            for (int i = 0; i < frameCount; i++)
+            var rects = new SpriteRect[frames.Count];
+            for (int i = 0; i < frames.Count; i++)
             {
                 string frameName = baseName + "_" + i;
                 SpriteRect rect = oldRects.FirstOrDefault(r => r.name == frameName);
                 if (rect == null) rect = new SpriteRect { name = frameName, spriteID = GUID.Generate() };
-                rect.rect = new Rect(i * frameSize, 0, frameSize, frameSize);
+                rect.rect = frames[i];
                 rect.alignment = SpriteAlignment.Custom;
-                rect.pivot = pivot;
+                rect.pivot = rule.pivot;
                 rects[i] = rect;
             }
 
@@ -87,6 +160,40 @@ namespace CakeDog.EditorTools
             return true;
         }
 
+        /// <summary>Frame rectangles in texture pixels (y = 0 is the bottom row), in slice order.</summary>
+        static List<Rect> FrameRects(string path, Rule rule, int width, int height)
+        {
+            var rects = new List<Rect>();
+
+            if (rule.squareStrip)
+            {
+                if (width % height != 0)
+                    Debug.LogWarning("SpriteImportSetup: " + path + " is " + width + "x" + height + ". Frames must be squares, so the width should be a multiple of the height.");
+                int count = Mathf.Max(1, width / height);
+                for (int i = 0; i < count; i++) rects.Add(new Rect(i * height, 0, height, height));
+                return rects;
+            }
+
+            int strideX = rule.cellWidth + 2 * ArtSpecs.Gutter;
+            int strideY = rule.cellHeight + 2 * ArtSpecs.Gutter;
+            int columns = width / strideX;
+            int rows = height / strideY;
+            if (columns * strideX != width || rows * strideY != height)
+                Debug.LogWarning("SpriteImportSetup: " + path + " (" + width + "x" + height + ") is not a whole number of " +
+                                 rule.cellWidth + "x" + rule.cellHeight + " cells with a 4 px gutter.");
+
+            for (int row = 0; row < rows; row++)
+            {
+                for (int column = 0; column < columns; column++)
+                {
+                    float x = ArtSpecs.Gutter + column * strideX;
+                    float y = height - ArtSpecs.Gutter - rule.cellHeight - row * strideY;
+                    rects.Add(new Rect(x, y, rule.cellWidth, rule.cellHeight));
+                }
+            }
+            return rects;
+        }
+
         static ISpriteEditorDataProvider GetProvider(TextureImporter importer)
         {
             var factory = new SpriteDataProviderFactories();
@@ -96,25 +203,37 @@ namespace CakeDog.EditorTools
             return provider;
         }
 
-        static bool SettingsMatch(TextureImporter importer)
+        static bool SettingsMatch(TextureImporter importer, Rule rule)
         {
-            return importer.textureType == TextureImporterType.Sprite
-                   && importer.spriteImportMode == SpriteImportMode.Multiple
-                   && Mathf.Approximately(importer.spritePixelsPerUnit, ArtCatalog.PixelsPerUnit)
-                   && importer.filterMode == FilterMode.Point
-                   && importer.textureCompression == TextureImporterCompression.Uncompressed
-                   && !importer.mipmapEnabled
-                   && importer.alphaIsTransparency;
+            var settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+
+            bool common = importer.textureType == TextureImporterType.Sprite
+                          && importer.spriteImportMode == (rule.multiple ? SpriteImportMode.Multiple : SpriteImportMode.Single)
+                          && Mathf.Approximately(importer.spritePixelsPerUnit, rule.ppu)
+                          && importer.filterMode == FilterMode.Bilinear
+                          && importer.textureCompression == TextureImporterCompression.Uncompressed
+                          && !importer.mipmapEnabled
+                          && importer.wrapMode == TextureWrapMode.Clamp
+                          && importer.alphaIsTransparency
+                          && importer.maxTextureSize == MaxTextureSize
+                          && settings.spriteMeshType == (rule.fullRect ? SpriteMeshType.FullRect : SpriteMeshType.Tight)
+                          && settings.spriteGenerateFallbackPhysicsShape == rule.physicsShape;
+            if (!common || rule.multiple) return common;
+
+            return settings.spriteAlignment == (int)SpriteAlignment.Custom
+                   && (settings.spritePivot - rule.pivot).sqrMagnitude < 0.0001f;
         }
 
-        static bool SlicesMatch(TextureImporter importer, int frameSize, int frameCount, Vector2 pivot)
+        static bool SlicesMatch(TextureImporter importer, List<Rect> frames, Vector2 pivot)
         {
             SpriteRect[] rects = GetProvider(importer).GetSpriteRects();
-            if (rects.Length != frameCount) return false;
+            if (rects.Length != frames.Count) return false;
 
-            foreach (SpriteRect rect in rects)
+            for (int i = 0; i < rects.Length; i++)
             {
-                if (Mathf.RoundToInt(rect.rect.width) != frameSize || Mathf.RoundToInt(rect.rect.height) != frameSize) return false;
+                SpriteRect rect = rects[i];
+                if (rect.rect != frames[i]) return false;
                 if (rect.alignment != SpriteAlignment.Custom || (rect.pivot - pivot).sqrMagnitude > 0.0001f) return false;
             }
             return true;

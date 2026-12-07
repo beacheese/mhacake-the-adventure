@@ -18,7 +18,7 @@ namespace CakeDog
         /// <summary>A short puff where an enemy disappears.</summary>
         public static void Puff(Vector2 position, AssetCatalog catalog)
         {
-            GameObject puff = SpriteFactory.CreateAnimated("fx", "Puff", catalog, 20, "dust");
+            GameObject puff = SpriteFactory.CreateAnimated("fx", "Puff", catalog, SortOrder.Fx, "dust");
             puff.transform.position = position;
             Object.Destroy(puff, 0.4f);
         }

@@ -3,33 +3,38 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Loops a deco sprite strip (e.g. deco_meadow_flower_pink_0..3) on a SpriteRenderer.
-    /// Each instance starts at a random phase and runs at a slightly random speed,
-    /// so a field of flowers never sways in sync. No Animator needed.
+    /// Gentle sway for deco (flowers, grass tufts): rotates the object back and forth around its
+    /// pivot, which is at the bottom centre, so the base stays planted (Docs/Art/DECO.md v2).
+    /// Each instance starts at a random phase and runs at a slightly random speed, so a field of
+    /// flowers never sways in sync. Uses scaled time: deco freezes while the game is paused.
     /// </summary>
-    [RequireComponent(typeof(SpriteRenderer))]
+    [DisallowMultipleComponent]
     public class DecoSway : MonoBehaviour
     {
-        [SerializeField] private Sprite[] frames;
-        [SerializeField] private float fps = 4f;
-        [SerializeField, Range(0f, 0.5f)] private float speedJitter = 0.2f;
+        [Tooltip("Largest tilt either way, in degrees (flowers 4, grass 2.5).")]
+        [SerializeField] float degrees = 4f;
 
-        private SpriteRenderer sr;
-        private float t;
-        private float rate;
+        [Tooltip("Seconds for one full sway (flowers 2.4, grass 2.0).")]
+        [SerializeField] float period = 2.4f;
 
-        private void Awake()
+        [Tooltip("Random speed difference per instance (0.2 = up to 20% faster or slower).")]
+        [SerializeField, Range(0f, 0.5f)] float speedJitter = 0.2f;
+
+        Quaternion baseRotation;
+        float phase;
+        float rate;
+
+        void Start()
         {
-            sr = GetComponent<SpriteRenderer>();
-            rate = fps * (1f + Random.Range(-speedJitter, speedJitter));
-            t = Random.Range(0f, frames != null && frames.Length > 0 ? frames.Length : 1f);
+            baseRotation = transform.localRotation;
+            phase = Random.value * Mathf.PI * 2f;
+            rate = 2f * Mathf.PI / Mathf.Max(0.1f, period) * (1f + Random.Range(-speedJitter, speedJitter));
         }
 
-        private void Update()
+        void Update()
         {
-            if (frames == null || frames.Length == 0) return;
-            t += Time.deltaTime * rate; // scaled time: deco freezes while the game is paused
-            sr.sprite = frames[(int)t % frames.Length];
+            float angle = Mathf.Sin(Time.time * rate + phase) * degrees;
+            transform.localRotation = baseRotation * Quaternion.Euler(0f, 0f, angle);
         }
     }
 }

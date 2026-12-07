@@ -8,9 +8,10 @@ using UnityEngine.SceneManagement;
 namespace CakeDog.EditorTools
 {
     /// <summary>
-    /// Generates the scenes and keeps Build Settings in sync. Milestone 1a only makes the
-    /// animation preview scene (a development scene, never part of a build). The game scenes are
-    /// added in later milestones and listed in <see cref="GameScenes"/>.
+    /// Generates the scenes and keeps Build Settings in sync: the animation preview scene, the test room
+    /// (re-baked from Resources/Data/levels/testroom.txt on every run, so it shows in the editor without
+    /// pressing Play) and the Defeat Screen. More game scenes are added in later milestones and listed in
+    /// <see cref="GameScenes"/>.
     /// </summary>
     public static class SceneGenerator
     {
@@ -45,15 +46,20 @@ namespace CakeDog.EditorTools
             string previousScene = SceneManager.GetActiveScene().path;
 
             CreateScene(PreviewScenePath, "AnimPreview", root => root.AddComponent<AnimPreview>());
-            CreateScene(TestRoomScenePath, "LevelBootstrap", root => root.AddComponent<LevelBootstrap>());
+            // The test room is a dev scene nobody edits by hand: it is re-baked from testroom.txt every run.
+            // (Outdoor, CastleHall and BossRoom are baked once in later milestones and never overwritten.)
+            CreateScene(TestRoomScenePath, "LevelBootstrap", root =>
+            {
+                root.AddComponent<LevelBootstrap>();
+                LevelBaker.BakeTestRoom();
+            });
 
             // Game scenes (more arrive in later milestones).
             EditorUtil.EnsureFolder(GameFolder);
             CreateScene(DefeatScenePath, "DefeatScreen", root => root.AddComponent<DefeatScreen>());
 
-            // Put the user back where they were.
-            if (!string.IsNullOrEmpty(previousScene) && previousScene != PreviewScenePath
-                && previousScene != TestRoomScenePath && previousScene != DefeatScenePath)
+            // Put the user back where they were (the regenerated scenes are saved, so reopening shows the new version).
+            if (!string.IsNullOrEmpty(previousScene) && File.Exists(EditorUtil.FullPath(previousScene)))
                 EditorSceneManager.OpenScene(previousScene);
 
             SyncBuildSettings();

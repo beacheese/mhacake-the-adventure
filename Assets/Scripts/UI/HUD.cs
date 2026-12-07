@@ -7,9 +7,11 @@ using UnityEngine.UI;
 namespace CakeDog
 {
     /// <summary>
-    /// The in-game overlay, built from code: hearts, sugar segments, medicine flasks (top-left),
-    /// crumbs and golden cherries (top-right), plus the message line, interact hint, the
-    /// "CANDLE LIT" banner, floating "+N" popups and the dim used while resting.
+    /// The in-game overlay, built from code: hearts, sugar cubes in groups of three, medicine flasks
+    /// (top-left), crumbs and golden cherries with their icons (top-right), plus the message line,
+    /// interact hint, tutorial sign box, the "CANDLE LIT" banner, floating "+N" popups and the dim
+    /// used while resting. Icons are the HD art in Art/UI and Art/Items (ITEMS.md); the canvas is
+    /// 640x360, so the doc's 48 / 32 px sizes at 1280x720 are 24 / 16 here.
     /// Other scripts use the static helpers (<see cref="Say"/>, <see cref="Banner"/>, ...), which
     /// do nothing when no HUD exists.
     /// </summary>
@@ -17,9 +19,16 @@ namespace CakeDog
     {
         public static HUD Instance { get; private set; }
 
-        static readonly Color SugarFull = new Color(1f, 0.62f, 0.8f);
-        static readonly Color SugarEmpty = new Color(0.25f, 0.18f, 0.24f);
         static readonly Color Cream = new Color(1f, 0.97f, 0.9f);
+        static readonly Color SugarWarning = new Color(1f, 0.45f, 0.45f);
+
+        const float IconSize = 24f;
+        const float IconStep = 26f;
+        const float SugarSize = 16f;
+        const float SugarStep = 15f;
+        const float SugarGroupGap = 6f;
+
+        Sprite heartFull, heartEmpty, flaskFull, flaskEmpty, sugarFull, sugarEmpty;
 
         Canvas canvas;
         RectTransform canvasRect;
@@ -28,10 +37,15 @@ namespace CakeDog
         readonly List<Image> hearts = new List<Image>();
         RectTransform sugarRow;
         readonly List<Image> sugarCells = new List<Image>();
+        RectTransform flaskRow;
+        readonly List<Image> flasks = new List<Image>();
         int builtMaxHearts = -1;
         int builtMaxSugar = -1;
+        int builtFlasks = -1;
 
-        TextMeshProUGUI medicineText;
+        TextMeshProUGUI signText;
+        Image signPanel;
+        int signFrame = -10;
         TextMeshProUGUI crumbText;
         TextMeshProUGUI cherryText;
         TextMeshProUGUI messageText;
@@ -62,6 +76,9 @@ namespace CakeDog
 
         /// <summary>Shows a hint such as "[E] Rest". Call it every frame it should stay visible.</summary>
         public static void Hint(string text) => Instance?.ShowHint(text);
+
+        /// <summary>Shows a tutorial sign's text. Call it every frame it should stay visible.</summary>
+        public static void Sign(string text) => Instance?.ShowSign(text);
 
         /// <summary>The big banner, for example "CANDLE LIT".</summary>
         public static void Banner(string text, float seconds = 2f) => Instance?.StartCoroutine(Instance.BannerRoutine(text, seconds));
@@ -108,21 +125,39 @@ namespace CakeDog
             canvas = ownCanvas;
             canvasRect = (RectTransform)canvas.transform;
 
-            // Top-left: hearts, sugar, medicine.
+            LoadIcons();
+
+            // Top-left: hearts, sugar, medicine flasks.
             heartRow = UIFactory.CreateRect("Hearts", canvasRect);
-            UIFactory.Anchor(heartRow, new Vector2(0f, 1f), new Vector2(10f, -10f), new Vector2(200f, 14f));
+            UIFactory.Anchor(heartRow, new Vector2(0f, 1f), new Vector2(8f, -6f), new Vector2(200f, IconSize));
 
             sugarRow = UIFactory.CreateRect("Sugar", canvasRect);
-            UIFactory.Anchor(sugarRow, new Vector2(0f, 1f), new Vector2(10f, -30f), new Vector2(200f, 8f));
+            UIFactory.Anchor(sugarRow, new Vector2(0f, 1f), new Vector2(10f, -32f), new Vector2(220f, SugarSize));
 
-            medicineText = UIFactory.CreateText(canvasRect, "Medicine", "", 13f, Cream);
-            UIFactory.Anchor(medicineText.rectTransform, new Vector2(0f, 1f), new Vector2(10f, -42f), new Vector2(200f, 18f));
+            flaskRow = UIFactory.CreateRect("Medicine", canvasRect);
+            UIFactory.Anchor(flaskRow, new Vector2(0f, 1f), new Vector2(8f, -50f), new Vector2(200f, IconSize));
 
-            // Top-right: currency.
-            crumbText = UIFactory.CreateText(canvasRect, "Crumbs", "", 13f, new Color(1f, 0.88f, 0.6f), TMPro.TextAlignmentOptions.Right);
-            UIFactory.Anchor(crumbText.rectTransform, new Vector2(1f, 1f), new Vector2(-10f, -8f), new Vector2(200f, 18f));
-            cherryText = UIFactory.CreateText(canvasRect, "Cherries", "", 13f, new Color(1f, 0.82f, 0.25f), TMPro.TextAlignmentOptions.Right);
-            UIFactory.Anchor(cherryText.rectTransform, new Vector2(1f, 1f), new Vector2(-10f, -26f), new Vector2(200f, 18f));
+            // Top-right: currency, number left of its icon.
+            AssetCatalog catalog = AssetCatalog.Load();
+            Image crumbIcon = UIFactory.CreateImage(canvasRect, "CrumbIcon", Color.white, catalog != null ? catalog.FindSprite("icon_crumbs") : null);
+            UIFactory.Anchor(crumbIcon.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, -6f), new Vector2(IconSize, IconSize));
+            crumbText = UIFactory.CreateText(canvasRect, "Crumbs", "", 14f, new Color(1f, 0.88f, 0.6f), TMPro.TextAlignmentOptions.Right);
+            UIFactory.Anchor(crumbText.rectTransform, new Vector2(1f, 1f), new Vector2(-36f, -9f), new Vector2(160f, 18f));
+
+            Image cherryIcon = UIFactory.CreateImage(canvasRect, "CherryIcon", Color.white, catalog != null ? catalog.FindSprite("item_golden_cherry") : null);
+            UIFactory.Anchor(cherryIcon.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, -32f), new Vector2(IconSize, IconSize));
+            cherryText = UIFactory.CreateText(canvasRect, "Cherries", "", 14f, new Color(1f, 0.85f, 0.3f), TMPro.TextAlignmentOptions.Right);
+            UIFactory.Anchor(cherryText.rectTransform, new Vector2(1f, 1f), new Vector2(-36f, -35f), new Vector2(160f, 18f));
+
+            // Bottom: tutorial sign box.
+            signPanel = UIFactory.CreateImage(canvasRect, "SignPanel", new Color(0.16f, 0.1f, 0.2f, 0.78f));
+            UIFactory.Anchor(signPanel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(420f, 52f));
+            signText = UIFactory.CreateText(signPanel.rectTransform, "SignText", "", 13f, Cream, TMPro.TextAlignmentOptions.Center);
+            UIFactory.Stretch(signText.rectTransform);
+            signText.textWrappingMode = TextWrappingModes.Normal;
+            signText.margin = new Vector4(10f, 4f, 10f, 4f);
+            signPanel.enabled = false;
+            signText.enabled = false;
 
             // Centre: message line, hint, banner.
             messageText = UIFactory.CreateText(canvasRect, "Message", "", 16f, Cream, TMPro.TextAlignmentOptions.Center);
@@ -153,64 +188,71 @@ namespace CakeDog
             GameState state = GameState.Instance;
             if (state == null) return;
 
-            if (builtMaxHearts != state.maxHearts) BuildHearts(state.maxHearts);
+            if (builtMaxHearts != state.maxHearts) BuildRow(hearts, heartRow, "Heart", state.maxHearts, IconSize, IconStep, 0f, ref builtMaxHearts);
             for (int i = 0; i < hearts.Count; i++)
-                hearts[i].sprite = UIFactory.HeartSprite(i < state.hearts);
+                hearts[i].sprite = i < state.hearts ? heartFull : heartEmpty;
 
-            if (builtMaxSugar != state.maxSugar) BuildSugar(state.maxSugar);
-            UpdateSugarColors(state);
+            // Sugar cubes are grouped in threes: one group is one bark.
+            if (builtMaxSugar != state.maxSugar) BuildRow(sugarCells, sugarRow, "Sugar", state.maxSugar, SugarSize, SugarStep, SugarGroupGap, ref builtMaxSugar);
+            UpdateSugarCells(state);
 
-            medicineText.text = "Medicine  " + state.medicine + " / " + state.medicineCapacity;
-            crumbText.text = "Crumbs  " + state.crumbs;
-            cherryText.text = "Golden cherries  " + state.goldenCherries;
+            if (builtFlasks != state.medicineCapacity) BuildRow(flasks, flaskRow, "Flask", state.medicineCapacity, IconSize, IconStep, 0f, ref builtFlasks);
+            for (int i = 0; i < flasks.Count; i++)
+                flasks[i].sprite = i < state.medicine ? flaskFull : flaskEmpty;
+
+            crumbText.text = state.crumbs.ToString();
+            cherryText.text = state.goldenCherries.ToString();
         }
 
-        void BuildHearts(int count)
+        void LoadIcons()
         {
-            foreach (Image heart in hearts) Destroy(heart.gameObject);
-            hearts.Clear();
+            AssetCatalog catalog = AssetCatalog.Load();
+            if (catalog == null) return;
+            heartFull = catalog.FindSprite("hud_heart_full");
+            heartEmpty = catalog.FindSprite("hud_heart_empty");
+            flaskFull = catalog.FindSprite("hud_flask_full");
+            flaskEmpty = catalog.FindSprite("hud_flask_empty");
+            sugarFull = catalog.FindSprite("hud_sugar_full");
+            sugarEmpty = catalog.FindSprite("hud_sugar_empty");
+            if (heartFull == null || sugarFull == null || flaskFull == null)
+                Debug.LogWarning("HUD: HUD icons are missing from the catalog. Run Tools > Cake Dog > Build All.");
+        }
+
+        /// <summary>(Re)builds a row of icons; <paramref name="groupGap"/> adds space after every third icon.</summary>
+        void BuildRow(List<Image> images, RectTransform row, string name, int count, float size, float step, float groupGap, ref int built)
+        {
+            foreach (Image image in images) Destroy(image.gameObject);
+            images.Clear();
             for (int i = 0; i < count; i++)
             {
-                Image heart = UIFactory.CreateImage(heartRow, "Heart" + i, Color.white, UIFactory.HeartSprite(true));
-                UIFactory.Anchor(heart.rectTransform, new Vector2(0f, 1f), new Vector2(i * 17f, 0f), new Vector2(14f, 12f));
-                heart.preserveAspect = false;
-                hearts.Add(heart);
+                Image image = UIFactory.CreateImage(row, name + i, Color.white);
+                image.preserveAspect = true;
+                float x = i * step + (i / 3) * groupGap;
+                UIFactory.Anchor(image.rectTransform, new Vector2(0f, 1f), new Vector2(x, 0f), new Vector2(size, size));
+                images.Add(image);
             }
-            builtMaxHearts = count;
+            built = count;
         }
 
-        void BuildSugar(int count)
-        {
-            foreach (Image cell in sugarCells) Destroy(cell.gameObject);
-            sugarCells.Clear();
-
-            // Cells are grouped in threes: one group is one bark.
-            for (int i = 0; i < count; i++)
-            {
-                Image cell = UIFactory.CreateImage(sugarRow, "Sugar" + i, SugarEmpty);
-                float x = i * 9f + (i / 3) * 5f;
-                UIFactory.Anchor(cell.rectTransform, new Vector2(0f, 1f), new Vector2(x, 0f), new Vector2(8f, 7f));
-                sugarCells.Add(cell);
-            }
-            builtMaxSugar = count;
-        }
-
-        void UpdateSugarColors(GameState state)
+        void UpdateSugarCells(GameState state)
         {
             bool flashing = Time.unscaledTime < sugarFlashUntil && ((int)(Time.unscaledTime * 16f) % 2 == 0);
             for (int i = 0; i < sugarCells.Count; i++)
             {
                 bool filled = i < state.sugar;
-                Color color = filled ? SugarFull : SugarEmpty;
-                if (flashing && !filled) color = new Color(0.9f, 0.3f, 0.3f);
-                sugarCells[i].color = color;
+                sugarCells[i].sprite = filled ? sugarFull : sugarEmpty;
+                sugarCells[i].color = flashing && !filled ? SugarWarning : Color.white;
             }
         }
 
         void Update()
         {
             GameState state = GameState.Instance;
-            if (state != null && Time.unscaledTime < sugarFlashUntil + 0.05f) UpdateSugarColors(state);
+            if (state != null && Time.unscaledTime < sugarFlashUntil + 0.05f) UpdateSugarCells(state);
+
+            bool signVisible = Time.frameCount - signFrame <= 1;
+            signPanel.enabled = signVisible;
+            signText.enabled = signVisible;
 
             if (messageText.enabled && Time.unscaledTime >= messageUntil) messageText.enabled = false;
             hintText.enabled = Time.frameCount - hintFrame <= 1;
@@ -229,6 +271,12 @@ namespace CakeDog
         {
             hintText.text = text;
             hintFrame = Time.frameCount;
+        }
+
+        void ShowSign(string text)
+        {
+            signText.text = text;
+            signFrame = Time.frameCount;
         }
 
         IEnumerator BannerRoutine(string text, float seconds)

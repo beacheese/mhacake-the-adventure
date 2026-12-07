@@ -28,7 +28,9 @@ namespace CakeDog.EditorTools
                 ("Placeholder art", PlaceholderArt.Run),
                 ("Sprite import", SpriteImportSetup.Run),
                 ("Tiles", TileGenerator.Run),
+                ("Tile palette", PaletteGenerator.Run),
                 ("Animators", AnimatorGenerator.Run),
+                ("Prefabs", PrefabGenerator.Run),
                 ("Asset catalog", CatalogGenerator.Run),
                 ("Scenes", SceneGenerator.Run),
                 ("Font metadata", ProjectSetup.FixLegacyFontMetas),
@@ -83,13 +85,19 @@ namespace CakeDog.EditorTools
         [MenuItem(Menu + "Steps/Animators", false, 25)]
         static void StepAnimators() => AnimatorGenerator.Run();
 
-        [MenuItem(Menu + "Steps/Asset Catalog", false, 26)]
+        [MenuItem(Menu + "Steps/Tile Palette", false, 26)]
+        static void StepPalette() => PaletteGenerator.Run();
+
+        [MenuItem(Menu + "Steps/Prefabs", false, 27)]
+        static void StepPrefabs() => PrefabGenerator.Run();
+
+        [MenuItem(Menu + "Steps/Asset Catalog", false, 28)]
         static void StepCatalog() => CatalogGenerator.Run();
 
-        [MenuItem(Menu + "Steps/Scenes", false, 27)]
+        [MenuItem(Menu + "Steps/Scenes", false, 29)]
         static void StepScenes() => SceneGenerator.Run();
 
-        [MenuItem(Menu + "Steps/Font Metadata", false, 28)]
+        [MenuItem(Menu + "Steps/Font Metadata", false, 30)]
         static void StepFonts() => ProjectSetup.FixLegacyFontMetas();
     }
 }

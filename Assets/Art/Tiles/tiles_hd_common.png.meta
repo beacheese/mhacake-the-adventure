@@ -66,10 +66,10 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 128
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -92,10 +92,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -136,12 +136,12 @@ TextureImporter:
       name: tiles_hd_common_0
       rect:
         serializedVersion: 2
-        x: 17
-        y: 0
-        width: 103
-        height: 125
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 4
+        y: 4
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -158,12 +158,12 @@ TextureImporter:
       name: tiles_hd_common_1
       rect:
         serializedVersion: 2
-        x: 153
-        y: 0
-        width: 103
-        height: 136
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 140
+        y: 4
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -180,12 +180,12 @@ TextureImporter:
       name: tiles_hd_common_2
       rect:
         serializedVersion: 2
-        x: 305
-        y: 0
-        width: 71
-        height: 136
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 276
+        y: 4
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -202,12 +202,12 @@ TextureImporter:
       name: tiles_hd_common_3
       rect:
         serializedVersion: 2
-        x: 463
-        y: 0
-        width: 27
-        height: 136
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 412
+        y: 4
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -224,12 +224,12 @@ TextureImporter:
       name: tiles_hd_common_4
       rect:
         serializedVersion: 2
-        x: 588
-        y: 12
-        width: 48
-        height: 124
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 548
+        y: 4
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -247,11 +247,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 684
-        y: 0
-        width: 65
-        height: 115
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        y: 4
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -268,12 +268,12 @@ TextureImporter:
       name: tiles_hd_common_6
       rect:
         serializedVersion: 2
-        x: 748
-        y: 0
-        width: 204
-        height: 136
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 820
+        y: 4
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -290,7 +290,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: cfd07a9fe5833804bb6dc4bc08245d8f
     internalID: 0
     vertices: []
     indices: 

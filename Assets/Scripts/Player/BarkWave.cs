@@ -20,7 +20,7 @@ namespace CakeDog
 
         public static BarkWave Spawn(Vector2 position, int direction, int damage, AssetCatalog catalog)
         {
-            GameObject go = SpriteFactory.CreateAnimated("bark", "BarkWave", catalog, 11, "fly");
+            GameObject go = SpriteFactory.CreateAnimated("bark", "BarkWave", catalog, SortOrder.Projectiles, "fly");
             go.transform.position = position;
             int layer = Layers.PlayerAttack;
             if (layer >= 0) go.layer = layer;

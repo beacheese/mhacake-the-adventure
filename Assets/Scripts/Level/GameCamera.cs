@@ -4,15 +4,14 @@ using UnityEngine.Rendering.Universal;
 namespace CakeDog
 {
     /// <summary>
-    /// Builds the game camera at runtime: orthographic, URP Pixel Perfect Camera with a
-    /// 320x180 reference resolution and 16 pixels per unit (spec section 2).
-    /// Milestone 1b adds CameraFollow on top of this.
+    /// Builds the game camera at runtime: a plain orthographic camera for the HD art (spec §2).
+    /// No Pixel Perfect Camera: it would render at 320x180 and blur the art. Size 5.625 shows
+    /// 20 x 11.25 tiles, so at 1280x720 one tile is 64 screen pixels.
     /// </summary>
     public static class GameCamera
     {
-        public const int PixelsPerUnit = 16;
-        public const int ReferenceWidth = 320;
-        public const int ReferenceHeight = 180;
+        /// <summary>Half the view height in tiles.</summary>
+        public const float OrthographicSize = 5.625f;
 
         public static Camera Create(Color background)
         {
@@ -21,7 +20,7 @@ namespace CakeDog
 
             var camera = go.AddComponent<Camera>();
             camera.orthographic = true;
-            camera.orthographicSize = ReferenceHeight / 2f / PixelsPerUnit;
+            camera.orthographicSize = OrthographicSize;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = background;
             camera.nearClipPlane = 0.1f;
@@ -29,14 +28,6 @@ namespace CakeDog
 
             go.AddComponent<AudioListener>();
             go.AddComponent<UniversalAdditionalCameraData>();
-
-            var pixelPerfect = go.AddComponent<PixelPerfectCamera>();
-            pixelPerfect.assetsPPU = PixelsPerUnit;
-            pixelPerfect.refResolutionX = ReferenceWidth;
-            pixelPerfect.refResolutionY = ReferenceHeight;
-            pixelPerfect.gridSnapping = PixelPerfectCamera.GridSnapping.PixelSnapping;
-            pixelPerfect.cropFrame = PixelPerfectCamera.CropFrame.Windowbox;
-
             return camera;
         }
     }

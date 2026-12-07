@@ -8,6 +8,9 @@ namespace CakeDog
     /// Zone triggers call ParallaxGroup.ShowOnly(group) so backgrounds crossfade between
     /// Cookie Meadow / Chocolate Cave / Castle Approach inside the Outdoor scene.
     /// Rooms (Castle Hall, Boss Room) only need one group with startVisible = true.
+    ///
+    /// During a crossfade the group's back layer (the sky, lowest sorting order) of the incoming group
+    /// shows at once and only the outgoing sky fades, so the camera's clear colour never shows through.
     /// </summary>
     public class ParallaxGroup : MonoBehaviour
     {
@@ -17,7 +20,9 @@ namespace CakeDog
         static readonly List<ParallaxGroup> All = new List<ParallaxGroup>();
 
         SpriteRenderer[] _renderers;
+        int _backOrder;
         float _alpha, _target;
+        bool _refreshedOnce;
 
         public static void ShowOnly(ParallaxGroup group)
         {
@@ -26,12 +31,28 @@ namespace CakeDog
 
         public void Show(bool on) => _target = on ? 1f : 0f;
 
+        /// <summary>Sets the anchor of every layer in the group (for example the lowest camera position in a zone).</summary>
+        public void SetAnchor(Vector2 anchor)
+        {
+            foreach (ParallaxLayer layer in GetComponentsInChildren<ParallaxLayer>(true))
+                layer.anchor = anchor;
+        }
+
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
 
         void Start()
         {
             _alpha = _target = startVisible ? 1f : 0f;
+            Apply(true);
+        }
+
+        void Update()
+        {
+            // ParallaxLayer builds its tile copies in its own Start, which may run after this Start;
+            // refresh once on the first frame so the copies get the right alpha too.
+            if (_refreshedOnce) return;
+            _refreshedOnce = true;
             Apply(true);
         }
 
@@ -44,26 +65,24 @@ namespace CakeDog
 
         void Apply(bool refresh)
         {
-            // ParallaxLayer builds its tile copies in Start, so re-collect renderers when needed
-            if (refresh || _renderers == null) _renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            if (refresh || _renderers == null)
+            {
+                _renderers = GetComponentsInChildren<SpriteRenderer>(true);
+                _backOrder = int.MaxValue;
+                foreach (var r in _renderers)
+                    if (r) _backOrder = Mathf.Min(_backOrder, r.sortingOrder);
+            }
+
             foreach (var r in _renderers)
             {
                 if (!r) continue;
+                // The incoming sky is opaque at once; everything else follows the fade.
+                float a = r.sortingOrder == _backOrder && _target > 0f ? 1f : _alpha;
                 var c = r.color;
-                c.a = _alpha;
+                c.a = a;
                 r.color = c;
-                r.enabled = _alpha > 0f && r.sprite != null && !r.GetComponent<ParallaxLayer>();
+                r.enabled = a > 0f && r.sprite != null && !r.GetComponent<ParallaxLayer>();
             }
-        }
-
-        // ParallaxLayer.Start runs after this Start on the same frame for children created later;
-        // refresh once more on the first frame so the generated copies get the right alpha.
-        bool _refreshedOnce;
-        void Update()
-        {
-            if (_refreshedOnce) return;
-            _refreshedOnce = true;
-            Apply(true);
         }
     }
 }

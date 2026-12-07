@@ -408,7 +408,7 @@ namespace CakeDog
 
         /// <summary>
         /// The body is a box, so on a slope it rests on its uphill corner and its centre floats a few
-        /// pixels above the surface. Lower the sprite by that gap (whole pixels only).
+        /// pixels above the surface. Lower the sprite by that gap.
         /// </summary>
         void UpdateSlopeVisual()
         {
@@ -422,7 +422,7 @@ namespace CakeDog
                 if (hit.collider != null) target = Mathf.Clamp(hit.point.y - feet.y, -0.45f, 0f);
             }
 
-            visualOffset = Mathf.Round(target * Tuning.PixelsPerUnit) / Tuning.PixelsPerUnit;
+            visualOffset = target;
             visual.localPosition = new Vector3(0f, visualOffset, 0f);
         }
 
@@ -835,6 +835,7 @@ namespace CakeDog
         public void PlayYay()
         {
             BeginAction(PlayerState.Yay, Mathf.Max(AnimationLength("yay"), 0.6f));
+            Fx.Burst(FeetPosition + new Vector2(0f, 0.7f), new Color(1f, 0.75f, 0.9f), 8);
         }
 
         /// <summary>Sits down by the fire. Stays until <see cref="StandUp"/> or sideways input.</summary>

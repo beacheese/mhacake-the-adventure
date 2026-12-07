@@ -25,10 +25,10 @@ namespace CakeDog
         private Vector3 basePos;
         private float phase;
         private Transform glow;
+        private bool started;
 
         private void Awake()
         {
-            basePos = transform.localPosition;
             phase = Random.value * Mathf.PI * 2f; // pickups placed side by side don't bob in sync
 
             if (glowSprite == null) return;
@@ -47,8 +47,16 @@ namespace CakeDog
             glow.localScale = Vector3.one * glowScale;
         }
 
+        private void Start()
+        {
+            // Read the rest position here, not in Awake: a spawned pickup is placed after Awake runs.
+            basePos = transform.localPosition;
+            started = true;
+        }
+
         private void Update()
         {
+            if (!started) return;
             float t = Time.time * (2f * Mathf.PI / bobPeriod) + phase;
             transform.localPosition = basePos + Vector3.up * (Mathf.Sin(t) * bobHeight);
             transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 0.5f) * tiltDegrees);

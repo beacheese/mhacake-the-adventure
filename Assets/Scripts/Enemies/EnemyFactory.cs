@@ -11,21 +11,31 @@ namespace CakeDog
 
     /// <summary>
     /// Builds an enemy GameObject: sprite, animator, kinematic body, trigger box and its component.
-    /// The object comes back <b>inactive</b>, so callers can position it and set fields before its
-    /// Awake runs; call SetActive(true) when done. The prefab generator (Milestone 3b) uses the same
-    /// method, so spawned and placed enemies are identical.
+    /// The object comes back <b>inactive</b>. The prefab generator saves it as a prefab, and levels
+    /// spawn or place those prefabs, so spawned and placed enemies are identical.
     /// </summary>
     public static class EnemyFactory
     {
-        public static GameObject Build(EnemyKind kind, AssetCatalog catalog)
+        /// <summary>The sprite set (animator controller name) of an enemy kind.</summary>
+        public static string SpriteSetId(EnemyKind kind)
         {
-            string setId;
+            switch (kind)
+            {
+                case EnemyKind.MercenaryBee: return "bee";
+                case EnemyKind.BitterBeetle: return "beetle";
+                default: return "ant";
+            }
+        }
+
+        /// <summary>Builds the enemy with the given animator controller (from Art/Animations).</summary>
+        public static GameObject Build(EnemyKind kind, RuntimeAnimatorController controller)
+        {
             Vector2 sizePx;
             switch (kind)
             {
-                case EnemyKind.MercenaryBee: setId = "bee"; sizePx = new Vector2(12f, 11f); break;
-                case EnemyKind.BitterBeetle: setId = "beetle"; sizePx = new Vector2(14f, 10f); break;
-                default: setId = "ant"; sizePx = new Vector2(12f, 9f); break;
+                case EnemyKind.MercenaryBee: sizePx = new Vector2(12f, 11f); break;
+                case EnemyKind.BitterBeetle: sizePx = new Vector2(14f, 10f); break;
+                default: sizePx = new Vector2(12f, 9f); break;
             }
 
             var go = new GameObject(kind.ToString());
@@ -34,20 +44,13 @@ namespace CakeDog
             if (layer >= 0) go.layer = layer;
 
             var renderer = go.AddComponent<SpriteRenderer>();
-            renderer.sortingOrder = 5;
+            renderer.sortingOrder = SortOrder.Characters;
 
-            SpriteSetEntry set = catalog != null ? catalog.FindSpriteSet(setId) : null;
-            if (set != null && set.controller != null)
-            {
-                var animator = go.AddComponent<Animator>();
-                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                animator.runtimeAnimatorController = set.controller;
-            }
-            else
-            {
-                Debug.LogWarning("EnemyFactory: no sprite set '" + setId + "' in the catalog. Run Tools > Cake Dog > Build All.");
-                renderer.sprite = SpriteFactory.Box();
-            }
+            var animator = go.AddComponent<Animator>();
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            animator.runtimeAnimatorController = controller;
+            if (controller == null)
+                Debug.LogWarning("EnemyFactory: no animator controller for " + kind + ". Run Tools > Cake Dog > Build All.");
 
             var body = go.AddComponent<Rigidbody2D>();
             body.bodyType = RigidbodyType2D.Kinematic;
@@ -65,19 +68,6 @@ namespace CakeDog
                 default: go.AddComponent<SoldierAnt>(); break;
             }
             return go;
-        }
-
-        /// <summary>Builds, places and activates an enemy. <paramref name="feet"/> is where its feet go.</summary>
-        public static EnemyBase Spawn(EnemyKind kind, Vector2 feet, string difficultyKey, AssetCatalog catalog, Transform parent)
-        {
-            GameObject go = Build(kind, catalog);
-            go.transform.SetParent(parent, false);
-            go.transform.position = feet;
-
-            var enemy = go.GetComponent<EnemyBase>();
-            enemy.DifficultyKey = difficultyKey;
-            go.SetActive(true);
-            return enemy;
         }
     }
 }

@@ -21,7 +21,7 @@ namespace CakeDog
 
         public static CoffeeBean Spawn(Vector2 position, Vector2 direction, float speed, int damage, AssetCatalog catalog)
         {
-            GameObject go = SpriteFactory.CreateAnimated("bean", "CoffeeBean", catalog, 12, "fly");
+            GameObject go = SpriteFactory.CreateAnimated("bean", "CoffeeBean", catalog, SortOrder.Projectiles, "fly");
             go.transform.position = position;
             int layer = Layers.EnemyAttack;
             if (layer >= 0) go.layer = layer;

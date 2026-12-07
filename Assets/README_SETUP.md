@@ -11,20 +11,44 @@ After every pull or art change, run **Tools > Cake Dog > Build All**. It is safe
 |---|---|
 | Project setup | Product Name "MhaCake The Adventure", 1280x720 window, project folders, imports TextMeshPro essentials |
 | Layers | Creates Player, Enemy, Ground, OneWay, Hazard, Climbable, PlayerAttack, EnemyAttack, Pickup |
-| Placeholder art | Draws a placeholder PNG for every animation that has no file yet. Never overwrites existing PNGs |
-| Sprite import | PPU 16, Point filter, no compression, slices each strip into square frames |
-| Tiles | Draws 16x16 placeholder tile images (missing files only) and one Tile asset per image in `Assets/Art/Tiles` |
+| Placeholder art | Draws a placeholder PNG for every character animation that has no file yet (128 px frames, 256 for the big characters). Never overwrites real art; only redraws old 16/32 px pixel placeholders |
+| Sprite import | Import settings by folder for everything in `Assets/Art` (see "HD art" below) |
+| Tiles | Builds the tile assets from the HD tile sheets into `Assets/Art/Tiles/Generated` (ground rule tiles, slopes, feet, wafer platforms, ladder, rope, spikes, river) |
+| Tile palette | Builds the "CakeDog Tiles" palette (Window > 2D > Tile Palette) with every tile |
 | Animators | One clip per strip, one controller per character (states only, no transitions) |
-| Asset catalog | Finds audio clips, animator controllers and tiles for runtime code |
-| Scenes | Builds the AnimPreview and TestRoom development scenes; keeps Build Settings in sync once game scenes exist |
+| Prefabs | Builds the prefabs in `Assets/Prefabs`: campfire, sign, pickups, enemies, Meadow deco, parallax backgrounds |
+| Asset catalog | Finds audio clips, animator controllers, tiles, prefabs and art sprites for runtime code |
+| Scenes | Builds the AnimPreview scene and **bakes the TestRoom scene from `testroom.txt`** (overwritten every run; it is a dev scene); builds the Defeat Screen; keeps Build Settings in sync. Outdoor, CastleHall and BossRoom will never be overwritten |
 | Font metadata | Upgrades old font importer metadata (removes the TextMesh Pro `LiberationSans.ttf` warning) |
 
 The individual steps are under `Tools > Cake Dog > Steps`.
 
+## The test room is a baked scene
+
+- `Assets/Scenes/Dev/TestRoom.unity` holds the whole room: painted tilemaps (Solid, OneWay, Ladder), linked prefab instances (campfires, sign, pickups, enemies, dummies under `Entities`; deco under `Deco`), the `BG_Meadow` background, a `PlayerStart` (with a Brownie marker shown only in the editor) and a `Main Camera` framing the start. Open the scene and it is all there, no Play needed.
+- **Build All re-bakes it from `Resources/Data/levels/testroom.txt` every time.** Change the room by editing the text, not the scene: hand edits to TestRoom.unity are lost on the next Build All. (Outdoor, CastleHall and BossRoom work the other way round: baked once, then edited by hand, never overwritten.)
+- On Play, the scene's `LevelBootstrap` reads what is in the scene, exactly as the real levels will: it finds the tilemaps by layer, builds the one-way strips and ladder climb zones from the painted tiles, takes the level bounds from the tiles, starts Brownie at the `PlayerStart` and uses the scene's camera. No ASCII is read at runtime.
+- Campfire names come from `campfires.json` and sign texts from `signs.json` at bake time (they are saved on each instance). Run Build All after changing them.
+
+## HD art (spec §2a, details in `Docs/Art/`)
+
+The art is soft pastel HD low-poly: **128 px = 1 tile** (PPU 128), Bilinear filter, no compression, no mip maps, Clamp. The camera is a plain orthographic camera (size 5.625, 20 tiles across); there is no Pixel Perfect Camera. Gameplay numbers stay in game pixels (16 per tile).
+
+| Folder | Import (applied by Build All) |
+|---|---|
+| `Art/Sprites/<Character>/` | Character strips (placeholders until drawn), square frames, bottom-centre pivot; `Sprites/Objects` centre pivot |
+| `Art/Tiles/` | Sheets of 128x128 cells with the 4 px gutter (Offset 4, Padding 8), slices `<file>_0, _1, ...` |
+| `Art/Objects/` | Campfire, sign, gate, doors, cart, prompts. Strips are sliced with the gutter; pivots from `OBJECTS.md` |
+| `Art/Deco/` | Single sprites, bottom-centre pivot |
+| `Art/Items/`, `Art/UI/` | Single sprites, centre pivot |
+| `Art/Backgrounds/*_hd.png` | PPU 64, Full Rect (only the `_hd` files are used) |
+
+Sorting orders (one table for the whole game, `Scripts/Core/SortOrder.cs`): backgrounds −100…−60, back deco −10, doors −8, campfire glow −6, props −5, wafer platforms −1, tilemaps and ladders 0, pickup glow +1, pickups +2, Brownie and enemies +3, projectiles +4, foreground grass +5, effects +8, world prompts +20.
+
 ## Sprite rules
 
 - Strips live in `Assets/Art/Sprites/<Character>/` and are named `<id>_<animation>.png`, for example `brownie_idle.png`.
-- A strip is a horizontal row of **square** frames. Frame size = the PNG's height (16 for most characters, 32 for the bears, King Cheddar and Uncle Scoop).
+- A strip is a horizontal row of **square** frames. Frame size = the PNG's height (128 for most characters, 256 for the bears, King Cheddar and Uncle Scoop). Brownie's real art must be scaled to about 128 px tall.
 - Characters pivot at the bottom centre. Files in `Sprites/Objects` pivot at the centre.
 - Brownie's animations: `idle, walk, jump, fall, dash, attack, attack_down, shoot, heal, hurt, die, climb, yay, rest`.
 - To replace a placeholder: drop real art over the PNG with the **same name and the same frame count**, then run Build All. No code changes.
@@ -91,9 +115,11 @@ Missing clips are skipped silently. Add every third-party file to `Resources/Dat
 
 Please report anything that feels off with the value you would change; speeds, jump height, gravity, coyote time and dash values are all in `Assets/Resources/Data/tuning.json` (pixel units, no recompile needed, stop and press Play again).
 
-## Level map rule: ladders
+## Level map rules
 
-Every ladder (`H` column) must have a pink platform (`=`) directly above its top tile. The ladder then reaches up through that platform, and climbing to the top puts Brownie on it. A ladder with nothing above it cannot be climbed off at the top: Brownie pops off and drops back down.
+- **Ladders:** every ladder (`H` column) must have a pink platform (`=`) directly above its top tile. The ladder then reaches up through that platform, and climbing to the top puts Brownie on it. Its top piece (candy-cane hooks) is drawn in the platform's cell, over the wafer. A ladder with nothing above it cannot be climbed off at the top: Brownie pops off and drops back down.
+- **Slopes:** `/` and `\` are 45°, `[[` and `]]` are 22.5° (always two cells). Every slope needs `#` directly under its low end: a foot tile goes there so the frosting doesn't pinch. The loader warns if one is missing.
+- **Deco (test room only):** header lines at the top of the map, `@deco <name> <x> <y>`, where name is a deco prefab without `Deco_` (for example `meadow_flower_pink`), x is the world x of its centre and y the row it stands in (0 = bottom row).
 
 ## Managers
 
@@ -161,10 +187,41 @@ New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant
 
 **Brownie changed slightly:** his sprite and animator now live on a child object called `Visual`, so the picture can sit on a slope while the physics box rests on its corner. Nothing to do for you; the animations work as before.
 
+## Milestone 3b part 1: how to test (HD art switch, test room)
+
+1. Wait for scripts to compile with no Console errors, then run **Tools > Cake Dog > Build All**. The first run reimports all the art, so it takes a while. It:
+   - applies the import settings by folder (table under "HD art");
+   - redraws the character placeholders at 128 px frames;
+   - builds the tile assets in `Assets/Art/Tiles/Generated` and the "CakeDog Tiles" palette;
+   - builds the prefabs in `Assets/Prefabs` (Entities, Pickups, Enemies, Dev, Deco, Backgrounds);
+   - bakes the test room into `Assets/Scenes/Dev/TestRoom.unity` (the Console says "LevelBaker: test room baked").
+   Expected warnings: none. A "header line not understood" or "has no '#' under its low end" warning means the test map has a typo.
+2. Open the test room (**Tools > Cake Dog > Open Test Room**) **without pressing Play**: the whole room shows in the Scene view (tiles, candles, sign, pickups, enemies, dummies, deco, background behind the start, Brownie marker at the start), and the Game view shows the start area. The Hierarchy has `Level_testroom` (Solid / OneWay / Ladder tilemaps, Entities, Deco, PlayerStart, BG_Meadow) and `Main Camera`.
+3. Set the Game view to 1280x720 and press Play. Play uses the baked room as it is (nothing is rebuilt or duplicated); Brownie starts at the marker (the marker itself is hidden), and on Stop the scene is back as baked.
+
+| Check | Expected |
+|---|---|
+| Picture | Smooth HD art, no pixelation, no shimmer or jitter when walking or when the camera stops. Screen shake on hits still works |
+| Background | Meadow sky, far hills with the castle, closer hills, grove and near layer, each scrolling slower the farther it is. Walk the whole room: the layers repeat with no visible seam and no gap at the bottom |
+| Ground | Pink-and-mint frosting lip on every top, rounded corners, random sprinkles on tops, no seams between tiles |
+| Slopes, 45° (old hill section) | Same as 3a; the frosting follows the slope and joins the flat ground with no pinch at the low end |
+| Slopes, 22.5° (new section at the far right, past the old right wall) | A ramp up, a hill made of 22.5° slopes, a valley, and a 22.5° slope that turns into a 45° one. Stand still (no sliding), walk up and down (same speed), run down (no hopping), dash, jump. The two ants walk over them and turn only at walls and real ledges |
+| Pink wafer platforms | Brownie stands exactly on the top of the wafer art; dropping through with S still works |
+| Ladders | The candy-cane ladder lines up with the grab zone; its hooks sit over the wafer at the top |
+| Campfire | Unlit candle (greyish, no flame). Touch it: ignite animation, then the pink flame loop, pink glow pulsing behind it, sparkles, "CANDLE LIT". Next to a lit one an "E" bubble floats above it. Retry from the Defeat Screen puts Brownie left of the candle, facing it |
+| Sign (next to the first candle) | Standing next to it shows its text in a box near the bottom of the screen |
+| Pickups | Crumbs (three looks), golden cherry and medicine bob and tilt; the cherry and medicine have a pulsing glow. Collecting the cherry sparkles |
+| Deco | Picnic set, flowers, lollipop trees, cotton-candy bush, pretzel fence in the start area; flowers and grass tufts sway gently; grass tufts are in front of Brownie's feet |
+| HUD | Heart icons, sugar cubes in groups of three, medicine flask icons, crumb and golden cherry icons with numbers |
+| Enemies | Still placeholders, now drawn at the new size; same size on screen as before |
+
+4. Editor check: open **Window > 2D > Tile Palette** and pick "CakeDog Tiles": one row per zone (ground, slopes, feet, wafer) and a row of common tiles. Drag a prefab from `Assets/Prefabs` into any scene to see it (placing them in real levels comes in part 2).
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
 - 1b Movement: done and tested.
 - 2 Combat core: done and playtested.
-- **3a Slopes and enemies (test room): written, waiting for your test.**
-- 3b Prefabs, Tile Palette, baking, zones and Cookie Meadow: after 3a.
+- 3a Slopes and enemies (test room): done and tested.
+- **3b part 1, HD art switch (test room): written, waiting for your check.**
+- 3b part 2, baking, zones and Cookie Meadow: after part 1.

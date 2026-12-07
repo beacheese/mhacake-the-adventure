@@ -13,8 +13,11 @@ namespace CakeDog
     /// speed 0 = stuck to the camera (layer 0), speed 1 = moves with the tiles.
     /// Outdoor layers repeat horizontally (wrapX); cave layers also repeat vertically (wrapY).
     /// Room layers (Castle Hall / Boss Room) use wrapX = wrapY = false and anchor = room centre.
+    ///
+    /// HD art: the camera moves smoothly, so positions are not snapped by default (snapping to 1/16
+    /// tile would make layers jump by 4 screen pixels). screenOffset stays in game pixels (16 per tile).
     /// </summary>
-    [DefaultExecutionOrder(1000)] // after the camera follow script / CinemachineBrain
+    [DefaultExecutionOrder(1000)] // after the camera follow script
     [RequireComponent(typeof(SpriteRenderer))]
     public class ParallaxLayer : MonoBehaviour
     {
@@ -28,7 +31,7 @@ namespace CakeDog
                  "Outdoor zones: the lowest camera position in that zone. Rooms: the room centre.")]
         public Vector2 anchor;
 
-        [Tooltip("Pixels, y up. Where the pivot sits relative to the screen centre when the camera is at the anchor.")]
+        [Tooltip("Game pixels (16 per tile), y up. Where the pivot sits relative to the screen centre when the camera is at the anchor.")]
         public Vector2 screenOffset;
 
         public bool wrapX = true;
@@ -37,9 +40,16 @@ namespace CakeDog
         [Tooltip("Repeat the sprite's bottom pixel row downward, so the hills never end when the camera climbs/drops. " +
                  "Use on outdoor layers whose bottom row is opaque.")]
         public bool extendBottom = true;
-        public int extendBottomPixels = 480;
 
+        [Tooltip("How far the bottom extension reaches, in tiles.")]
+        public float extendBottomTiles = 30f;
+
+        [Tooltip("Game pixels per tile for screenOffset (keep 16).")]
         public int pixelsPerUnit = 16;
+
+        [Tooltip("Snap the position to the screenOffset pixel grid. Off for the smooth HD camera.")]
+        public bool snapToPixels = false;
+
         public Camera cam;
 
         Transform _tileRoot;
@@ -50,7 +60,6 @@ namespace CakeDog
 
         void Start()
         {
-            if (!cam) cam = Camera.main;
             Build();
             LateUpdate();
         }
@@ -102,8 +111,11 @@ namespace CakeDog
             var go = new GameObject("bottom extension");
             go.transform.SetParent(tile, false);
             var b = sp.bounds;
-            go.transform.localPosition = new Vector3(b.center.x, b.min.y, 0f);
-            go.transform.localScale = new Vector3(1f, extendBottomPixels, 1f);
+            // Start a hair inside the picture so no hairline gap shows at the seam.
+            float overlap = 0.5f / sp.pixelsPerUnit;
+            go.transform.localPosition = new Vector3(b.center.x, b.min.y + overlap, 0f);
+            // The strip is one texel tall (1 / ppu tiles); stretch it to extendBottomTiles.
+            go.transform.localScale = new Vector3(1f, extendBottomTiles * sp.pixelsPerUnit, 1f);
             var r = go.AddComponent<SpriteRenderer>();
             r.sprite = strip;
             r.color = src.color;
@@ -114,17 +126,11 @@ namespace CakeDog
 
         void LateUpdate()
         {
+            // The game camera is built at runtime, possibly after this layer started.
+            if (!cam) cam = Camera.main;
             if (!cam) return;
             Vector2 c = cam.transform.position;
-            float ppu = pixelsPerUnit;
-
-            Vector2 pos;
-            pos.x = c.x * (1f - speed) + speed * anchor.x + screenOffset.x / ppu;
-            pos.y = c.y * (1f - SpeedY) + SpeedY * anchor.y + screenOffset.y / ppu;
-
-            // snap to the pixel grid so layers never shimmer
-            pos.x = Mathf.Round(pos.x * ppu) / ppu;
-            pos.y = Mathf.Round(pos.y * ppu) / ppu;
+            Vector2 pos = PositionFor(c);
             transform.position = new Vector3(pos.x, pos.y, transform.position.z);
 
             // wrapping: shift the tile grid by whole sprite sizes so it always covers the camera
@@ -135,6 +141,32 @@ namespace CakeDog
                 if (wrapY && _size.y > 0f) shift.y = Mathf.Round((c.y - pos.y) / _size.y) * _size.y;
                 _tileRoot.localPosition = new Vector3(shift.x, shift.y, 0f);
             }
+        }
+
+        /// <summary>Where the layer's pivot goes for a camera at <paramref name="c"/>.</summary>
+        Vector2 PositionFor(Vector2 c)
+        {
+            float ppu = pixelsPerUnit;
+            Vector2 pos;
+            pos.x = c.x * (1f - speed) + speed * anchor.x + screenOffset.x / ppu;
+            pos.y = c.y * (1f - SpeedY) + SpeedY * anchor.y + screenOffset.y / ppu;
+
+            if (snapToPixels)
+            {
+                pos.x = Mathf.Round(pos.x * ppu) / ppu;
+                pos.y = Mathf.Round(pos.y * ppu) / ppu;
+            }
+            return pos;
+        }
+
+        /// <summary>
+        /// Puts the layer where it would be for a camera at <paramref name="cameraPosition"/>, without
+        /// building the wrap copies. Used by the editor preview, where Start and LateUpdate don't run.
+        /// </summary>
+        public void PlaceFor(Vector2 cameraPosition)
+        {
+            Vector2 pos = PositionFor(cameraPosition);
+            transform.position = new Vector3(pos.x, pos.y, transform.position.z);
         }
 
 #if UNITY_EDITOR

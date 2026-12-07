@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -6,17 +7,34 @@ using UnityEngine.Tilemaps;
 namespace CakeDog
 {
     /// <summary>
-    /// Builds a level from an ASCII map in Resources/Data/levels (1 character = 1 tile = 1 world unit).
-    /// The first text line is the top row. Understood so far:
+    /// Paints a level from an ASCII map in Resources/Data/levels into tilemaps (1 character = 1 tile =
+    /// 1 world unit) and lists its entities and deco. Used by the level baker in the editor: the result
+    /// is saved into a scene, and on Play <see cref="LevelRuntime"/> reads the scene (it never parses ASCII).
+    /// Lines starting with '@' are header lines, not map rows. The first map line is the top row.
+    /// Understood so far:
+    /// <code>
     ///   #  solid ground     =  one-way platform     H  ladder     P  player start     . or space  empty
-    ///   /  45° slope rising to the right     \  45° slope rising to the left (part of the solid ground)
-    ///   C  campfire   $  crumb   *  golden cherry   m  medicine   (entities, built by EntitySpawner)
+    ///   /  45° slope rising to the right     \  45° slope rising to the left
+    ///   [[ 22.5° slope rising to the right (low cell, high cell)
+    ///   ]] 22.5° slope rising to the left (high cell, low cell)
+    ///   C  campfire   S  tutorial sign   $  crumb   *  golden cherry   m  medicine   (placed by the baker)
     ///   a  soldier ant   b  mercenary bee   t  bitter beetle
-    ///   d  training dummy   z  spiky dummy   (test objects for Milestone 2)
+    ///   d  training dummy   z  spiky dummy   (test objects)
+    /// </code>
+    /// A slope foot tile replaces the '#' under the low end of every slope (TILESET.md), so the slope's
+    /// frosting continues into the cell below.
+    /// Header lines:
+    /// <code>
+    ///   @deco name x y    a deco prefab (Deco_name, for example meadow_flower_pink): x = world x of its
+    ///                     centre, y = the row it stands in (0 = bottom row); sunk 1/32 tile into the frosting
+    /// </code>
     /// Other characters from the spec are skipped with a warning until their milestone.
     /// </summary>
     public static class LevelLoader
     {
+        /// <summary>Deco and props stand this far into the frosting lip so they look planted (DECO.md).</summary>
+        public const float GroundSink = 1f / 32f;
+
         /// <summary>One entity character found in the map, with its grid cell (x right, y up from the bottom row).</summary>
         public struct Spawn
         {
@@ -28,6 +46,13 @@ namespace CakeDog
             public string Id(string levelName) => levelName + ":" + x + "," + y;
         }
 
+        /// <summary>One deco piece from an @deco header line.</summary>
+        public struct Deco
+        {
+            public string name;
+            public Vector2 position;
+        }
+
         public class Result
         {
             public GameObject root;
@@ -35,6 +60,16 @@ namespace CakeDog
             public Vector2 playerStart;
             public bool foundStart;
             public readonly List<Spawn> spawns = new List<Spawn>();
+            public readonly List<Deco> decos = new List<Deco>();
+            public Tilemap solid;
+            public Tilemap oneWay;
+            public Tilemap ladder;
+        }
+
+        struct Foot
+        {
+            public int x, y;
+            public TileBase tile;
         }
 
         public static Result Build(string levelName, string theme, AssetCatalog catalog)
@@ -42,13 +77,18 @@ namespace CakeDog
             string text = DataLoader.LoadText("levels/" + levelName);
             if (string.IsNullOrEmpty(text)) return null;
 
-            string[] lines = text.Replace("\r", "").Split('\n');
-            int rowCount = lines.Length;
-            while (rowCount > 0 && lines[rowCount - 1].Length == 0) rowCount--;
+            var header = new List<string>();
+            var lines = new List<string>();
+            foreach (string raw in text.Replace("\r", "").Split('\n'))
+            {
+                if (raw.StartsWith("@")) header.Add(raw);
+                else lines.Add(raw);
+            }
+            while (lines.Count > 0 && lines[lines.Count - 1].Length == 0) lines.RemoveAt(lines.Count - 1);
 
             int width = 0;
-            for (int i = 0; i < rowCount; i++) width = Mathf.Max(width, lines[i].Length);
-            int height = rowCount;
+            foreach (string line in lines) width = Mathf.Max(width, line.Length);
+            int height = lines.Count;
             if (width == 0 || height == 0)
             {
                 Debug.LogError("LevelLoader: level '" + levelName + "' is empty.");
@@ -56,25 +96,39 @@ namespace CakeDog
             }
 
             var result = new Result { bounds = new Rect(0f, 0f, width, height) };
+            ReadHeader(header, levelName, result);
 
             var root = new GameObject("Level_" + levelName);
             root.AddComponent<Grid>();
             result.root = root;
 
-            Tilemap solid = CreateTilemap(root.transform, "Solid", Layers.GroundName, -10, true);
-            // One-way platforms: the tilemap only draws them; thin colliders are built per run below.
-            Tilemap oneWay = CreateTilemap(root.transform, "OneWay", Layers.OneWayName, -8, false);
-            Tilemap ladder = CreateTilemap(root.transform, "Ladder", Layers.ClimbableName, -9, false); // behind the pink strips
+            Tilemap solid = CreateTilemap(root.transform, "Solid", Layers.GroundName, SortOrder.Tilemap, true);
+            // One-way platforms: the tilemap only draws them; LevelRuntime builds thin trigger strips on Play.
+            Tilemap oneWay = CreateTilemap(root.transform, "OneWay", Layers.OneWayName, SortOrder.OneWay, false);
+            // Ladders draw in front of the wafer, so the candy-cane hooks hang over the platform's edge.
+            Tilemap ladder = CreateTilemap(root.transform, "Ladder", Layers.ClimbableName, SortOrder.Tilemap, false);
+            result.solid = solid;
+            result.oneWay = oneWay;
+            result.ladder = ladder;
 
-            TileBase solidTile = FindTile(catalog, theme + "_solid");
-            TileBase slopeRightTile = FindTile(catalog, theme + "_slope_r");
-            TileBase slopeLeftTile = FindTile(catalog, theme + "_slope_l");
-            TileBase oneWayTile = FindTile(catalog, "oneway");
+            TileBase ground = FindTile(catalog, theme + "_ground");
+            TileBase s45Right = FindTile(catalog, theme + "_s45_r");
+            TileBase s45Left = FindTile(catalog, theme + "_s45_l");
+            TileBase s22RightLow = FindTile(catalog, theme + "_s22_r_low");
+            TileBase s22RightHigh = FindTile(catalog, theme + "_s22_r_high");
+            TileBase s22LeftHigh = FindTile(catalog, theme + "_s22_l_high");
+            TileBase s22LeftLow = FindTile(catalog, theme + "_s22_l_low");
+            TileBase foot45Right = FindTile(catalog, theme + "_foot45_r");
+            TileBase foot45Left = FindTile(catalog, theme + "_foot45_l");
+            TileBase foot22Right = FindTile(catalog, theme + "_foot22_r");
+            TileBase foot22Left = FindTile(catalog, theme + "_foot22_l");
+            TileBase oneWayTile = FindTile(catalog, theme + "_oneway");
             TileBase ladderTile = FindTile(catalog, "ladder");
 
             var skipped = new SortedSet<char>();
             var ladderCells = new bool[width, height];
             var oneWayCells = new bool[width, height];
+            var feet = new List<Foot>();
 
             for (int row = 0; row < height; row++)
             {
@@ -83,19 +137,45 @@ namespace CakeDog
                 for (int x = 0; x < line.Length; x++)
                 {
                     var cell = new Vector3Int(x, y, 0);
-                    switch (line[x])
+                    char c = line[x];
+                    char next = x + 1 < line.Length ? line[x + 1] : '\0';
+                    switch (c)
                     {
                         case '.':
                         case ' ':
                             break;
+                        case '#':
+                            solid.SetTile(cell, ground);
+                            break;
                         case '/':   // 45° slope rising to the right
-                            solid.SetTile(cell, slopeRightTile);
+                            solid.SetTile(cell, s45Right);
+                            feet.Add(new Foot { x = x, y = y - 1, tile = foot45Right });
                             break;
                         case '\\':  // 45° slope rising to the left
-                            solid.SetTile(cell, slopeLeftTile);
+                            solid.SetTile(cell, s45Left);
+                            feet.Add(new Foot { x = x, y = y - 1, tile = foot45Left });
                             break;
-                        case '#':
-                            solid.SetTile(cell, solidTile);
+                        case '[':   // 22.5° rising to the right: low cell, then high cell
+                            if (next != '[')
+                            {
+                                Debug.LogWarning("LevelLoader: a 22.5° slope needs two cells, '[['. Single '[' at " + x + "," + y + " skipped.");
+                                break;
+                            }
+                            solid.SetTile(cell, s22RightLow);
+                            solid.SetTile(cell + Vector3Int.right, s22RightHigh);
+                            feet.Add(new Foot { x = x, y = y - 1, tile = foot22Right });
+                            x++;
+                            break;
+                        case ']':   // 22.5° rising to the left: high cell, then low cell
+                            if (next != ']')
+                            {
+                                Debug.LogWarning("LevelLoader: a 22.5° slope needs two cells, ']]'. Single ']' at " + x + "," + y + " skipped.");
+                                break;
+                            }
+                            solid.SetTile(cell, s22LeftHigh);
+                            solid.SetTile(cell + Vector3Int.right, s22LeftLow);
+                            feet.Add(new Foot { x = x + 1, y = y - 1, tile = foot22Left });
+                            x++;
                             break;
                         case '=':
                             oneWay.SetTile(cell, oneWayTile);
@@ -109,8 +189,9 @@ namespace CakeDog
                             result.playerStart = new Vector2(x + 0.5f, y);
                             result.foundStart = true;
                             break;
-                        // Entities: built by EntitySpawner from the list below.
+                        // Entities: placed by the baker from the list below.
                         case 'C':   // campfire
+                        case 'S':   // tutorial sign
                         case 'd':   // training dummy (test)
                         case 'z':   // spiky dummy (test)
                         case '$':   // crumb
@@ -119,17 +200,19 @@ namespace CakeDog
                         case 'b':   // mercenary bee
                         case 't':   // bitter beetle
                         case 'm':   // medicine
-                            result.spawns.Add(new Spawn { symbol = line[x], x = x, y = y });
+                            result.spawns.Add(new Spawn { symbol = c, x = x, y = y });
                             break;
                         default:
-                            skipped.Add(line[x]);
+                            skipped.Add(c);
                             break;
                     }
                 }
             }
 
-            BuildOneWayColliders(root.transform, oneWayCells, width, height);
-            BuildLadderColliders(root.transform, ladderCells, oneWayCells, width, height, ladder, ladderTile);
+            PlaceFeet(feet, lines, width, height, solid);
+            solid.RefreshAllTiles(); // the ground rule tiles look at their final neighbours
+
+            PaintLadderTops(ladderCells, oneWayCells, width, height, ladder, ladderTile);
 
             if (skipped.Count > 0)
             {
@@ -140,6 +223,40 @@ namespace CakeDog
             if (!result.foundStart) Debug.LogWarning("LevelLoader: no 'P' player start in level '" + levelName + "'.");
 
             return result;
+        }
+
+        static void ReadHeader(List<string> header, string levelName, Result result)
+        {
+            foreach (string line in header)
+            {
+                string[] parts = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length == 0) continue;
+
+                if (parts[0] == "@deco"
+                    && parts.Length >= 4
+                    && float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float x)
+                    && float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out float y))
+                {
+                    result.decos.Add(new Deco { name = parts[1], position = new Vector2(x, y - GroundSink) });
+                    continue;
+                }
+
+                Debug.LogWarning("LevelLoader: header line not understood in level '" + levelName + "': " + line);
+            }
+        }
+
+        /// <summary>Puts a foot tile under the low end of each slope, where the map has '#'.</summary>
+        static void PlaceFeet(List<Foot> feet, List<string> lines, int width, int height, Tilemap solid)
+        {
+            foreach (Foot foot in feet)
+            {
+                int row = height - 1 - foot.y;
+                bool groundBelow = foot.y >= 0 && row < lines.Count && foot.x < lines[row].Length && lines[row][foot.x] == '#';
+                if (groundBelow)
+                    solid.SetTile(new Vector3Int(foot.x, foot.y, 0), foot.tile);
+                else
+                    Debug.LogWarning("LevelLoader: the slope above " + foot.x + "," + foot.y + " has no '#' under its low end; its frosting will look pinched.");
+            }
         }
 
         static TileBase FindTile(AssetCatalog catalog, string tileName)
@@ -175,90 +292,18 @@ namespace CakeDog
         }
 
         /// <summary>
-        /// Thickness of a one-way platform's collider: the top 3 pixels of the tile, matching the
-        /// drawn strip. A full-tile collider let Brownie end up inside the platform.
+        /// A ladder with a one-way platform directly above it reaches up through that platform, so
+        /// climbing to the top puts Brownie on the platform. The ladder is painted into that cell too:
+        /// its top piece (candy-cane hooks) shows over the wafer, and LevelRuntime's climb zone covers it.
         /// </summary>
-        public const float OneWayThickness = 3f / 16f;
-
-        /// <summary>Width of a ladder's climb zone: its rails span 10 of the tile's 16 pixels.</summary>
-        public const float LadderWidth = 10f / 16f;
-
-        /// <summary>
-        /// One thin trigger box per horizontal run of '=' tiles, flush with the top of the tiles.
-        /// Physics never collides with them; PlayerController decides standing, landing and dropping
-        /// through in code, which is what makes them one-way.
-        /// </summary>
-        static void BuildOneWayColliders(Transform parent, bool[,] cells, int width, int height)
+        static void PaintLadderTops(bool[,] cells, bool[,] oneWayCells, int width, int height, Tilemap ladderMap, TileBase ladderTile)
         {
-            int layer = LayerMask.NameToLayer(Layers.OneWayName);
-
-            for (int y = 0; y < height; y++)
-            {
-                int x = 0;
-                while (x < width)
-                {
-                    if (!cells[x, y])
-                    {
-                        x++;
-                        continue;
-                    }
-
-                    int start = x;
-                    while (x < width && cells[x, y]) x++;
-                    int length = x - start;
-
-                    var go = new GameObject("OneWayCollider");
-                    go.transform.SetParent(parent, false);
-                    go.transform.position = new Vector3(start + length / 2f, y + 1f - OneWayThickness / 2f, 0f);
-                    if (layer >= 0) go.layer = layer;
-
-                    var box = go.AddComponent<BoxCollider2D>();
-                    box.size = new Vector2(length, OneWayThickness);
-                    box.isTrigger = true;
-                }
-            }
-        }
-
-        /// <summary>
-        /// One trigger box per vertical run of ladder tiles, so the climb code can read the ladder's top
-        /// and bottom. A ladder with a one-way platform directly above it reaches up through that
-        /// platform, so climbing to the top puts Brownie on the platform's surface; the ladder is also
-        /// drawn in that cell (behind the pink strip) so Brownie never seems to climb empty air.
-        /// The collider is as wide as the ladder's rails (10 of 16 pixels).
-        /// </summary>
-        static void BuildLadderColliders(Transform parent, bool[,] cells, bool[,] oneWayCells, int width, int height,
-                                         Tilemap ladderMap, TileBase ladderTile)
-        {
-            int layer = LayerMask.NameToLayer(Layers.ClimbableName);
-
             for (int x = 0; x < width; x++)
             {
-                int y = 0;
-                while (y < height)
+                for (int y = 0; y + 1 < height; y++)
                 {
-                    if (!cells[x, y])
-                    {
-                        y++;
-                        continue;
-                    }
-
-                    int start = y;
-                    while (y < height && cells[x, y]) y++;
-                    int length = y - start;
-                    if (y < height && oneWayCells[x, y])
-                    {
-                        ladderMap.SetTile(new Vector3Int(x, y, 0), ladderTile);
-                        length++;
-                    }
-
-                    var go = new GameObject("LadderCollider");
-                    go.transform.SetParent(parent, false);
-                    go.transform.position = new Vector3(x + 0.5f, start + length / 2f, 0f);
-                    if (layer >= 0) go.layer = layer;
-
-                    var box = go.AddComponent<BoxCollider2D>();
-                    box.isTrigger = true;
-                    box.size = new Vector2(LadderWidth, length);
+                    bool runTop = cells[x, y] && !cells[x, y + 1];
+                    if (runTop && oneWayCells[x, y + 1]) ladderMap.SetTile(new Vector3Int(x, y + 1, 0), ladderTile);
                 }
             }
         }

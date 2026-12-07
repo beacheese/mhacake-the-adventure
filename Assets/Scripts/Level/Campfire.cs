@@ -8,61 +8,106 @@ namespace CakeDog
     /// A checkpoint: a giant birthday candle in a cupcake (spec section 5).
     /// Touch an unlit one to light it (counts as a rest). Press E at a lit one to rest: hearts and
     /// medicine refill, progress is saved, regular enemies respawn, and this becomes the respawn point.
+    ///
+    /// Built as a prefab by the setup tool (Docs/Art/OBJECTS.md): the root sits at the candle's feet,
+    /// the "Visual" child plays unlit / ignite (12 fps once) / lit (10 fps loop), the pink glow pulses
+    /// behind the flame while lit, and a world-space "E" prompt shows when Brownie can rest.
+    /// Id and name are set per instance in the Inspector, or by the spawner from campfires.json.
     /// </summary>
     public class Campfire : MonoBehaviour
     {
-        public string Id { get; private set; }
-        public string DisplayName { get; private set; }
+        [SerializeField] string campfireId = "";
+        [SerializeField] string displayName = "Campfire";
+
+        [Header("Art (set by the setup tool)")]
+        [SerializeField] SpriteStripPlayer visual;
+        [SerializeField] SpriteRenderer glow;
+        [SerializeField] SpriteRenderer prompt;
+        [SerializeField] Sprite unlitSprite;
+        [SerializeField] Sprite[] igniteFrames;
+        [SerializeField] Sprite[] litFrames;
+        [SerializeField] float igniteFps = 12f;
+        [SerializeField] float litFps = 10f;
+
+        public string Id => campfireId;
+        public string DisplayName => displayName;
         public bool Lit { get; private set; }
 
-        /// <summary>Where Brownie's feet go when he rests or arrives here.</summary>
-        public Vector2 FeetPosition => new Vector2(transform.position.x, transform.position.y - 0.5f);
+        /// <summary>Where the candle stands (the root sits at its feet).</summary>
+        public Vector2 FeetPosition => transform.position;
 
-        GameObject visual;
+        /// <summary>Where Brownie sits when he arrives here: just left of the candle, facing it.</summary>
+        public Vector2 RestPosition => FeetPosition + new Vector2(-1.1f, 0f);
+
         CombatTuning tuning;
         bool busy;
         RestMenu menu;
+        float glowPhase;
 
-        public static Campfire Spawn(Vector2 tileCenter, CampfireInfo info, AssetCatalog catalog, Transform parent)
+        /// <summary>Sets id and name before the first frame (used when spawned from a level map).</summary>
+        public void Init(CampfireInfo info)
         {
-            GameObject go = SpriteFactory.CreateAnimated("campfire", "Campfire_" + info.id, catalog, 1, "unlit");
-            go.transform.SetParent(parent, false);
-            go.transform.position = tileCenter;
+            campfireId = info.id;
+            displayName = info.name;
+        }
 
-            var fire = go.AddComponent<Campfire>();
-            fire.Id = info.id;
-            fire.DisplayName = info.name;
-            fire.visual = go;
-            fire.tuning = Tuning.Combat;
-
+        void Start()
+        {
+            tuning = Tuning.Combat;
             GameState state = GameState.Instance;
-            fire.Lit = state != null && state.litCampfires.Contains(info.id);
-            SpriteFactory.Play(go, fire.Lit ? "lit" : "unlit");
-            return fire;
+            Lit = state != null && state.litCampfires.Contains(campfireId);
+
+            if (visual != null)
+            {
+                if (Lit) visual.Play(litFrames, litFps, true);
+                else visual.Show(unlitSprite);
+            }
+            if (glow != null) glow.enabled = Lit;
+            if (prompt != null) prompt.enabled = false;
+            glowPhase = Random.value * 6f;
         }
 
         void Update()
         {
+            PulseGlow();
+            bool showPrompt = false;
+
             PlayerController player = PlayerController.Current;
-            if (player == null || busy) return;
-            PlayerHealth health = player.GetComponent<PlayerHealth>();
-            if (health != null && health.IsDead) return;
-
-            float dx = Mathf.Abs(player.FeetPosition.x - FeetPosition.x);
-            float dy = Mathf.Abs(player.FeetPosition.y - FeetPosition.y);
-            if (dy > 1.5f) return;
-
-            if (!Lit)
+            if (player != null && !busy && tuning != null)
             {
-                if (dx <= tuning.campfireTouchRadius && player.CanAct) Light(player);
-                return;
+                PlayerHealth health = player.GetComponent<PlayerHealth>();
+                bool alive = health == null || !health.IsDead;
+
+                float dx = Mathf.Abs(player.FeetPosition.x - FeetPosition.x);
+                float dy = Mathf.Abs(player.FeetPosition.y - FeetPosition.y);
+                if (alive && dy <= 1.5f)
+                {
+                    if (!Lit)
+                    {
+                        if (dx <= tuning.campfireTouchRadius && player.CanAct) Light(player);
+                    }
+                    else if (dx <= tuning.campfireRestRadius && player.CanAct && player.Grounded)
+                    {
+                        showPrompt = true;
+                        HUD.Hint("[E] Rest at " + DisplayName);
+                        if (GameInput.Interact.WasPressedThisFrame()) TryRest(player);
+                    }
+                }
             }
 
-            if (dx <= tuning.campfireRestRadius && player.CanAct && player.Grounded)
-            {
-                HUD.Hint("[E] Rest at " + DisplayName);
-                if (GameInput.Interact.WasPressedThisFrame()) TryRest(player);
-            }
+            if (prompt != null) prompt.enabled = showPrompt;
+        }
+
+        /// <summary>The glow breathes: scale 0.95-1.05 and a little alpha (OBJECTS.md).</summary>
+        void PulseGlow()
+        {
+            if (glow == null || !glow.enabled) return;
+            float wave = Mathf.Sin(Time.time * 2.2f + glowPhase);
+            float scale = 1f + 0.05f * wave;
+            glow.transform.localScale = new Vector3(scale, scale, 1f);
+            Color c = glow.color;
+            c.a = 0.85f + 0.15f * wave;
+            glow.color = c;
         }
 
         // --- Lighting ---
@@ -70,8 +115,13 @@ namespace CakeDog
         void Light(PlayerController player)
         {
             Lit = true;
-            SpriteFactory.Play(visual, "lit");
+            if (visual != null) visual.Play(igniteFrames, igniteFps, false, () => visual.Play(litFrames, litFps, true));
+            if (glow != null) glow.enabled = true;
             AudioManager.Instance?.PlaySfx("campfire_light");
+
+            Vector2 flame = FeetPosition + new Vector2(0f, 2.1f);
+            Fx.Sparkle(flame, 1.5f);
+            Fx.Burst(flame, new Color(1f, 0.6f, 0.8f), 14);
 
             player.PlayYay();
             HUD.Banner("CANDLE LIT");
@@ -96,6 +146,7 @@ namespace CakeDog
         IEnumerator RestRoutine(PlayerController player)
         {
             busy = true;
+            if (prompt != null) prompt.enabled = false;
 
             float facing = Mathf.Sign(FeetPosition.x - player.FeetPosition.x);
             player.EnterRest(facing == 0f ? player.Facing : (int)facing);
@@ -130,7 +181,7 @@ namespace CakeDog
             state.NotifyChanged();
 
             EnemyRegistry.RespawnAll();
-            player.RespawnPoint = FeetPosition;
+            player.RespawnPoint = RestPosition;
         }
 
         void OnDestroy()

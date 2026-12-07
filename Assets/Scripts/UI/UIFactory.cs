@@ -89,56 +89,5 @@ namespace CakeDog
             go.AddComponent<EventSystem>();
             go.AddComponent<InputSystemUIInputModule>();
         }
-
-        // --- Pixel-art heart, drawn in code so the HUD needs no art files ---
-
-        static Sprite heartFull;
-        static Sprite heartEmpty;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics()
-        {
-            heartFull = null;
-            heartEmpty = null;
-        }
-
-        const string HeartShape =
-            ".##.##." +
-            "#######" +
-            "#######" +
-            ".#####." +
-            "..###.." +
-            "...#...";
-
-        public static Sprite HeartSprite(bool full)
-        {
-            if (full && heartFull != null) return heartFull;
-            if (!full && heartEmpty != null) return heartEmpty;
-
-            const int w = 7, h = 6;
-            var texture = new Texture2D(w, h, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Point,
-                wrapMode = TextureWrapMode.Clamp
-            };
-            Color32 fill = full ? new Color32(232, 52, 74, 255) : new Color32(64, 44, 56, 255);
-            Color32 shine = full ? new Color32(255, 150, 160, 255) : new Color32(84, 62, 74, 255);
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    bool on = HeartShape[y * w + x] == '#';
-                    // Row 0 of the shape is the top; textures start at the bottom.
-                    bool highlight = on && y == 1 && x == 1;
-                    texture.SetPixel(x, h - 1 - y, on ? (highlight ? shine : fill) : new Color32(0, 0, 0, 0));
-                }
-            }
-            texture.Apply();
-
-            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 1f);
-            if (full) heartFull = sprite;
-            else heartEmpty = sprite;
-            return sprite;
-        }
     }
 }

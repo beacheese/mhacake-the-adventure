@@ -1,0 +1,24 @@
+{
+  "levels": [
+    {
+      "level": "testroom",
+      "signs": [
+        { "id": "test_welcome", "text": "Test room. A/D to walk, Space to jump, Space again in the air to double jump. Slopes ahead on the far right." }
+      ]
+    },
+    {
+      "level": "outdoor",
+      "signs": [
+        { "id": "meadow_move",     "text": "A / D or the arrow keys to walk." },
+        { "id": "meadow_jump",     "text": "Space to jump. Press Space again in the air for a double jump." },
+        { "id": "meadow_punch",    "text": "J or left click to punch. Every hit gives you +1 sugar." },
+        { "id": "meadow_pogo",     "text": "Punch in the air above an enemy to pogo off it and bounce back up." },
+        { "id": "meadow_shoot",    "text": "K or right click to bark. A bark costs 3 sugar." },
+        { "id": "meadow_medicine", "text": "R to drink medicine (+1 heart). Campfires refill your flasks." },
+        { "id": "meadow_dash",     "text": "L or Shift to dash. You can't be hurt while dashing." },
+        { "id": "meadow_climb",    "text": "W / S at a ladder to climb. Jump to let go." },
+        { "id": "meadow_rest",     "text": "Press E at a lit candle to rest: hearts and medicine refill, and enemies come back." }
+      ]
+    }
+  ]
+}

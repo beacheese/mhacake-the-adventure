@@ -24,7 +24,7 @@ Based on the latest `GAME_SPEC.md` (CSC265 final). Section numbers (§) refer to
 | 3 | **3a** (stop for your test): 45° slopes, ant, bee, beetle in the test room. **3b part 1** (stop for your check): **HD art switch** in the test room (camera, import settings, real tiles, 22.5° slopes, prefabs with real art, Tile Palette, HUD icons, Meadow deco and backgrounds; see "Art pipeline switch" below). **3b part 2**: **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty, background); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Part 1: the art checklist below. Part 2: play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
 | 4 | Chocolate Cave and Castle Approach zones, hazards, bounce pads, melting platforms, ropes, rat guard, 2 one-way shortcuts, castle door; the **Castle Hall** scene with the Gummy Bear | Climb the whole Outdoor map; one-button test on the elite |
 | 5 | Uncle Scoop and the shop in the Castle Hall, the **Boss Room** scene, King Cheddar; then Uncle Scoop's pity stock | Both phases, stagger, heal windows; each pity tier using a debug key for boss deaths |
-| 6 | Main menu (Continue, New Game, How to Play, Quit), pause, **save to disk (§15)**, 3 cutscenes, Win Screen, transitions, Build Settings, campfire fast travel (Outdoor and Castle Hall), Assist Mode with the "+3 boss deaths" button | Full run from menu to credits; quit and Continue; travel between campfires; F9 level select |
+| 6 | Main menu (Continue, New Game, How to Play, Quit), pause, **save to disk (§15)**, 3 cutscenes, Win Screen, transitions, Build Settings, campfire fast travel (Outdoor and Castle Hall), Assist Mode with the "+3 boss deaths" button. **Menus, HUD and screens become real Canvas objects saved in their scenes** (see "Editable UI" below) | Full run from menu to credits; quit and Continue; travel between campfires; F9 level select; open each menu scene and the HUD prefab in the editor without pressing Play |
 | 7 | Ambient, SFX, music with fight-layer crossfade and boss music | Each area and fight transition |
 | 8 | Polish, acceptance tests (§4, §7), Assist Mode check, playtime report, Windows build | Spec checklist (§0) on the build |
 
@@ -127,6 +127,17 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 | 5 | One-button test | **Fixed in the spec:** left/right plus exactly one other key (jump and dash count). Mashing punch with only left/right must fail at the Gummy Bear. Assist Mode off. |
 | 6 | Assist Mode can't show the pity stock quickly | **Added:** a "+3 boss deaths" button in the Assist Mode pause menu |
 | 7 | No save to disk | **Added as §15** (JSON in `Application.persistentDataPath`), built in Milestone 6 |
+| 8 | UI built only at runtime can't be seen or edited in the editor | **Your change (Dec 7):** in Milestone 6 the menus, HUD and screens become real Canvas objects saved in scenes and prefabs ("Editable UI" below). Spec §2 (workflow rule 1) and §13 are updated to match |
+| 9 | Sugar carried over after rest | **Your change (Dec 7):** rest and retry reset sugar to 0 and refill medicine; only crumbs and golden cherries carry over. Built in 3b part 2. Spec §3 and §5 are updated to match |
+
+## Editable UI (Milestone 6, added Dec 7)
+
+Today the HUD, rest menu, Defeat Screen and the like are built from code when the scene starts, so nothing shows in the editor until Play. In Milestone 6 they become real objects:
+- **Scenes with their own Canvas:** `MainMenu` (title, Continue / New Game / How to Play / Quit, confirm dialog, how-to-play panel), `DefeatScreen`, `WinScreen` (play time, credits scroll). A setup tool builds each Canvas once with the current layout and saves it in the scene; after that the scene is the source of truth, like the gameplay scenes: Build All **never overwrites** a menu scene that exists. (Today Build All regenerates `DefeatScreen.unity` every run; that stops.)
+- **Prefabs for UI that appears in many scenes:** `HUD` (hearts, sugar, flasks, currency, boss bar, sign box, banner, popups, dim), `PauseMenu`, `RestMenu` / `TravelMenu`, `ShopUI`. Each gameplay scene (Outdoor, Castle Hall, Boss Room, test room) holds one instance of the HUD and pause prefabs; the bootstrap uses the one in the scene and only instantiates the prefab if none is there.
+- **Scripts bind instead of build:** `HUD`, `MainMenu`, `DefeatScreen` and the rest get `[SerializeField]` references to their Text/Image/Button objects and only fill and show them at runtime. Layout, fonts, colours and icon sizes are then changed in the Inspector, not in code.
+- **Texts still come from data files** (spec §2): labels that are game text are filled from the JSON at runtime; the saved scene shows placeholder text.
+- The UI prefabs are generated once and then edited by hand like the scenes. Re-generating one is a separate menu item that asks first.
 
 ## Smaller choices
 
@@ -151,7 +162,7 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 | 1a Tooling | **Done**, tested in Unity |
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
-| 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b plan approved** (see "Art pipeline switch" below): **part 1** = HD art switch in the test room (**stop for your check**), **part 2** = baking, zones and Cookie Meadow. Old pixel tiles and the replaced placeholder object sets are deleted; coding not started |
+| 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 (HD art switch in the test room) is written and waiting for your check** (see "Done in 3b part 1" below). The test room is now a **baked scene** (re-baked by Build All, read on Play like the real scenes). **Part 2** (zones, Outdoor baking, Cookie Meadow, sugar reset on rest) after your OK |
 | 4 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -223,13 +234,43 @@ The team replaced pixel art with **soft pastel HD low-poly art** and produced re
 2. Zone triggers: title card, ambient, difficulty, `ParallaxGroup.ShowOnly`.
 3. `LevelBaker` bakes one zone at a time, places slope feet and adds the zone's background group.
 4. The Outdoor scene with Cookie Meadow, timed and tuned.
+5. **Test room as a baked scene** (Dec 7, **done early**, replaces the "Preview Test Room" menu): Build All bakes `testroom.txt` into `TestRoom.unity` every run (`Editor/LevelBaker.cs`, called by `SceneGenerator`), so the room is visible as soon as the scene is opened. On Play, `LevelBootstrap` + `LevelRuntime` read the scene (tilemaps by layer, one-way strips and ladder zones from painted tiles, bounds from tiles, `PlayerStart`, the scene camera) like the real scenes will; no ASCII at runtime. The runtime `EntitySpawner` is gone; dummies are prefabs (`Prefabs/Dev`). Part 2 extends `LevelBaker` with zones for the Outdoor scene, which is baked once and never overwritten.
+6. **Sugar and medicine on rest and retry** (added Dec 7, your rule): only **crumbs and golden cherries** carry over.
+   - **Resting** (and lighting a campfire, and later arriving by fast travel): hearts full, medicine flasks full, **sugar reset to 0**.
+   - **Retry after death:** hearts full, flasks full, **sugar 0**; crumbs, cherries, upgrades and collected pickups as they were at the last rest (as now).
+   - Code: `Campfire.ApplyRest` and `CampfireSnapshot.Restore` set sugar to 0, and the snapshot no longer stores sugar.
+   - Spec §3 and §5 are updated to match.
 - Deco isn't in the ASCII drafts; the team drags deco prefabs in after baking.
+
+**Done in 3b part 1 (waiting for your check)**
+- **Camera:** `GameCamera` is a plain orthographic camera (size 5.625); `CameraFollow` and the shake no longer snap to pixels; Brownie's slope offset isn't rounded either.
+- **Import:** `SpriteImportSetup` now sets every folder under `Assets/Art` (table in `README_SETUP.md`); per-file numbers from the art docs live in `Editor/ArtSpecs.cs`.
+- **Placeholders:** drawn at 16/32 px and scaled up 8× to 128/256 px frames; old pixel placeholders are redrawn, real art never touched.
+- **Tiles:** `GroundRuleTile` and `GroundPieceTile` (runtime classes), `TileGenerator` builds them into `Art/Tiles/Generated`, `PaletteGenerator` builds the "CakeDog Tiles" palette.
+- **Loader:** `[[` / `]]`, slope feet (warns when a slope has no `#` under its low end), ladder grab width 0.75 tile (measured from the rails), `@deco` header lines.
+- **Prefabs:** `PrefabGenerator` builds Campfire, Sign, the three pickups, the three enemies, the 14 Meadow deco pieces and all five background groups (BG_Meadow, BG_Cave, BG_Approach, BG_Hall, BG_Boss), plus the two test dummies. The test room is baked from them as linked prefab instances.
+- **New runtime pieces:** `SortOrder` (the one table), `SpriteStripPlayer`, `Fx` (sparkle strip + tinted particle burst), `TutorialSign` + `signs.json` (test room sign and the nine Meadow tutorial texts for part 2), `AssetCatalog` prefab and sprite lookups.
+- **HUD:** heart, sugar-cube and flask icons, crumb and cherry icons with numbers, and a sign text box.
+- **Art scripts:** fixed as listed in the review table above.
+- **Test room:** 161 tiles wide; a 22.5° section past the old right wall (ramp, hill, valley, 22.5° joining 45°, two ants), a sign by the first candle, 15 `@deco` lines.
+- Both assemblies were compiled outside the editor with Unity's own Roslyn compiler: no errors, no warnings. Not yet run inside Unity.
+
+**Choices made while coding (say if you want any changed)**
+- **Ladder hooks in front of the wafer.** The ladder-top art has its hooks at the top of the cell, so the ladder tilemap draws over the wafer (wafer tilemap −1, ladder 0) instead of behind it as planned. One number to flip back.
+- **Object strips without an Animator.** The campfire's ignite/lit strips and the sparkle use `SpriteStripPlayer`; the Animator rule stays for character sprite sheets.
+- **Rest spot.** The real candle is 1.5 tiles wide, so Brownie arriving at a campfire (retry, later fast travel) sits 1.1 tiles to its left, facing it.
+- **Interaction stays distance-based.** Campfire and sign use the existing distance checks rather than trigger colliders; pickups get their trigger circle from `ITEMS.md` but still collect by distance, as before.
+
+**Notes for part 2 and later**
+- Re-saving a prefab keeps its GUID, but check in part 2 that per-instance Inspector values on placed prefabs survive a Build All (the generator rebuilds prefab contents).
+- `TILESET.md`'s "hazard cells count as solid for the ground rule" needs a cross-tilemap check (hazards are on their own tilemap); Milestone 4, when spikes and rivers are placed.
+- The `campfires.json` level names (`level1`…) are still the old ones; part 2 renames them for `outdoor` and `castle_hall`.
 
 **Deleted before coding (approved; restorable from git)**
 - The 15 old pixel tile PNGs and their Tile assets in `Art/Tiles/`.
 - The placeholder object sets that now have real art: `crumb`, `cherry`, `medicine`, `campfire` (strips in `Art/Sprites/Objects/` plus their clips and controllers in `Art/Animations/Objects/`).
 - The placeholder `fx_sparkle` strip and clip. Its state in `fx.controller` is empty until the animator generator runs again in part 1.
-- Until part 1 is coded, **don't run Build All**: the current tools would recreate these placeholders.
+- Part 1 is coded, so Build All no longer recreates these placeholders.
 
 **Conflicts resolved (spec §2a)**
 - Pickup sprites: the ITEMS.md set is used; OBJECTS.md's duplicate crumb/cherry/medicine sprites are not.

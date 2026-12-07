@@ -4,8 +4,9 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Player movement values. Speeds and distances are in pixels (16 pixels = 1 world unit) so
-    /// they match the spec. Every field has a default, so a missing key in tuning.json is fine.
+    /// Player movement values. Speeds and distances are in game pixels (16 game px = 1 tile = 1 world
+    /// unit) so they match the spec. Game pixels are a unit of distance, not the art resolution.
+    /// Every field has a default, so a missing key in tuning.json is fine.
     /// </summary>
     [Serializable]
     public class PlayerTuning
@@ -112,6 +113,7 @@ namespace CakeDog
     /// <summary>Loads Resources/Data/tuning.json once and hands out the values.</summary>
     public static class Tuning
     {
+        /// <summary>Game pixels per tile: the unit of every gameplay distance (spec §2). The HD art is 128 px per tile.</summary>
         public const float PixelsPerUnit = 16f;
 
         static TuningData data;

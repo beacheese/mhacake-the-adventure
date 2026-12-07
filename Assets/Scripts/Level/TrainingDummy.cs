@@ -3,15 +3,18 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// A test target for the combat milestone. The passive version ('d' in a level map) just takes
-    /// hits; the spiky version ('z') also hurts on touch, so damage, knockback, healing and death can
-    /// be tested. Both come back when Brownie rests at a campfire. Replaced by real enemies in Milestone 3.
+    /// A test target (test room only). The passive version ('d' in the test map, prefab TrainingDummy)
+    /// just takes hits; the spiky version ('z', prefab SpikyDummy) also hurts on touch, so damage,
+    /// knockback, healing and death can be tested. Both come back when Brownie rests at a campfire.
     /// </summary>
-    [RequireComponent(typeof(BoxCollider2D))]
+    [RequireComponent(typeof(BoxCollider2D), typeof(SpriteRenderer))]
     public class TrainingDummy : MonoBehaviour, IDamageable, IRespawnable
     {
         const int MaxHealth = 8;
         const int DeathCrumbs = 2;
+
+        [Tooltip("Spiky dummies hurt on touch.")]
+        [SerializeField] bool spiky;
 
         int health;
         int contactDamage;
@@ -30,33 +33,11 @@ namespace CakeDog
         public bool IsAggroed => false;
         public Vector2 Position => homePosition;
 
-        public static TrainingDummy Spawn(bool spiky, Vector2 feetPosition, Transform parent)
-        {
-            var go = new GameObject(spiky ? "SpikyDummy" : "TrainingDummy");
-            go.transform.SetParent(parent, false);
-            go.transform.position = feetPosition;
-            int layer = Layers.Enemy;
-            if (layer >= 0) go.layer = layer;
-
-            var renderer = go.AddComponent<SpriteRenderer>();
-            renderer.sprite = SpriteFactory.Box();
-            renderer.sortingOrder = 5;
-            renderer.color = spiky ? new Color(0.85f, 0.25f, 0.3f) : new Color(0.8f, 0.65f, 0.4f);
-            go.transform.localScale = new Vector3(0.75f, 0.9f, 1f);
-
-            var collider = go.AddComponent<BoxCollider2D>();
-            collider.isTrigger = true;
-            collider.size = new Vector2(1f, 1f);
-            collider.offset = new Vector2(0f, 0.5f);
-
-            var dummy = go.AddComponent<TrainingDummy>();
-            dummy.contactDamage = spiky ? 1 : 0;
-            return dummy;
-        }
-
         void Awake()
         {
             sprite = GetComponent<SpriteRenderer>();
+            if (sprite.sprite == null) sprite.sprite = SpriteFactory.Box();
+            contactDamage = spiky ? 1 : 0;
             box = GetComponent<BoxCollider2D>();
             baseColor = sprite.color;
             homePosition = transform.position;

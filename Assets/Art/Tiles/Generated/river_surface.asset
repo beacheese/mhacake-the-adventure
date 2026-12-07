@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13b75c95f34a00d4e8c04f76b73312e6, type: 3}
+  m_Name: river_surface
+  m_EditorClassIdentifier: Unity.2D.Tilemap.Extras::UnityEngine.Tilemaps.AnimatedTile
+  m_AnimatedSprites:
+  - {fileID: 1007580792971119306, guid: 6ffd3c1c68214bb4d881f4ff4dd1dd05, type: 3}
+  - {fileID: 1395555072, guid: 6ffd3c1c68214bb4d881f4ff4dd1dd05, type: 3}
+  - {fileID: 940226891, guid: 6ffd3c1c68214bb4d881f4ff4dd1dd05, type: 3}
+  - {fileID: -1872615522, guid: 6ffd3c1c68214bb4d881f4ff4dd1dd05, type: 3}
+  - {fileID: -1625425213, guid: 6ffd3c1c68214bb4d881f4ff4dd1dd05, type: 3}
+  - {fileID: 297400786, guid: 6ffd3c1c68214bb4d881f4ff4dd1dd05, type: 3}
+  m_MinSpeed: 8
+  m_MaxSpeed: 8
+  m_AnimationStartTime: 0
+  m_AnimationStartFrame: 0
+  m_TileColliderType: 0
+  m_TileAnimationFlags: 0
