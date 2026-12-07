@@ -129,6 +129,8 @@ All code is in the `CakeDog` namespace. `GAME_SPEC.md` now sits in the project r
 | 7 | No save to disk | **Added as §15** (JSON in `Application.persistentDataPath`), built in Milestone 6 |
 | 8 | UI built only at runtime can't be seen or edited in the editor | **Your change (Dec 7):** in Milestone 6 the menus, HUD and screens become real Canvas objects saved in scenes and prefabs ("Editable UI" below). Spec §2 (workflow rule 1) and §13 are updated to match |
 | 9 | Sugar carried over after rest | **Your change (Dec 7):** rest and retry reset sugar to 0 and refill medicine; only crumbs and golden cherries carry over. **Done and tested (Dec 7).** Spec §3 and §5 are updated to match |
+| 10 | Lighting a candle reset sugar (it counted as a rest) | **Your change (Dec 7):** lighting only makes the candle the checkpoint (snapshot saved, Retry returns there); no heal, refill, sugar reset or enemy respawn. Spec §5 and §15 updated |
+| 11 | A hand-dug hole cost no heart (falling out of the level just respawned) | **Your change (Dec 7):** falling below the level counts as a pit, 1 heart every time, back to safe ground. The flicker exemption is gone |
 
 ## Editable UI (Milestone 6, added Dec 7)
 
@@ -162,7 +164,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 1a Tooling | **Done**, tested in Unity |
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
-| 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Brownie and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a and 2b done and committed; 2c (Outdoor and Cookie Meadow) is next, not started** |
+| 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Brownie and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a, 2b and 2c done and tested (Dec 7)**; 3b is complete (see "Done in 3b part 2c") |
 | 4 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -237,11 +239,19 @@ The team replaced pixel art with **soft pastel HD low-poly art** and produced re
 | **2b** | Zone triggers (`ZoneTrigger` prefab): title card on first entry, ambient switch, difficulty for the enemies inside, `ParallaxGroup.ShowOnly`. Two zones in the test room | Walk back and forth between the two zones |
 | **2c** | `LevelBaker` bakes one zone at a time (slope feet, the zone's background group); the Outdoor scene with Cookie Meadow baked and playable (tutorial signs, new campfire names), tuned and timed; a guide to painting tiles and placing prefabs | Play and time Cookie Meadow; paint a tile and drag a prefab in |
 
+**Done in 3b part 2c (tested Dec 7, including the candle and pit changes)**
+- `Tools > Cake Dog > Bake ASCII Level to Scene`: one button per zone (`BakeLevelWindow`, `LevelBakerZones`). A zone's content sits under `Zone_<id>`; tilemaps, `PlayerStart` and `CameraBounds` are shared. Re-baking asks first.
+- `levels/outdoor.txt`: Cookie Meadow, 200 x 34. It holds only the Meadow rows for now; the Cave and Approach rows and `@zone` lines are added above them in Milestone 4 (y counts from the bottom, so the Meadow doesn't move). This replaces the earlier "solid rock" placeholder idea.
+- Pits: `Pit` prefab (`@pit` in drafts), 1 heart and back to the last safe ground; no extra heart if a hit just knocked him in.
+- `campfires.json` and `signs.json`: `outdoor` and `castle_hall` names, with a `zone` per entry.
+- Fixed: all enemy prefabs had 2 HP and 3 crumbs. Now ant 2 HP / 3, bee 2 / 4, beetle 3 / 5.
+- Meadow content: 12 ants, 6 bees, 45 crumb pickups (about 150 crumbs in all), 2 golden cherries, 1 medicine, 2 candles, 10 signs.
+
 Done early (during part 1):
 
 5. **Test room as a baked scene** (Dec 7, **done early**, replaces the "Preview Test Room" menu): Build All bakes `testroom.txt` into `TestRoom.unity` every run (`Editor/LevelBaker.cs`, called by `SceneGenerator`), so the room is visible as soon as the scene is opened. On Play, `LevelBootstrap` + `LevelRuntime` read the scene (tilemaps by layer, one-way strips and ladder zones from painted tiles, bounds from `CameraBounds`, `PlayerStart`) like the real scenes will; the baked scene holds level content only, and the bootstrap creates the camera, Brownie, HUD and EventSystem once each (never a second copy); no ASCII at runtime. The runtime `EntitySpawner` is gone; dummies are prefabs (`Prefabs/Dev`). Part 2 extends `LevelBaker` with zones for the Outdoor scene, which is baked once and never overwritten.
 6. **Sugar and medicine on rest and retry** (added Dec 7, your rule; **done early and tested**): only **crumbs and golden cherries** carry over.
-   - **Resting** (and lighting a campfire, and later arriving by fast travel): hearts full, medicine flasks full, **sugar reset to 0**.
+   - **Resting** (and later arriving by fast travel): hearts full, medicine flasks full, **sugar reset to 0**. Lighting a candle no longer counts as a rest (your change, Dec 7): it only saves the checkpoint.
    - **Retry after death:** hearts full, flasks full, **sugar 0**; crumbs, cherries, upgrades and collected pickups as they were at the last rest (as now).
    - Code (done): `Campfire.ApplyRest` and `CampfireSnapshot.ApplyTo` set sugar to 0, and the snapshot no longer stores sugar.
    - Spec §3 and §5 are updated to match.

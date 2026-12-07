@@ -205,7 +205,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CakeDog.MercenaryBee
   maxHealth: 2
   contactDamage: 1
-  crumbDrop: 3
+  crumbDrop: 4
   difficultyKey: 
   aggroRange: 6
   punchKnockback: 1

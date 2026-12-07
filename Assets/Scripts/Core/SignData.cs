@@ -8,6 +8,8 @@ namespace CakeDog
     {
         public string id;
         public string text;
+        /// <summary>The zone it belongs to, in levels baked zone by zone.</summary>
+        public string zone;
     }
 
     [Serializable]
@@ -38,9 +40,32 @@ namespace CakeDog
         /// <summary>Forgets the loaded file, so the next lookup reads it again (the baker calls this).</summary>
         public static void ClearCache() => file = null;
 
-        public static SignInfo Get(string levelName, int index)
+        static void Load()
         {
             if (file == null) file = DataLoader.Load<SignFile>("signs") ?? new SignFile();
+        }
+
+        /// <summary>The <paramref name="index"/>th entry of one zone of a level (its signs, left to right).</summary>
+        public static SignInfo GetForZone(string levelName, string zoneId, int index)
+        {
+            Load();
+            int seen = 0;
+            foreach (SignLevel level in file.levels)
+            {
+                if (level.level != levelName) continue;
+                foreach (SignInfo info in level.signs)
+                {
+                    if (info.zone == zoneId && seen++ == index) return info;
+                }
+            }
+
+            Debug.LogWarning("SignDirectory: no entry " + index + " for zone '" + zoneId + "' of level '" + levelName + "' in signs.json.");
+            return new SignInfo { id = levelName + "_" + zoneId + "_sign" + index, text = "..." };
+        }
+
+        public static SignInfo Get(string levelName, int index)
+        {
+            Load();
 
             foreach (SignLevel level in file.levels)
             {

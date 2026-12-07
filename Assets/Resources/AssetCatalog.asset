@@ -242,6 +242,8 @@ MonoBehaviour:
     prefab: {fileID: 2967055971244915291, guid: cf7a239b89dbb88478dd5389af793302, type: 3}
   - name: Pickup_Medicine
     prefab: {fileID: 7825938486098234733, guid: d1db9d74a17c31d4cb6e93f4cb10e12c, type: 3}
+  - name: Pit
+    prefab: {fileID: 488579160500656503, guid: ebe2f6a634b4cf04d9b7387434ffa8b2, type: 3}
   - name: PlayerStart
     prefab: {fileID: 6524907830957690727, guid: cea6edaa11b8d5b44ace971fc1d9cadf, type: 3}
   - name: Sign

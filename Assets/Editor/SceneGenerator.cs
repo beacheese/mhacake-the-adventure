@@ -24,7 +24,7 @@ namespace CakeDog.EditorTools
         /// <summary>Game scenes in Build Settings order (the first one is the one a build starts in).</summary>
         static readonly string[] GameScenes =
         {
-            "MainMenu", "Cutscene", "Level1", "Level2", "Level3", "DefeatScreen", "WinScreen"
+            "MainMenu", "Cutscene", "Outdoor", "CastleHall", "BossRoom", "DefeatScreen", "WinScreen"
         };
 
         /// <summary>
@@ -78,11 +78,14 @@ namespace CakeDog.EditorTools
 
         public static void OpenTestRoom() => OpenScene(TestRoomScenePath);
 
-        static void OpenScene(string path)
+        public static void OpenOutdoor() => OpenScene(GameFolder + "/Outdoor.unity",
+                                                      "Bake it with Tools > Cake Dog > Bake ASCII Level to Scene.");
+
+        static void OpenScene(string path, string howToMake = "Run Tools > Cake Dog > Build All first.")
         {
             if (!File.Exists(EditorUtil.FullPath(path)))
             {
-                Debug.LogWarning("SceneGenerator: " + path + " does not exist yet. Run Tools > Cake Dog > Build All first.");
+                Debug.LogWarning("SceneGenerator: " + path + " does not exist yet. " + howToMake);
                 return;
             }
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -93,7 +96,7 @@ namespace CakeDog.EditorTools
         /// Lists the existing game scenes in Build Settings. Does nothing until at least one game
         /// scene exists, so it never wipes the list while the project only has development scenes.
         /// </summary>
-        static void SyncBuildSettings()
+        public static void SyncBuildSettings()
         {
             var entries = new List<EditorBuildSettingsScene>();
             foreach (string sceneName in GameScenes)

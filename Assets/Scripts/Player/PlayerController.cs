@@ -100,8 +100,17 @@ namespace CakeDog
         /// <summary>Where Brownie reappears after falling out of the level.</summary>
         public Vector2 RespawnPoint { get; set; }
 
-        /// <summary>Falling below this height respawns Brownie (stand-in for pits until Milestone 3).</summary>
+        /// <summary>
+        /// Falling below this height counts as falling into a pit: 1 heart and back to safe ground. So any
+        /// hole painted down through the bottom of the level is a pit, with or without a <see cref="Pit"/>.
+        /// </summary>
         public float KillY { get; set; } = -50f;
+
+        /// <summary>The last flat solid ground with room on both sides: where a pit puts him back.</summary>
+        public Vector2 SafePosition { get; private set; }
+
+        /// <summary>Safe ground must reach this far to both sides, so he isn't put back on a ledge's edge.</summary>
+        const float SafeMargin = 0.8f;
 
         PlayerTuning tuning;
         Rigidbody2D rb;
@@ -189,6 +198,7 @@ namespace CakeDog
 
             CacheClipLengths();
             RespawnPoint = rb.position;
+            SafePosition = rb.position;
         }
 
         void ApplyTuning()
@@ -295,9 +305,14 @@ namespace CakeDog
                 airJumpAvailable = true;
             }
 
+            if (onSolid && CanAct && groundNormal.y >= FlatNormalY && HasGroundBeside(-SafeMargin) && HasGroundBeside(SafeMargin))
+                SafePosition = rb.position;
+
             if (rb.position.y < KillY)
             {
-                Respawn();
+                PlayerHealth health = GetComponent<PlayerHealth>();
+                if (health == null) Respawn();
+                else if (!health.IsDead) health.FallIntoHazard(1);
                 return;
             }
 
@@ -330,6 +345,28 @@ namespace CakeDog
             wasOnSolidGround = onSolidGround && Grounded;
             UpdateSlopeVisual();
             UpdateAnimation();
+        }
+
+        bool HasGroundBeside(float offset)
+        {
+            Vector2 from = rb.position + new Vector2(offset, 0.3f);
+            return GroundProbe.FindGround(from, 0.5f, out _, out _);
+        }
+
+        /// <summary>
+        /// Puts Brownie back on <see cref="SafePosition"/> (out of a pit) and makes him briefly
+        /// invincible, with the usual flicker.
+        /// </summary>
+        public void ReturnToSafeGround(float invincibleSeconds)
+        {
+            platformsIgnored = false;
+            droppingThrough.Clear();
+            TeleportTo(SafePosition);
+            forcedUntil = 0f;
+            jumpPressedAt = -10f;
+            dashPressedAt = -10f;
+            invincibleUntil = Mathf.Max(invincibleUntil, Time.time + invincibleSeconds);
+            Machine.Set(PlayerState.Idle);
         }
 
         /// <summary>
@@ -861,6 +898,7 @@ namespace CakeDog
             rb.position = feet;
             transform.position = feet;
             rb.linearVelocity = Vector2.zero;
+            SafePosition = feet;
             ClearGroundMemory();
         }
 

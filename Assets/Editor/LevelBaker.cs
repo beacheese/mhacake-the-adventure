@@ -11,11 +11,11 @@ namespace CakeDog.EditorTools
     /// CameraBounds. Level content only: no camera, no Brownie, no HUD or EventSystem; those are made
     /// by LevelBootstrap on Play, which then reads what is in the scene.
     ///
-    /// Milestone 3b part 1 uses it for the test room only: SceneGenerator rebuilds TestRoom.unity
-    /// from testroom.txt on every Build All (a dev scene nobody edits by hand). The real scenes
-    /// (Outdoor, CastleHall, BossRoom) are baked once, zone by zone, in part 2 and never overwritten.
+    /// The test room is rebuilt whole from testroom.txt on every Build All (a dev scene nobody edits
+    /// by hand). The real scenes are baked <b>one zone at a time</b> (<see cref="BakeZone"/>, from
+    /// Tools > Cake Dog > Bake ASCII Level to Scene) and never touched by Build All.
     /// </summary>
-    public static class LevelBaker
+    public static partial class LevelBaker
     {
         public const string TestRoomLevel = "testroom";
         const string TestRoomTheme = "meadow";
@@ -45,7 +45,7 @@ namespace CakeDog.EditorTools
             Transform entities = Child(level.root.transform, "Entities");
             Transform deco = Child(level.root.transform, "Deco");
 
-            PlaceEntities(placer, level, TestRoomLevel, entities);
+            PlaceEntities(placer, level, level.spawns, TestRoomLevel, null, entities);
             foreach (LevelLoader.Deco piece in level.decos)
                 placer.Place("Deco_" + piece.name, piece.position, deco);
             PlacePlayerStart(placer, level);
@@ -61,27 +61,35 @@ namespace CakeDog.EditorTools
                       placer.Placed + " prefab instances" + (placer.Missing > 0 ? ", " + placer.Missing + " missing prefab(s)" : "") + ").");
         }
 
-        /// <summary>Campfires (named left to right from campfires.json), signs (reading order, signs.json), enemies, pickups, dummies.</summary>
-        static void PlaceEntities(Placer placer, LevelLoader.Result level, string levelName, Transform parent)
+        /// <summary>
+        /// Campfires (named left to right from campfires.json), signs (signs.json), enemies, pickups,
+        /// dummies. With a <paramref name="zoneId"/>, names and texts come from that zone's entries and
+        /// signs are counted left to right; without one, signs are counted in reading order.
+        /// </summary>
+        static void PlaceEntities(Placer placer, LevelLoader.Result level, List<LevelLoader.Spawn> spawns,
+                                  string levelName, string zoneId, Transform parent)
         {
-            List<LevelLoader.Spawn> fires = level.spawns.Where(s => s.symbol == 'C')
+            List<LevelLoader.Spawn> fires = spawns.Where(s => s.symbol == 'C')
                 .OrderBy(s => s.x).ThenByDescending(s => s.y).ToList();
             for (int i = 0; i < fires.Count; i++)
             {
                 GameObject go = placer.Place("Campfire", FeetOf(fires[i]), parent);
                 if (go == null) continue;
-                CampfireInfo info = CampfireDirectory.Get(levelName, i);
+                CampfireInfo info = zoneId == null ? CampfireDirectory.Get(levelName, i)
+                                                   : CampfireDirectory.GetForZone(levelName, zoneId, i);
                 SetFields(go.GetComponent<Campfire>(), ("campfireId", info.id), ("displayName", info.name));
             }
 
             int signIndex = 0;
-            foreach (LevelLoader.Spawn spawn in level.spawns)
+            IEnumerable<LevelLoader.Spawn> ordered = zoneId == null ? spawns : spawns.OrderBy(s => s.x).ThenByDescending(s => s.y);
+            foreach (LevelLoader.Spawn spawn in ordered)
             {
                 switch (spawn.symbol)
                 {
                     case 'S':
                         GameObject sign = placer.Place("Sign", FeetOf(spawn), parent);
-                        SignInfo text = SignDirectory.Get(levelName, signIndex++);
+                        SignInfo text = zoneId == null ? SignDirectory.Get(levelName, signIndex++)
+                                                       : SignDirectory.GetForZone(levelName, zoneId, signIndex++);
                         if (sign != null) SetFields(sign.GetComponent<TutorialSign>(), ("signId", text.id), ("text", text.text));
                         break;
                     case 'a':
@@ -155,26 +163,33 @@ namespace CakeDog.EditorTools
 
             foreach (LevelLoader.Zone zone in level.zones)
             {
-                GameObject background = placer.Place(BackgroundFor(zone.id), Vector2.zero, level.root.transform);
                 bool atStart = zone.rect.Contains(level.playerStart + new Vector2(0f, 0.5f));
-                if (background != null)
-                {
-                    var anchor = new Vector2(zone.rect.center.x, zone.rect.yMin + GameCamera.OrthographicSize);
-                    SetUpBackground(background, anchor, cameraPosition, atStart);
-                }
-
-                GameObject go = placer.Place("Zone", zone.rect.center, level.root.transform);
-                if (go == null) continue;
-                go.name = "Zone_" + zone.id;
-
-                var trigger = go.GetComponent<ZoneTrigger>();
-                trigger.Bounds = zone.rect;
-                var so = new SerializedObject(trigger);
-                so.FindProperty("background").objectReferenceValue = background != null ? background.GetComponent<ParallaxGroup>() : null;
-                so.ApplyModifiedPropertiesWithoutUndo();
-                SetFields(trigger, ("zoneId", zone.id), ("title", zone.title), ("ambient", zone.ambient), ("difficultyKey", zone.difficulty));
-                PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
+                PlaceZone(placer, zone, "Zone_" + zone.id, cameraPosition, atStart, level.root.transform);
             }
+        }
+
+        /// <summary>One zone's background group and its trigger.</summary>
+        static void PlaceZone(Placer placer, LevelLoader.Zone zone, string triggerName, Vector2 cameraPosition,
+                              bool shownInEditor, Transform parent)
+        {
+            GameObject background = placer.Place(BackgroundFor(zone.id), Vector2.zero, parent);
+            if (background != null)
+            {
+                var anchor = new Vector2(zone.rect.center.x, zone.rect.yMin + GameCamera.OrthographicSize);
+                SetUpBackground(background, anchor, cameraPosition, shownInEditor);
+            }
+
+            GameObject go = placer.Place("Zone", zone.rect.center, parent);
+            if (go == null) return;
+            go.name = triggerName;
+
+            var trigger = go.GetComponent<ZoneTrigger>();
+            trigger.Bounds = zone.rect;
+            var so = new SerializedObject(trigger);
+            so.FindProperty("background").objectReferenceValue = background != null ? background.GetComponent<ParallaxGroup>() : null;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            SetFields(trigger, ("zoneId", zone.id), ("title", zone.title), ("ambient", zone.ambient), ("difficultyKey", zone.difficulty));
+            PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
         }
 
         static void SetUpBackground(GameObject go, Vector2 anchor, Vector2 cameraPosition, bool shownInEditor)

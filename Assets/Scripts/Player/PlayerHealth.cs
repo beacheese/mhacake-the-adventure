@@ -69,6 +69,29 @@ namespace CakeDog
             return true;
         }
 
+        /// <summary>
+        /// A pit (later also spikes and the chocolate river): Brownie goes back to the last safe ground
+        /// and loses <paramref name="amount"/> hearts, every time, even while flickering or dashing.
+        /// </summary>
+        public void FallIntoHazard(int amount)
+        {
+            GameState state = GameState.Instance;
+            if (dying || state == null) return;
+
+            combat?.Interrupt();
+            // Move him first, so a death here happens on solid ground rather than falling on.
+            controller.ReturnToSafeGround(tuning.invincibleTime);
+
+            if (DamageModifier != null) amount = DamageModifier(amount);
+            if (amount <= 0) return;
+
+            state.hearts = Mathf.Max(0, state.hearts - amount);
+            state.NotifyChanged();
+            CameraFollow.Shake(tuning.shakeAmount, tuning.shakeTime);
+            AudioManager.Instance?.PlaySfx("hurt");
+            if (state.hearts <= 0) StartCoroutine(DieRoutine());
+        }
+
         IEnumerator DieRoutine()
         {
             dying = true;

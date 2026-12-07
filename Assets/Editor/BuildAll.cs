@@ -64,6 +64,12 @@ namespace CakeDog.EditorTools
         [MenuItem(Menu + "Open Test Room", false, 2)]
         static void OpenTestRoom() => SceneGenerator.OpenTestRoom();
 
+        [MenuItem(Menu + "Open Outdoor", false, 3)]
+        static void OpenOutdoor() => SceneGenerator.OpenOutdoor();
+
+        [MenuItem(Menu + "Bake ASCII Level to Scene", false, 10)]
+        static void Bake() => BakeLevelWindow.Open();
+
         [MenuItem(Menu + "Steps/Project Setup", false, 20)]
         static void StepProject() => ProjectSetup.Run();
 

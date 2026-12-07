@@ -8,6 +8,8 @@ namespace CakeDog
     {
         public string id;
         public string name;
+        /// <summary>The zone it belongs to, in levels baked zone by zone.</summary>
+        public string zone;
     }
 
     [Serializable]
@@ -38,9 +40,32 @@ namespace CakeDog
         /// <summary>Forgets the loaded file, so the next lookup reads it again (the baker calls this).</summary>
         public static void ClearCache() => file = null;
 
-        public static CampfireInfo Get(string levelName, int index)
+        static void Load()
         {
             if (file == null) file = DataLoader.Load<CampfireFile>("campfires") ?? new CampfireFile();
+        }
+
+        /// <summary>The <paramref name="index"/>th entry of one zone of a level (its candles, left to right).</summary>
+        public static CampfireInfo GetForZone(string levelName, string zoneId, int index)
+        {
+            Load();
+            int seen = 0;
+            foreach (CampfireLevel level in file.levels)
+            {
+                if (level.level != levelName) continue;
+                foreach (CampfireInfo info in level.campfires)
+                {
+                    if (info.zone == zoneId && seen++ == index) return info;
+                }
+            }
+
+            Debug.LogWarning("CampfireDirectory: no entry " + index + " for zone '" + zoneId + "' of level '" + levelName + "' in campfires.json.");
+            return new CampfireInfo { id = levelName + "_" + zoneId + "_fire" + index, name = "Campfire " + (index + 1) };
+        }
+
+        public static CampfireInfo Get(string levelName, int index)
+        {
+            Load();
 
             foreach (CampfireLevel level in file.levels)
             {

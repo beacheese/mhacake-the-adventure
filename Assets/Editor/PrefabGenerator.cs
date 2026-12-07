@@ -9,7 +9,7 @@ namespace CakeDog.EditorTools
     /// character animators. Drag them into scenes; the ASCII test room spawns the same prefabs.
     /// <list type="bullet">
     /// <item>Entities/Campfire, Entities/Sign</item>
-    /// <item>Level/PlayerStart, Level/CameraBounds, Level/Zone</item>
+    /// <item>Level/PlayerStart, Level/CameraBounds, Level/Zone, Level/Pit</item>
     /// <item>Pickups/Pickup_Crumb, Pickup_GoldenCherry, Pickup_Medicine</item>
     /// <item>Enemies/SoldierAnt, MercenaryBee, BitterBeetle</item>
     /// <item>Dev/TrainingDummy, Dev/SpikyDummy (test room only)</item>
@@ -36,12 +36,14 @@ namespace CakeDog.EditorTools
             BuildPlayerStart();
             BuildCameraBounds();
             BuildZone();
+            BuildPit();
             BuildPickup(PickupKind.Crumb, "Pickup_Crumb", new[] { "item_crumb_a", "item_crumb_b", "item_crumb_c" }, 0.22f, null);
             BuildPickup(PickupKind.GoldenCherry, "Pickup_GoldenCherry", new[] { "item_golden_cherry" }, 0.3f, new Color32(0xF7, 0xCF, 0x3A, 140));
             BuildPickup(PickupKind.Medicine, "Pickup_Medicine", new[] { "item_medicine" }, 0.3f, new Color32(0xF0, 0x7F, 0xA8, 140));
-            BuildEnemy(EnemyKind.SoldierAnt, "SoldierAnt", "ant_walk");
-            BuildEnemy(EnemyKind.MercenaryBee, "MercenaryBee", "bee_fly");
-            BuildEnemy(EnemyKind.BitterBeetle, "BitterBeetle", "beetle_idle");
+            // HP (spec §7) and crumbs dropped (spec §8 balance).
+            BuildEnemy(EnemyKind.SoldierAnt, "SoldierAnt", "ant_walk", 2, 3);
+            BuildEnemy(EnemyKind.MercenaryBee, "MercenaryBee", "bee_fly", 2, 4);
+            BuildEnemy(EnemyKind.BitterBeetle, "BitterBeetle", "beetle_idle", 3, 5);
             BuildDummy("TrainingDummy", false, new Color(0.8f, 0.65f, 0.4f));
             BuildDummy("SpikyDummy", true, new Color(0.85f, 0.25f, 0.3f));
             foreach (DecoSpec deco in ArtSpecs.MeadowDeco) BuildDeco(deco);
@@ -143,6 +145,14 @@ namespace CakeDog.EditorTools
             Save(root, "Level");
         }
 
+        static void BuildPit()
+        {
+            var root = new GameObject("Pit");
+            var pit = root.AddComponent<Pit>();
+            pit.Bounds = new Rect(-1.5f, -0.75f, 3f, 1.5f);
+            Save(root, "Level");
+        }
+
         static void BuildPickup(PickupKind kind, string prefabName, string[] spriteFiles, float radius, Color32? glowColor)
         {
             Sprite[] sprites = spriteFiles.Select(f => LoadSprite(ArtSpecs.ItemsFolder + "/" + f + ".png")).Where(s => s != null).ToArray();
@@ -180,7 +190,7 @@ namespace CakeDog.EditorTools
             Save(root, "Pickups");
         }
 
-        static void BuildEnemy(EnemyKind kind, string prefabName, string previewStrip)
+        static void BuildEnemy(EnemyKind kind, string prefabName, string previewStrip, int health, int crumbs)
         {
             string setId = EnemyFactory.SpriteSetId(kind);
             string controllerPath = AssetDatabase.FindAssets(setId + " t:AnimatorController", new[] { ArtCatalog.AnimationsRoot })
@@ -196,6 +206,11 @@ namespace CakeDog.EditorTools
             GameObject root = EnemyFactory.Build(kind, controller);
             root.name = prefabName;
             root.SetActive(true);
+
+            var stats = new SerializedObject(root.GetComponent<EnemyBase>());
+            stats.FindProperty("maxHealth").intValue = health;
+            stats.FindProperty("crumbDrop").intValue = crumbs;
+            stats.ApplyModifiedPropertiesWithoutUndo();
 
             // Show the first frame in the Scene view (the animator takes over in Play mode).
             string folder = ArtCatalog.FindSet(setId)?.folder;

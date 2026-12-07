@@ -6,7 +6,8 @@ namespace CakeDog
 {
     /// <summary>
     /// A checkpoint: a giant birthday candle in a cupcake (spec section 5).
-    /// Touch an unlit one to light it (counts as a rest). Press E at a lit one to rest: hearts and
+    /// Touch an unlit one to light it: it becomes the respawn point, nothing else changes (no heal,
+    /// no refill, sugar kept, enemies stay as they are). Press E at a lit one to rest: hearts and
     /// medicine refill, progress is saved, regular enemies respawn, and this becomes the respawn point.
     ///
     /// Built as a prefab by the setup tool (Docs/Art/OBJECTS.md): the root sits at the candle's feet,
@@ -137,8 +138,16 @@ namespace CakeDog
             player.PlayYay();
             HUD.Banner("CANDLE LIT");
 
-            // Lighting counts as a rest.
-            ApplyRest(player);
+            // Lighting only makes this the checkpoint (your change, Dec 7): Retry comes back here with the
+            // crumbs and pickups you have now. No heal, no refill, sugar kept, enemies not respawned;
+            // press E to rest for those.
+            GameState state = GameState.Instance;
+            if (state != null)
+            {
+                state.SaveSnapshot(SceneManager.GetActiveScene().name, Id);
+                state.NotifyChanged();
+            }
+            player.RespawnPoint = RestPosition;
         }
 
         // --- Resting ---

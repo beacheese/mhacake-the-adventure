@@ -224,7 +224,7 @@ On retry, Brownie wakes up at the last campfire he rested at: hearts full, medic
 
 ### Campfires (checkpoints) — Dark Souls bonfire feel
 A campfire is a giant birthday candle stuck in a cupcake.
-- **Lighting:** the first time Brownie touches an unlit campfire it lights up with a big **"CANDLE LIT"** banner and the `yay` animation. Lighting counts as a rest.
+- **Lighting:** the first time Brownie touches an unlit campfire it lights up with a big **"CANDLE LIT"** banner and the `yay` animation. Lighting makes it the respawn point (Retry comes back here, with crumbs and collected pickups as they are now) but is **not** a rest: no heal, no refill, sugar is kept and enemies stay as they are. Press E to rest.
 - **Resting:** press **E** at a lit campfire. Brownie plays `rest`, the screen dims briefly (~0.5 s), and:
   - hearts are fully restored
   - medicine flasks are refilled to capacity
@@ -496,7 +496,7 @@ Hidden and **off by default**. Toggled with **F9 in the pause menu**. While on: 
 ## 15. Save to disk
 
 - **File:** one JSON file, `savegame.json`, in `Application.persistentDataPath`. It holds a format version, the campfire snapshot, the progress that survives retries (`bossDeaths`, unlocked pity tiers, pity items, boss-intro-seen flag) and total play time.
-- **When:** autosave whenever the campfire snapshot is saved — **resting** (including lighting a campfire and arriving by fast travel), **closing the shop**, and **starting a level** (the level-start campfire).
+- **When:** autosave whenever the campfire snapshot is saved — **resting** (and arriving by fast travel), **lighting a campfire**, **closing the shop**, and **starting a level** (the level-start campfire).
 - **Writing:** write to a temporary file, then replace the save, so a crash never leaves a half-written file. If the file can't be read, treat it as missing and keep a `.bak` copy.
 - **Main menu:** **Continue** appears only if a valid save exists. It restores the snapshot and the retry-surviving progress and places Brownie resting at the last campfire (this counts as a rest). **New Game** asks "Overwrite your saved game?" before it starts; the old save stays on disk until the new game's first autosave replaces it.
 - **Retry** (§5) restores from the in-memory snapshot and never reads the file. Assist Mode (§14) is not saved and is off on every launch.

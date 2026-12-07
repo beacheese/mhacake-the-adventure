@@ -9,15 +9,16 @@
     {
       "level": "outdoor",
       "signs": [
-        { "id": "meadow_move",     "text": "A / D or the arrow keys to walk." },
-        { "id": "meadow_jump",     "text": "Space to jump. Press Space again in the air for a double jump." },
-        { "id": "meadow_punch",    "text": "J or left click to punch. Every hit gives you +1 sugar." },
-        { "id": "meadow_pogo",     "text": "Punch in the air above an enemy to pogo off it and bounce back up." },
-        { "id": "meadow_shoot",    "text": "K or right click to bark. A bark costs 3 sugar." },
-        { "id": "meadow_medicine", "text": "R to drink medicine (+1 heart). Campfires refill your flasks." },
-        { "id": "meadow_dash",     "text": "L or Shift to dash. You can't be hurt while dashing." },
-        { "id": "meadow_climb",    "text": "W / S at a ladder to climb. Jump to let go." },
-        { "id": "meadow_rest",     "text": "Press E at a lit candle to rest: hearts and medicine refill, and enemies come back." }
+        { "id": "meadow_move",     "zone": "meadow", "text": "A / D or the arrow keys to walk." },
+        { "id": "meadow_jump",     "zone": "meadow", "text": "Space to jump. Press Space again in the air for a double jump." },
+        { "id": "meadow_climb",    "zone": "meadow", "text": "W / S at a ladder to climb. Jump to let go." },
+        { "id": "meadow_punch",    "zone": "meadow", "text": "J or left click to punch. Every hit gives you +1 sugar." },
+        { "id": "meadow_pogo",     "zone": "meadow", "text": "Punch in the air above an enemy to pogo off it and bounce back up." },
+        { "id": "meadow_medicine", "zone": "meadow", "text": "R to drink medicine (+1 heart). Campfires refill your flasks." },
+        { "id": "meadow_rest",     "zone": "meadow", "text": "Press E at a lit candle to rest: hearts and medicine refill, and enemies come back." },
+        { "id": "meadow_shoot",    "zone": "meadow", "text": "K or right click to bark. A bark costs 3 sugar." },
+        { "id": "meadow_dash",     "zone": "meadow", "text": "L or Shift to dash. You can't be hurt while dashing." },
+        { "id": "meadow_cave",     "zone": "meadow", "text": "The Chocolate Cave is closed for now. You made it through Cookie Meadow!" }
       ]
     }
   ]

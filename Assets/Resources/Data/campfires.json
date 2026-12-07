@@ -8,25 +8,18 @@
       ]
     },
     {
-      "level": "level1",
+      "level": "outdoor",
       "campfires": [
-        { "id": "l1_picnic",    "name": "Picnic Blanket" },
-        { "id": "l1_lollipop",  "name": "Lollipop Grove" },
-        { "id": "l1_wafer",     "name": "Wafer Bridge" }
+        { "id": "outdoor_picnic",     "zone": "meadow",   "name": "Picnic Blanket" },
+        { "id": "outdoor_lollipop",   "zone": "meadow",   "name": "Lollipop Grove" },
+        { "id": "outdoor_jellyfalls", "zone": "cave",     "name": "Jelly Falls" },
+        { "id": "outdoor_cliffside",  "zone": "approach", "name": "Cliffside Perch" }
       ]
     },
     {
-      "level": "level2",
+      "level": "castle_hall",
       "campfires": [
-        { "id": "l2_cave",  "name": "Cave Mouth" },
-        { "id": "l2_jelly", "name": "Jelly Falls" }
-      ]
-    },
-    {
-      "level": "level3",
-      "campfires": [
-        { "id": "l3_gate",  "name": "Castle Gate" },
-        { "id": "l3_scoop", "name": "Uncle Scoop's Corner" }
+        { "id": "hall_gate", "zone": "castle_hall", "name": "Castle Gate" }
       ]
     }
   ]

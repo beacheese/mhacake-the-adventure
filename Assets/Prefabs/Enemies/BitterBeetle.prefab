@@ -203,9 +203,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ceb1d7701381a542bbce98ae8164b4b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CakeDog.BitterBeetle
-  maxHealth: 2
+  maxHealth: 3
   contactDamage: 1
-  crumbDrop: 3
+  crumbDrop: 5
   difficultyKey: 
   aggroRange: 6
   punchKnockback: 1

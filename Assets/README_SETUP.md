@@ -120,7 +120,9 @@ Please report anything that feels off with the value you would change; speeds, j
 - **Ladders:** every ladder (`H` column) must have a pink platform (`=`) directly above its top tile. The ladder then reaches up through that platform, and climbing to the top puts Brownie on it. Its top piece (candy-cane hooks) is drawn in the platform's cell, over the wafer. A ladder with nothing above it cannot be climbed off at the top: Brownie pops off and drops back down.
 - **Slopes:** `/` and `\` are 45°, `[[` and `]]` are 22.5° (always two cells). Every slope needs `#` directly under its low end: a foot tile goes there so the frosting doesn't pinch. The loader warns if one is missing.
 - **Zones:** `@zone <id> <x> <y> <width> <height> "<TITLE>" <ambient> <difficulty>`. The id picks the background: `meadow`, `cave`, `approach`, `castle_hall` or `boss`.
-- **Deco (test room only):** header lines at the top of the map, `@deco <name> <x> <y>`, where name is a deco prefab without `Deco_` (for example `meadow_flower_pink`), x is the world x of its centre and y the row it stands in (0 = bottom row).
+- **Pits:** `@pit <x> <y> <width> <height>` places a Pit prefab at the bottom of a hole.
+- **Zone baking:** in `outdoor.txt`, signs and campfires are matched to the entries of their zone in `signs.json` / `campfires.json`, counted left to right.
+- **Deco:** header lines at the top of the map, `@deco <name> <x> <y>`, where name is a deco prefab without `Deco_` (for example `meadow_flower_pink`), x is the world x of its centre and y the row it stands in (0 = bottom row).
 
 ## Managers
 
@@ -257,6 +259,66 @@ Rules for hand placing: a prefab's position is its feet (pickups: their centre).
 
 **Zones by hand:** drag in `Prefabs/Level/Zone`, resize it with the pink handles, and fill in Zone Id, Title, Ambient, Difficulty Key and Background (drag the background object from the Hierarchy). An enemy uses the zone it is placed in, unless you type a Difficulty Key on the enemy itself.
 
+## Milestone 3b part 2c: how to test (Outdoor scene, Cookie Meadow)
+
+### Make the scene (once)
+
+1. Wait for scripts to compile with no Console errors.
+2. Run **Tools > Cake Dog > Build All** (new Pit prefab, enemy HP and crumbs).
+3. Run **Tools > Cake Dog > Bake ASCII Level to Scene** and press **Bake** next to COOKIE MEADOW. The Console says "LevelBaker: COOKIE MEADOW baked into Assets/Scenes/Outdoor.unity", with no warnings.
+4. Later: **Tools > Cake Dog > Open Outdoor** reopens it. Build All never changes it.
+
+### Play it (Game view 1280x720, F3 on)
+
+| Check | Expected |
+|---|---|
+| Start | "COOKIE MEADOW", Meadow background, Brownie left of the first sign. Walking to the candle lights *Picnic Blanket*: banner and yay only. Hearts, flasks and sugar stay as they are and no enemy comes back; it is now your Retry point. Press E to rest |
+| Console | "LevelBootstrap check: 1 Brownie(s), 1 camera(s), 1 audio listener(s), camera follows Brownie: yes" |
+| Signs, left to right | move, jump, climb, punch, pogo, medicine, rest, shoot, dash, and the closed-cave sign at the end |
+| First ladder | The only way up to the first high ledge |
+| Dip with an ant | Jump over it and punch on the way down: pogo |
+| *Lollipop Grove* | Lights and rests; no enemy is close enough to block it |
+| Resting near an ant or bee | "You can't rest with enemies nearby" |
+| Golden cherries | One up the wafers after Lollipop Grove, one up the wafers beside the tall ladder's high path |
+| Two pits | Falling in costs 1 heart every time (also right after a hit, or straight back in) and puts you back on safe ground before the pit |
+| Trench with a pillar | Not a pit: a safe floor, with the ant as a pogo stepping stone |
+| End | Ladder, then wafers up to the top right shelf and its sign |
+| Die and Retry | Back at the last candle; pickups collected after that rest are back |
+| Time and crumbs | Note the F3 time (target about 5 min first time) and the crumbs (about 150 if you collect and fight nearly everything) |
+
+### Paint tiles yourself
+
+1. **Tools > Cake Dog > Open Outdoor**, then **Window > 2D > Tile Palette** and choose **CakeDog Tiles**. The top row is the Meadow; the bottom row has the ladder.
+2. Set **Active Tilemap** (in the Tile Palette window) to match the tile:
+
+| Active Tilemap | Tiles to use |
+|---|---|
+| `Solid` | ground, slopes, slope feet |
+| `OneWay` | wafer platform |
+| `Ladder` | ladder |
+
+3. Pick the brush (**B**), click a tile in the palette, then paint in the Scene view. **D** erases, **U** fills a box, **I** picks a tile from the scene.
+4. The ground picks its own edges and corners. A slope needs the matching **foot** tile directly under its low end. A ladder may stop just under a wafer; it reaches up by itself on Play.
+5. Paint only inside the Meadow (x 0 to 200, y 0 to 34). The Cave and Approach are baked above it later.
+6. Save with **Ctrl+S**, then Play.
+
+### Place prefabs yourself
+
+1. Drag a prefab from `Assets/Prefabs` into the Scene view, then set its position in the Inspector. 1 unit = 1 tile, Z = 0.
+2. Where the position is:
+
+| Prefab | Position |
+|---|---|
+| Enemies, Campfire, Sign, PlayerStart | Its feet: X = column + 0.5, Y = the top of the floor (a whole number) |
+| MercenaryBee | The middle of its hover path, 3 to 4 tiles above the floor |
+| Pickups | Its centre: both X and Y end in .5. One pickup per tile |
+| Deco | Bottom centre; Y = floor minus 0.03 |
+| Pit | Usually not needed: any hole erased down through the bottom row of the level is a pit by itself (1 heart, back to safe ground). Use the Pit prefab only for a hole that has a floor you want to hurt; put its centre there and drag its red handles |
+
+3. Fill in the Inspector: a Campfire's **Campfire Id** (unique) and **Display Name**; a Sign's **Text**.
+4. Hand-placed objects: keep them at the top level of the Hierarchy or in your own object under `Level_outdoor`, **not** under `Zone_meadow`. A re-bake replaces everything under `Zone_meadow` and all Meadow tiles (it asks first). `PlayerStart` and `CameraBounds` are never moved by a re-bake.
+5. Git: only one person edits `Outdoor.unity` at a time. Commit it with its `.meta`.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -266,4 +328,5 @@ Rules for hand placing: a prefab's position is its feet (pickups: their centre).
 - 3b part 1, HD art switch, baked test room and sugar reset: done and tested.
 - 3b part 2a, level runtime, player start and camera bounds: done and tested.
 - 3b part 2b, zones (with F3 enemy difficulty values): done and committed.
-- **3b part 2c (Outdoor and Cookie Meadow): next, not started.**
+- 3b part 2c, zone baker, Outdoor scene and Cookie Meadow (candle lighting without rest, every pit costs 1 heart): done and tested.
+- **Milestone 4 (Chocolate Cave, Castle Approach, Castle Hall): next, not started.**

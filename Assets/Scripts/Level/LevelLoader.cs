@@ -30,6 +30,7 @@ namespace CakeDog
     /// </code>
     /// <code>
     ///   @zone id x y width height "TITLE" ambient difficulty    a zone rectangle (spec §3)
+    ///   @pit x y width height                                   the bottom of a pit (a Pit prefab)
     /// </code>
     /// Other characters from the spec are skipped with a warning until their milestone.
     /// </summary>
@@ -65,6 +66,7 @@ namespace CakeDog
             public readonly List<Spawn> spawns = new List<Spawn>();
             public readonly List<Deco> decos = new List<Deco>();
             public readonly List<Zone> zones = new List<Zone>();
+            public readonly List<Rect> pits = new List<Rect>();
             public Tilemap solid;
             public Tilemap oneWay;
             public Tilemap ladder;
@@ -253,6 +255,12 @@ namespace CakeDog
                     }
                 }
 
+                if (parts[0] == "@pit" && parts.Length == 5 && TryNumbers(parts, 1, out float[] pit))
+                {
+                    result.pits.Add(new Rect(pit[0], pit[1], pit[2], pit[3]));
+                    continue;
+                }
+
                 if (parts[0] == "@deco"
                     && parts.Length >= 4
                     && float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float x)
@@ -264,6 +272,32 @@ namespace CakeDog
 
                 Debug.LogWarning("LevelLoader: header line not understood in level '" + levelName + "': " + line);
             }
+        }
+
+        static bool TryNumbers(string[] parts, int from, out float[] numbers)
+        {
+            numbers = new float[4];
+            for (int i = 0; i < numbers.Length; i++)
+            {
+                if (!float.TryParse(parts[from + i], NumberStyles.Float, CultureInfo.InvariantCulture, out numbers[i])) return false;
+            }
+            return true;
+        }
+
+        /// <summary>The zones declared in a level draft's header (for the bake window).</summary>
+        public static List<Zone> ReadZones(string levelName)
+        {
+            var zones = new List<Zone>();
+            string text = DataLoader.LoadText("levels/" + levelName);
+            if (string.IsNullOrEmpty(text)) return zones;
+
+            foreach (string line in text.Replace("\r", "").Split('\n'))
+            {
+                if (!line.StartsWith("@zone")) continue;
+                Zone zone = ParseZone(line);
+                if (zone != null) zones.Add(zone);
+            }
+            return zones;
         }
 
         /// <summary>@zone id x y width height "TITLE" ambient difficulty. Null when the line is malformed.</summary>
@@ -314,7 +348,8 @@ namespace CakeDog
             return tile;
         }
 
-        static Tilemap CreateTilemap(Transform parent, string objectName, string layerName, int sortingOrder, bool collide)
+        /// <summary>An empty level tilemap on the given layer; <paramref name="collide"/> for solid ground.</summary>
+        public static Tilemap CreateTilemap(Transform parent, string objectName, string layerName, int sortingOrder, bool collide)
         {
             var go = new GameObject(objectName);
             go.transform.SetParent(parent, false);
