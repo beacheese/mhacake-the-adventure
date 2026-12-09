@@ -95,9 +95,11 @@ namespace CakeDog.EditorTools
             Tilemap solid = FindOrCreateTilemap(root, "Solid", Layers.GroundName, SortOrder.Tilemap, true);
             Tilemap oneWay = FindOrCreateTilemap(root, "OneWay", Layers.OneWayName, SortOrder.OneWay, false);
             Tilemap ladder = FindOrCreateTilemap(root, "Ladder", Layers.ClimbableName, SortOrder.Tilemap, false);
+            Tilemap hazard = FindOrCreateTilemap(root, "Hazard", Layers.HazardName, SortOrder.Hazard, false);
             CopyTiles(draft.solid, solid, zone.rect);
             CopyTiles(draft.oneWay, oneWay, zone.rect);
             CopyTiles(draft.ladder, ladder, zone.rect);
+            CopyTiles(draft.hazard, hazard, zone.rect);
             Object.DestroyImmediate(draft.root);
 
             solid.RefreshAllTiles();
@@ -123,7 +125,9 @@ namespace CakeDog.EditorTools
             PlaceZone(placer, zone, "ZoneTrigger", cameraPosition, InZone(zone.rect, startPosition), container);
 
             List<LevelLoader.Spawn> spawns = draft.spawns.Where(s => zone.rect.Contains(TileCenter(s))).ToList();
-            PlaceEntities(placer, draft, spawns, levelName, zoneId, Child(container, "Entities"));
+            Transform entities = Child(container, "Entities");
+            PlaceEntities(placer, draft, spawns, levelName, zoneId, entities);
+            PlaceRopes(placer, draft.ropes.Where(r => InZone(zone.rect, new Vector2(r.x + 0.5f, r.top))), levelName, entities);
 
             Transform deco = Child(container, "Deco");
             foreach (LevelLoader.Deco piece in draft.decos.Where(d => InZone(zone.rect, d.position)))
@@ -175,10 +179,22 @@ namespace CakeDog.EditorTools
             }
         }
 
-        /// <summary>Replaces the rectangle in <paramref name="to"/> with the same cells of the draft (empty ones too).</summary>
+        /// <summary>
+        /// Replaces the rectangle in <paramref name="to"/> with the same cells of the draft (empty ones
+        /// too), keeping each tile's rotation (spikes on walls and ceilings).
+        /// </summary>
         static void CopyTiles(Tilemap from, Tilemap to, Rect rect)
         {
-            foreach (Vector3Int cell in Cells(rect)) to.SetTile(cell, from.GetTile(cell));
+            foreach (Vector3Int cell in Cells(rect))
+            {
+                TileBase tile = from.GetTile(cell);
+                to.SetTile(cell, tile);
+                if (tile == null) continue;
+                Matrix4x4 turn = from.GetTransformMatrix(cell);
+                if (turn == Matrix4x4.identity) continue;
+                to.SetTileFlags(cell, TileFlags.None);
+                to.SetTransformMatrix(cell, turn);
+            }
             to.CompressBounds();
         }
 

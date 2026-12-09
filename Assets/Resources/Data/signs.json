@@ -3,6 +3,7 @@
     {
       "level": "testroom",
       "signs": [
+        { "id": "test_hazards", "text": "Milestone 4 section: spikes, a jelly pad, ropes over the chocolate river, a rope up the ledge, a closed rope to drop with E, melting platforms and two rat guards (hit them from behind or pogo)." },
         { "id": "test_welcome", "text": "Test room. A/D to walk, Space to jump, Space again in the air to double jump. Slopes ahead on the far right." }
       ]
     },

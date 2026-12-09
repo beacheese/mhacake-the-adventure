@@ -29,6 +29,9 @@ namespace CakeDog
         /// <summary>Zones whose title card has been shown.</summary>
         public List<string> seenZones = new List<string>();
 
+        /// <summary>One-way shortcuts (drop ropes) that have been opened. They stay open after a death too.</summary>
+        public List<string> openedShortcuts = new List<string>();
+
         public const int JellyBombCapacity = 3;
 
         /// <summary>0 = normal stock, 1 = 3 deaths, 2 = 6, 3 = 9, 4 = 12 or more.</summary>

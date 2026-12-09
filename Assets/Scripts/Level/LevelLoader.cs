@@ -18,7 +18,11 @@ namespace CakeDog
     ///   [[ 22.5° slope rising to the right (low cell, high cell)
     ///   ]] 22.5° slope rising to the left (high cell, low cell)
     ///   C  campfire   S  tutorial sign   $  crumb   *  golden cherry   m  medicine   (placed by the baker)
-    ///   a  soldier ant   b  mercenary bee   t  bitter beetle
+    ///   a  soldier ant   b  mercenary bee   t  bitter beetle   r  rat guard
+    ///   ~  chocolate river (Hazard tilemap; the top cell of each column gets the animated surface)
+    ///   ^  rock-candy spikes (Hazard tilemap; turned to point away from the solid tile they sit on)
+    ///   J  jelly bounce pad   I  melting platform   (prefabs, placed by the baker)
+    ///   |  licorice rope (climbable, on the Ladder tilemap like H)
     ///   d  training dummy   z  spiky dummy   (test objects)
     /// </code>
     /// A slope foot tile replaces the '#' under the low end of every slope (TILESET.md), so the slope's
@@ -31,6 +35,9 @@ namespace CakeDog
     /// <code>
     ///   @zone id x y width height "TITLE" ambient difficulty    a zone rectangle (spec §3)
     ///   @pit x y width height                                   the bottom of a pit (a Pit prefab)
+    ///   @rope x y length [closed]                               a HangingRope prefab: x = its column,
+    ///                                                           y = the ledge height it hangs from;
+    ///                                                           closed = a shortcut dropped with E from the top
     /// </code>
     /// Other characters from the spec are skipped with a warning until their milestone.
     /// </summary>
@@ -57,6 +64,15 @@ namespace CakeDog
             public Vector2 position;
         }
 
+        /// <summary>One hanging rope from an @rope header line.</summary>
+        public struct Rope
+        {
+            public int x;          // column
+            public float top;      // world y of the anchor (the ledge surface)
+            public int length;     // tiles
+            public bool closed;    // a one-way shortcut, dropped with E from the top
+        }
+
         public class Result
         {
             public GameObject root;
@@ -67,9 +83,11 @@ namespace CakeDog
             public readonly List<Deco> decos = new List<Deco>();
             public readonly List<Zone> zones = new List<Zone>();
             public readonly List<Rect> pits = new List<Rect>();
+            public readonly List<Rope> ropes = new List<Rope>();
             public Tilemap solid;
             public Tilemap oneWay;
             public Tilemap ladder;
+            public Tilemap hazard;
         }
 
         public class Zone
@@ -119,9 +137,12 @@ namespace CakeDog
             Tilemap oneWay = CreateTilemap(root.transform, "OneWay", Layers.OneWayName, SortOrder.OneWay, false);
             // Ladders draw in front of the wafer, so the candy-cane hooks hang over the platform's edge.
             Tilemap ladder = CreateTilemap(root.transform, "Ladder", Layers.ClimbableName, SortOrder.Tilemap, false);
+            // Spikes and the river: drawn only; LevelRuntime builds their trigger strips on Play.
+            Tilemap hazard = CreateTilemap(root.transform, "Hazard", Layers.HazardName, SortOrder.Hazard, false);
             result.solid = solid;
             result.oneWay = oneWay;
             result.ladder = ladder;
+            result.hazard = hazard;
 
             TileBase ground = FindTile(catalog, theme + "_ground");
             TileBase s45Right = FindTile(catalog, theme + "_s45_r");
@@ -136,9 +157,14 @@ namespace CakeDog
             TileBase foot22Left = FindTile(catalog, theme + "_foot22_l");
             TileBase oneWayTile = FindTile(catalog, theme + "_oneway");
             TileBase ladderTile = FindTile(catalog, "ladder");
+            TileBase ropeTile = FindTile(catalog, "rope");
+            TileBase spikesTile = FindTile(catalog, "spikes");
+            TileBase riverTile = FindTile(catalog, "river");
+            TileBase riverSurfaceTile = FindTile(catalog, "river_surface");
 
             var skipped = new SortedSet<char>();
             var ladderCells = new bool[width, height];
+            var ropeCells = new bool[width, height];
             var oneWayCells = new bool[width, height];
             var feet = new List<Foot>();
 
@@ -197,6 +223,23 @@ namespace CakeDog
                             ladder.SetTile(cell, ladderTile);
                             ladderCells[x, y] = true;
                             break;
+                        case '|':   // licorice rope: climbed like a ladder
+                            ladder.SetTile(cell, ropeTile);
+                            ropeCells[x, y] = true;
+                            break;
+                        case '~':   // chocolate river: the animated surface on the top cell of each column
+                            bool riverAbove = row > 0 && x < lines[row - 1].Length && lines[row - 1][x] == '~';
+                            hazard.SetTile(cell, riverAbove ? riverTile : riverSurfaceTile);
+                            break;
+                        case '^':   // rock-candy spikes, pointing away from the solid tile they stand on
+                            hazard.SetTile(cell, spikesTile);
+                            float angle = SpikeAngle(lines, row, x);
+                            if (angle != 0f)
+                            {
+                                hazard.SetTileFlags(cell, TileFlags.None);
+                                hazard.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0f, 0f, angle)));
+                            }
+                            break;
                         case 'P':
                             result.playerStart = new Vector2(x + 0.5f, y);
                             result.foundStart = true;
@@ -212,6 +255,9 @@ namespace CakeDog
                         case 'b':   // mercenary bee
                         case 't':   // bitter beetle
                         case 'm':   // medicine
+                        case 'r':   // rat guard
+                        case 'J':   // jelly bounce pad
+                        case 'I':   // melting platform
                             result.spawns.Add(new Spawn { symbol = c, x = x, y = y });
                             break;
                         default:
@@ -226,6 +272,7 @@ namespace CakeDog
             LevelRuntime.RebuildGroundCollider(solid); // now, not at the next editor update: the bake saves right away
 
             PaintLadderTops(ladderCells, oneWayCells, width, height, ladder, ladderTile);
+            PaintLadderTops(ropeCells, oneWayCells, width, height, ladder, ropeTile);
 
             if (skipped.Count > 0)
             {
@@ -258,6 +305,15 @@ namespace CakeDog
                 if (parts[0] == "@pit" && parts.Length == 5 && TryNumbers(parts, 1, out float[] pit))
                 {
                     result.pits.Add(new Rect(pit[0], pit[1], pit[2], pit[3]));
+                    continue;
+                }
+
+                if (parts[0] == "@rope" && (parts.Length == 4 || (parts.Length == 5 && parts[4] == "closed"))
+                    && int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int ropeX)
+                    && float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float ropeTop)
+                    && int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out int ropeLength))
+                {
+                    result.ropes.Add(new Rope { x = ropeX, top = ropeTop, length = Mathf.Max(2, ropeLength), closed = parts.Length == 5 });
                     continue;
                 }
 
@@ -325,6 +381,26 @@ namespace CakeDog
                 ambient = after[0],
                 difficulty = after[1]
             };
+        }
+
+        static bool SolidChar(List<string> lines, int row, int x)
+        {
+            if (row < 0 || row >= lines.Count || x < 0 || x >= lines[row].Length) return false;
+            char c = lines[row][x];
+            return c == '#' || c == '/' || c == '\\' || c == '[' || c == ']';
+        }
+
+        /// <summary>
+        /// Spikes point up when they stand on solid ground; otherwise they hang from the ceiling (180°)
+        /// or stick out of a wall on their left (-90°, pointing right) or right (90°, pointing left).
+        /// </summary>
+        static float SpikeAngle(List<string> lines, int row, int x)
+        {
+            if (SolidChar(lines, row + 1, x)) return 0f;   // the row below is the next line
+            if (SolidChar(lines, row - 1, x)) return 180f;
+            if (SolidChar(lines, row, x - 1)) return -90f;
+            if (SolidChar(lines, row, x + 1)) return 90f;
+            return 0f;
         }
 
         /// <summary>Puts a foot tile under the low end of each slope, where the map has '#'.</summary>

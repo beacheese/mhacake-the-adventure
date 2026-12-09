@@ -177,6 +177,7 @@ namespace CakeDog.EditorTools
             var tile = LoadOrCreate<Tile>(tileName);
             tile.sprite = sprite;
             tile.colliderType = Tile.ColliderType.None; // hazards get their trigger zones in code
+            tile.flags = TileFlags.LockColor;           // not the transform: spikes are turned for walls and ceilings
             EditorUtility.SetDirty(tile);
         }
 

@@ -4,7 +4,8 @@
       "level": "testroom",
       "campfires": [
         { "id": "test_left",  "name": "Test Room: Left Candle" },
-        { "id": "test_right", "name": "Test Room: Right Candle" }
+        { "id": "test_right", "name": "Test Room: Right Candle" },
+        { "id": "test_hazards", "name": "Test Room: Hazard Candle" }
       ]
     },
     {

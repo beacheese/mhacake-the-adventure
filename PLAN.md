@@ -165,7 +165,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
 | 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Brownie and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a, 2b and 2c done and tested (Dec 7)**; 3b is complete (see "Done in 3b part 2c") |
-| 4 Outdoor part 2 + Castle Hall | **Planned** (Dec 8) in steps 4a to 4d, waiting for your OK (see "Milestone 4" at the end) |
+| 4 Outdoor part 2 + Castle Hall | Plan approved (Dec 9). **4a coded (Dec 9), waiting for your test** (see "Done in 4a" at the end); 4b to 4d not started |
 | 5 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -549,3 +549,14 @@ Four steps, **with a stop for your test after each**. All numbers are starting v
 4. **The Gummy Bear blocks resting only while the fight is on**, since Castle Gate is within 8 tiles of the arena.
 5. **Rat guard's slow turn** is the forgiving part; set it to 0 for a stricter guard.
 6. **Ground under a river keeps its frosting lip** (the rule tile can't see the Hazard tilemap). I only change this if it looks wrong.
+
+### Done in 4a (coded Dec 9, compiled outside Unity with no errors or warnings; not yet run in Unity)
+- **Hazards:** `~` river and `^` spikes on a new `Hazard` tilemap. On Play, `LevelRuntime` builds trigger boxes from the painted cells (smaller than the art: spike tips and the top of the river surface don't count). `PlayerHealth` checks them with the middle 75% of Brownie's body: 1 heart and back to safe ground, like a pit. Spikes are turned automatically to point away from their wall or ceiling; the baker keeps the rotation.
+- **Safe ground:** never on a jelly pad (`UnsafeGround` marker) and never within 1.2 tiles of a hazard. Pink and melting platforms were already excluded.
+- **Jelly pad** (`J`, `BouncePad`): solid 0.85 × 0.62 block. Landing on it launches Brownie 7 tiles up and gives back the double jump and air dash; a jump pressed while landing is used up so it can't shrink the bounce.
+- **Melting platform** (`I`, `MeltingPlatform`): a one-way strip at the top of its cell. Melts through 4 stages in 1.2 s once Brownie stands on it, returns after 3 s, waits while he is in its cell.
+- **Ropes:** `|` rope tiles on the Ladder tilemap (same climb code). `HangingRope` prefab and `@rope x y length [closed]` lines. Climbing to the top of a rope with nothing to stand on hops Brownie onto the ledge beside it. Closed ropes open with E from the top and are stored in `PersistentProgress.openedShortcuts` (kept after death).
+- **Rat guard** (`r`, `RatGuard`): HP 4, 7 crumbs. Patrol, chase, 0.6 s turn, telegraph (zone value + 0.15 s), 1.8-tile lunge with a spear box, 0.8 s recovery. Front punches and barks are blocked (`EnemyBase.Blocks`, `HitResult.Blocked`) and push Brownie back; pogo is never blocked. A placeholder shield child shows the shield side until the real art exists.
+- **Test room:** 241 tiles wide; new section x 160–240 (Hazard Candle, sign, cave and approach zones, two `@rope` lines). `campfires.json` and `signs.json` updated (the new sign comes first in reading order).
+- Files: new `UnsafeGround`, `BouncePad`, `MeltingPlatform`, `HangingRope`, `RatGuard`; changed `PlayerController`, `PlayerHealth`, `EnemyBase`, `EnemyFactory`, `LevelLoader`, `LevelRuntime`, `SortOrder`, `PersistentProgress`, `LevelBaker`, `LevelBakerZones`, `PrefabGenerator`, `TileGenerator`.
+- **Plan changes:** no `Hazard` component (the runtime strips plus the check in `PlayerHealth` cover it). Melting platforms became one-way strips rather than solid blocks, because the art is a thin wafer at the top of the cell.

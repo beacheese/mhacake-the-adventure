@@ -22,7 +22,13 @@ namespace CakeDog
         PlayerController controller;
         PlayerCombat combat;
         CombatTuning tuning;
+        BoxCollider2D body;
+        ContactFilter2D hazardFilter;
+        readonly System.Collections.Generic.List<Collider2D> hazards = new System.Collections.Generic.List<Collider2D>();
         bool dying;
+
+        /// <summary>Only the middle of Brownie's body touches hazards (a forgiving hit box).</summary>
+        const float HazardBodyScale = 0.75f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => DamageModifier = null;
@@ -32,9 +38,26 @@ namespace CakeDog
             controller = GetComponent<PlayerController>();
             combat = GetComponent<PlayerCombat>();
             tuning = Tuning.Combat;
+            body = GetComponent<BoxCollider2D>();
+            hazardFilter = new ContactFilter2D { useTriggers = true };
+            hazardFilter.SetLayerMask(LayerMask.GetMask(Layers.HazardName));
         }
 
         public bool IsDead => dying;
+
+        /// <summary>
+        /// Rock-candy spikes and the chocolate river (trigger strips on the Hazard layer, built on Play
+        /// from the Hazard tilemap): touching one is like falling into a pit.
+        /// </summary>
+        void FixedUpdate()
+        {
+            if (dying || body == null || controller.State == PlayerState.Dead) return;
+
+            Bounds b = body.bounds;
+            hazards.Clear();
+            if (Physics2D.OverlapBox(b.center, (Vector2)b.size * HazardBodyScale, 0f, hazardFilter, hazards) > 0)
+                FallIntoHazard(1);
+        }
 
         /// <summary>
         /// Hurts Brownie. <paramref name="sourcePosition"/> decides the knockback direction.
@@ -70,7 +93,7 @@ namespace CakeDog
         }
 
         /// <summary>
-        /// A pit (later also spikes and the chocolate river): Brownie goes back to the last safe ground
+        /// A pit, spikes or the chocolate river: Brownie goes back to the last safe ground
         /// and loses <paramref name="amount"/> hearts, every time, even while flickering or dashing.
         /// </summary>
         public void FallIntoHazard(int amount)

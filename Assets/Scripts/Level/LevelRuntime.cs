@@ -36,12 +36,14 @@ namespace CakeDog
             var solid = new List<Tilemap>();
             var oneWay = new List<Tilemap>();
             var ladder = new List<Tilemap>();
+            var hazard = new List<Tilemap>();
             foreach (Tilemap map in Object.FindObjectsByType<Tilemap>())
             {
                 int layer = map.gameObject.layer;
                 if (layer == Layers.Ground) solid.Add(map);
                 else if (layer == Layers.OneWay) oneWay.Add(map);
                 else if (layer == Layers.Climbable) ladder.Add(map);
+                else if (layer == Layers.Hazard) hazard.Add(map);
             }
             if (solid.Count == 0) return null;
 
@@ -56,6 +58,7 @@ namespace CakeDog
             var all = new List<Tilemap>(solid);
             all.AddRange(oneWay);
             all.AddRange(ladder);
+            all.AddRange(hazard);
             var result = new Result { levelBounds = PaintedBounds(all) };
             result.cameraBounds = FindCameraBounds(result.levelBounds);
             FindPlayerStart(result);
@@ -65,6 +68,7 @@ namespace CakeDog
             result.zones = new GameObject("RuntimeZones").transform;
             foreach (Tilemap map in oneWay) BuildOneWayStrips(map, result.zones);
             foreach (Tilemap map in ladder) BuildLadderZones(map, result.zones);
+            foreach (Tilemap map in hazard) BuildHazardStrips(map, result.zones);
 
             CheckCampfireIds();
             return result;
@@ -218,6 +222,74 @@ namespace CakeDog
                     box.isTrigger = true;
                 }
             }
+        }
+
+        /// <summary>
+        /// The part of a hazard cell that hurts, relative to the cell centre, before the tile's own
+        /// rotation. Smaller than the art, to be forgiving (Docs/Art/TILESET.md).
+        /// </summary>
+        static Rect HazardShape(TileBase tile)
+        {
+            string tileName = tile != null ? tile.name : "";
+            if (tileName.StartsWith("spike")) return Rect.MinMaxRect(-0.38f, -0.5f, 0.38f, 0.15f); // crystal tips are left out
+            if (tileName.Contains("surface")) return Rect.MinMaxRect(-0.5f, -0.5f, 0.5f, 0.1f);   // chocolate line at 0.3 below the top
+            return Rect.MinMaxRect(-0.5f, -0.5f, 0.5f, 0.5f);                                       // river body: the whole cell
+        }
+
+        /// <summary>
+        /// Trigger boxes on the Hazard layer for the painted spikes and river (PlayerHealth checks
+        /// them). Each cell's shape is turned with the tile (spikes on walls and ceilings), and
+        /// neighbouring cells of a row with the same shape are joined into one box.
+        /// </summary>
+        static void BuildHazardStrips(Tilemap map, Transform parent)
+        {
+            int layer = Layers.Hazard;
+            map.CompressBounds();
+            BoundsInt b = map.cellBounds;
+            for (int y = b.yMin; y < b.yMax; y++)
+            {
+                bool open = false;
+                Rect run = default;
+                for (int x = b.xMin; x <= b.xMax; x++)
+                {
+                    var cell = new Vector3Int(x, y, 0);
+                    bool has = x < b.xMax && map.HasTile(cell);
+                    Rect rect = default;
+                    if (has)
+                    {
+                        Rect shape = HazardShape(map.GetTile(cell));
+                        Quaternion turn = map.GetTransformMatrix(cell).rotation;
+                        Vector2 a = turn * new Vector3(shape.xMin, shape.yMin, 0f);
+                        Vector2 c = turn * new Vector3(shape.xMax, shape.yMax, 0f);
+                        Vector2 centre = map.GetCellCenterWorld(cell);
+                        rect = Rect.MinMaxRect(centre.x + Mathf.Min(a.x, c.x), centre.y + Mathf.Min(a.y, c.y),
+                                               centre.x + Mathf.Max(a.x, c.x), centre.y + Mathf.Max(a.y, c.y));
+                    }
+
+                    bool joins = has && open && Mathf.Abs(rect.xMin - run.xMax) < 0.01f
+                                 && Mathf.Abs(rect.yMin - run.yMin) < 0.01f && Mathf.Abs(rect.yMax - run.yMax) < 0.01f;
+                    if (joins)
+                    {
+                        run.xMax = rect.xMax;
+                        continue;
+                    }
+
+                    if (open) AddHazardBox(run, layer, parent);
+                    open = has;
+                    run = rect;
+                }
+            }
+        }
+
+        static void AddHazardBox(Rect rect, int layer, Transform parent)
+        {
+            var go = new GameObject("HazardStrip");
+            go.transform.SetParent(parent, false);
+            go.transform.position = rect.center;
+            if (layer >= 0) go.layer = layer;
+            var box = go.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+            box.size = rect.size;
         }
 
         /// <summary>

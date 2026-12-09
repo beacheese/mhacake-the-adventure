@@ -6,7 +6,8 @@ namespace CakeDog
     {
         SoldierAnt,
         MercenaryBee,
-        BitterBeetle
+        BitterBeetle,
+        RatGuard
     }
 
     /// <summary>
@@ -23,6 +24,7 @@ namespace CakeDog
             {
                 case EnemyKind.MercenaryBee: return "bee";
                 case EnemyKind.BitterBeetle: return "beetle";
+                case EnemyKind.RatGuard: return "ratguard";
                 default: return "ant";
             }
         }
@@ -35,6 +37,7 @@ namespace CakeDog
             {
                 case EnemyKind.MercenaryBee: sizePx = new Vector2(12f, 11f); break;
                 case EnemyKind.BitterBeetle: sizePx = new Vector2(14f, 10f); break;
+                case EnemyKind.RatGuard: sizePx = new Vector2(12f, 12f); break;
                 default: sizePx = new Vector2(12f, 9f); break;
             }
 
@@ -65,6 +68,7 @@ namespace CakeDog
             {
                 case EnemyKind.MercenaryBee: go.AddComponent<MercenaryBee>(); break;
                 case EnemyKind.BitterBeetle: go.AddComponent<BitterBeetle>(); break;
+                case EnemyKind.RatGuard: go.AddComponent<RatGuard>(); break;
                 default: go.AddComponent<SoldierAnt>(); break;
             }
             return go;

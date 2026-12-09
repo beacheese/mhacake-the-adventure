@@ -11,7 +11,8 @@ namespace CakeDog.EditorTools
     /// <item>Entities/Campfire, Entities/Sign</item>
     /// <item>Level/PlayerStart, Level/CameraBounds, Level/Zone, Level/Pit</item>
     /// <item>Pickups/Pickup_Crumb, Pickup_GoldenCherry, Pickup_Medicine</item>
-    /// <item>Enemies/SoldierAnt, MercenaryBee, BitterBeetle</item>
+    /// <item>Enemies/SoldierAnt, MercenaryBee, BitterBeetle, RatGuard (with a placeholder shield child)</item>
+    /// <item>Level/JellyPad, Level/MeltingPlatform, Level/HangingRope (Milestone 4 mechanics)</item>
     /// <item>Dev/TrainingDummy, Dev/SpikyDummy (test room only)</item>
     /// <item>Deco/Deco_meadow_* (all 14 Meadow deco pieces)</item>
     /// <item>Backgrounds/BG_Meadow, BG_Cave, BG_Approach, BG_Hall, BG_Boss (parallax groups)</item>
@@ -44,6 +45,10 @@ namespace CakeDog.EditorTools
             BuildEnemy(EnemyKind.SoldierAnt, "SoldierAnt", "ant_walk", 2, 3);
             BuildEnemy(EnemyKind.MercenaryBee, "MercenaryBee", "bee_fly", 2, 4);
             BuildEnemy(EnemyKind.BitterBeetle, "BitterBeetle", "beetle_idle", 3, 5);
+            BuildEnemy(EnemyKind.RatGuard, "RatGuard", "ratguard_walk", 4, 7, AddRatShield);
+            BuildJellyPad();
+            BuildMeltingPlatform();
+            BuildHangingRope();
             BuildDummy("TrainingDummy", false, new Color(0.8f, 0.65f, 0.4f));
             BuildDummy("SpikyDummy", true, new Color(0.85f, 0.25f, 0.3f));
             foreach (DecoSpec deco in ArtSpecs.MeadowDeco) BuildDeco(deco);
@@ -190,7 +195,8 @@ namespace CakeDog.EditorTools
             Save(root, "Pickups");
         }
 
-        static void BuildEnemy(EnemyKind kind, string prefabName, string previewStrip, int health, int crumbs)
+        static void BuildEnemy(EnemyKind kind, string prefabName, string previewStrip, int health, int crumbs,
+                               System.Action<GameObject> extra = null)
         {
             string setId = EnemyFactory.SpriteSetId(kind);
             string controllerPath = AssetDatabase.FindAssets(setId + " t:AnimatorController", new[] { ArtCatalog.AnimationsRoot })
@@ -217,7 +223,129 @@ namespace CakeDog.EditorTools
             Sprite[] preview = folder != null ? LoadFrames(ArtCatalog.SpritesRoot + "/" + folder + "/" + previewStrip + ".png") : new Sprite[0];
             if (preview.Length > 0) root.GetComponent<SpriteRenderer>().sprite = preview[0];
 
+            extra?.Invoke(root);
             Save(root, "Enemies");
+        }
+
+        /// <summary>
+        /// The rat guard's cracker shield as a placeholder box in front of it, so the mechanic reads
+        /// before the real art exists. Delete the child once the rat art has its own shield.
+        /// </summary>
+        static void AddRatShield(GameObject root)
+        {
+            var shield = new GameObject("Shield (placeholder)");
+            shield.transform.SetParent(root.transform, false);
+            shield.transform.localPosition = new Vector3(-0.42f, 0.08f, 0f);
+            shield.transform.localScale = new Vector3(0.2f, 0.62f, 1f);
+            var renderer = shield.AddComponent<SpriteRenderer>();
+            renderer.sprite = DevBoxSprite();
+            renderer.color = new Color32(0xD8, 0xBE, 0x96, 0xFF); // pale cracker, > 40 RGB from Brownie's sponge
+            renderer.sortingOrder = SortOrder.Characters;
+
+            var so = new SerializedObject(root.GetComponent<RatGuard>());
+            so.FindProperty("shield").objectReferenceValue = shield.transform;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // --- Cave and Approach mechanics (Docs/Art/TILESET.md: jelly_hd_pad, melt_hd_platform, tiles_hd_common) ---
+
+        /// <summary>'J': a solid jelly block (0.85 x 0.62 tiles, Ground layer). The root sits at the cell's bottom centre.</summary>
+        static void BuildJellyPad()
+        {
+            Sprite[] frames = LoadFrames(ArtSpecs.TilesFolder + "/jelly_hd_pad.png");
+            if (frames.Length < 3)
+            {
+                Skip("JellyPad", "jelly_hd_pad (3 frames)");
+                return;
+            }
+
+            var root = new GameObject("JellyPad");
+            root.layer = LayerMask.NameToLayer(Layers.GroundName);
+            var box = root.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(0.85f, 0.62f);
+            box.offset = new Vector2(0f, 0.31f);
+            var pad = root.AddComponent<BouncePad>();
+            root.AddComponent<UnsafeGround>();
+
+            // The art fills its cell from the bottom; the slice has a centre pivot.
+            SpriteRenderer visual = AddSprite(root.transform, "Visual", frames[0], SortOrder.Tilemap, new Vector2(0f, 0.5f));
+
+            var so = new SerializedObject(pad);
+            so.FindProperty("visual").objectReferenceValue = visual;
+            so.FindProperty("idleSprite").objectReferenceValue = frames[0];
+            so.FindProperty("squashSprite").objectReferenceValue = frames[1];
+            so.FindProperty("stretchSprite").objectReferenceValue = frames[2];
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Save(root, "Level");
+        }
+
+        /// <summary>'I': a one-way strip at the top of its cell that melts away. The root sits at the cell's centre.</summary>
+        static void BuildMeltingPlatform()
+        {
+            Sprite[] frames = LoadFrames(ArtSpecs.TilesFolder + "/melt_hd_platform.png");
+            if (frames.Length == 0)
+            {
+                Skip("MeltingPlatform", "melt_hd_platform");
+                return;
+            }
+
+            var root = new GameObject("MeltingPlatform");
+            var platform = root.AddComponent<MeltingPlatform>();
+            SpriteRenderer visual = AddSprite(root.transform, "Visual", frames[0], SortOrder.OneWay, Vector2.zero);
+
+            var strip = new GameObject("Strip");
+            strip.transform.SetParent(root.transform, false);
+            strip.transform.localPosition = new Vector3(0f, 0.5f - LevelRuntime.OneWayThickness / 2f, 0f);
+            strip.layer = LayerMask.NameToLayer(Layers.OneWayName);
+            var box = strip.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+            box.size = new Vector2(1f, LevelRuntime.OneWayThickness);
+
+            var so = new SerializedObject(platform);
+            so.FindProperty("visual").objectReferenceValue = visual;
+            so.FindProperty("strip").objectReferenceValue = box;
+            SetArray(so.FindProperty("stages"), frames);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Save(root, "Level");
+        }
+
+        /// <summary>A licorice rope hanging from its root (top anchor): top piece, tiled middle, frayed end.</summary>
+        static void BuildHangingRope()
+        {
+            Sprite[] common = LoadFrames(ArtSpecs.TilesFolder + "/tiles_hd_common.png");
+            if (common.Length < 5)
+            {
+                Skip("HangingRope", "tiles_hd_common (rope slices 2-4)");
+                return;
+            }
+
+            var root = new GameObject("HangingRope");
+            root.layer = LayerMask.NameToLayer(Layers.ClimbableName);
+            var box = root.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+            var rope = root.AddComponent<HangingRope>();
+
+            SpriteRenderer top = AddSprite(root.transform, "Top", common[2], SortOrder.Tilemap, new Vector2(0f, -0.5f));
+            SpriteRenderer middle = AddSprite(root.transform, "Middle", common[3], SortOrder.Tilemap, new Vector2(0f, -3f));
+            middle.drawMode = SpriteDrawMode.Tiled;
+            middle.size = new Vector2(1f, 4f); // the default length of 6 tiles
+            box.size = new Vector2(LevelRuntime.LadderWidth, 6f);
+            box.offset = new Vector2(0f, -3f);
+            SpriteRenderer end = AddSprite(root.transform, "End", common[4], SortOrder.Tilemap, new Vector2(0f, -5.5f));
+            SpriteRenderer prompt = AddSprite(root.transform, "Prompt", LoadSprite(ArtSpecs.ObjectsFolder + "/ui_prompt_e.png"),
+                                              SortOrder.Prompts, new Vector2(0f, 1.25f));
+            prompt.enabled = false;
+
+            var so = new SerializedObject(rope);
+            so.FindProperty("top").objectReferenceValue = top;
+            so.FindProperty("middle").objectReferenceValue = middle;
+            so.FindProperty("end").objectReferenceValue = end;
+            so.FindProperty("prompt").objectReferenceValue = prompt;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Save(root, "Level");
         }
 
         /// <summary>Test-room dummies: a tinted box (1 x 1 tile collider, scaled down a little).</summary>

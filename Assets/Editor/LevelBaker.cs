@@ -46,6 +46,7 @@ namespace CakeDog.EditorTools
             Transform deco = Child(level.root.transform, "Deco");
 
             PlaceEntities(placer, level, level.spawns, TestRoomLevel, null, entities);
+            PlaceRopes(placer, level.ropes, TestRoomLevel, entities);
             foreach (LevelLoader.Deco piece in level.decos)
                 placer.Place("Deco_" + piece.name, piece.position, deco);
             PlacePlayerStart(placer, level);
@@ -102,6 +103,15 @@ namespace CakeDog.EditorTools
                     case 't':
                         placer.Place("BitterBeetle", FeetOf(spawn), parent);
                         break;
+                    case 'r':
+                        placer.Place("RatGuard", FeetOf(spawn), parent);
+                        break;
+                    case 'J':
+                        placer.Place("JellyPad", FeetOf(spawn), parent);
+                        break;
+                    case 'I':
+                        placer.Place("MeltingPlatform", TileCenter(spawn), parent);
+                        break;
                     case 'd':
                         placer.Place("TrainingDummy", FeetOf(spawn), parent);
                         break;
@@ -118,6 +128,23 @@ namespace CakeDog.EditorTools
                         placer.Place("Pickup_Medicine", TileCenter(spawn), parent);
                         break;
                 }
+            }
+        }
+
+        /// <summary>A HangingRope prefab per @rope line, with its length, closed flag and a stable shortcut id.</summary>
+        static void PlaceRopes(Placer placer, IEnumerable<LevelLoader.Rope> ropes, string levelName, Transform parent)
+        {
+            foreach (LevelLoader.Rope spec in ropes)
+            {
+                GameObject go = placer.Place("HangingRope", new Vector2(spec.x + 0.5f, spec.top), parent);
+                if (go == null) continue;
+                var rope = go.GetComponent<HangingRope>();
+                var so = new SerializedObject(rope);
+                so.FindProperty("length").intValue = spec.length;
+                so.FindProperty("startsClosed").boolValue = spec.closed;
+                so.FindProperty("shortcutId").stringValue = levelName + ":rope:" + spec.x + "," + Mathf.RoundToInt(spec.top);
+                so.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.RecordPrefabInstancePropertyModifications(rope);
             }
         }
 

@@ -144,6 +144,12 @@ namespace CakeDog
         /// <summary>Called after a hit lands (and before death is checked). Knockback, interrupts.</summary>
         protected virtual void OnHit(HitInfo hit) { }
 
+        /// <summary>True if this hit is stopped by a shield (no damage, no sugar). The rat guard's cracker shield.</summary>
+        protected virtual bool Blocks(HitInfo hit) => false;
+
+        /// <summary>Called when <see cref="Blocks"/> stopped a hit.</summary>
+        protected virtual void OnBlocked(HitInfo hit) { }
+
         // --- Loop ---
 
         protected virtual void Update()
@@ -182,6 +188,12 @@ namespace CakeDog
         public HitResult ReceiveHit(HitInfo hit)
         {
             if (!IsAlive) return HitResult.Ignored;
+
+            if (Blocks(hit))
+            {
+                OnBlocked(hit);
+                return HitResult.Blocked;
+            }
 
             health -= hit.damage;
             flashUntil = Time.time + 0.1f;

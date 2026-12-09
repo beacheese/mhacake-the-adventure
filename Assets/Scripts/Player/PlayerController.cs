@@ -81,6 +81,9 @@ namespace CakeDog
         /// <summary>Standing on a slope (solid ground that isn't flat).</summary>
         public bool OnSlope => onSolidGround && groundNormal.y < FlatNormalY;
 
+        /// <summary>The solid collider Brownie stands on this step (tilemap, jelly pad...), or null.</summary>
+        public Collider2D GroundCollider => onSolidGround ? groundCollider : null;
+
         /// <summary>True while hits must be ignored: the dash, the flicker after a hit, and while dead.</summary>
         public bool Invincible => State == PlayerState.Dash || State == PlayerState.Dead || Time.time < invincibleUntil;
 
@@ -111,6 +114,12 @@ namespace CakeDog
 
         /// <summary>Safe ground must reach this far to both sides, so he isn't put back on a ledge's edge.</summary>
         const float SafeMargin = 0.8f;
+
+        /// <summary>Safe ground must be at least this far (tiles, sideways) from spikes or the river.</summary>
+        const float SafeHazardDistance = 1.2f;
+
+        /// <summary>Climbing off the top of a hanging rope hops this high (tiles) onto the ledge beside it.</summary>
+        const float RopeTopHopHeight = 0.7f;
 
         PlayerTuning tuning;
         Rigidbody2D rb;
@@ -147,6 +156,7 @@ namespace CakeDog
         bool onSolidGround;       // standing on solid ground (flat or slope) this step
         bool wasOnSolidGround;    // ...and last step
         Vector2 groundNormal = Vector2.up;
+        Collider2D groundCollider; // the solid collider under him (set with groundNormal)
         bool slopeProjected;      // last step's velocity was turned along a slope
         float slopeAlongSpeed;    // the horizontal speed it came from
         Vector2 lastSetVelocity;  // what we gave the rigidbody last step
@@ -167,6 +177,7 @@ namespace CakeDog
         ContactFilter2D groundFilter;
         ContactFilter2D ladderFilter;
         ContactFilter2D platformFilter;
+        ContactFilter2D hazardFilter;
         readonly RaycastHit2D[] hitBuffer = new RaycastHit2D[8];
         readonly List<Collider2D> overlapBuffer = new List<Collider2D>();
 
@@ -195,6 +206,8 @@ namespace CakeDog
             ladderFilter.SetLayerMask(LayerMask.GetMask(Layers.ClimbableName));
             platformFilter = new ContactFilter2D { useTriggers = true };
             platformFilter.SetLayerMask(LayerMask.GetMask(Layers.OneWayName));
+            hazardFilter = new ContactFilter2D { useTriggers = true };
+            hazardFilter.SetLayerMask(LayerMask.GetMask(Layers.HazardName));
 
             CacheClipLengths();
             RespawnPoint = rb.position;
@@ -305,8 +318,12 @@ namespace CakeDog
                 airJumpAvailable = true;
             }
 
-            if (onSolid && CanAct && groundNormal.y >= FlatNormalY && HasGroundBeside(-SafeMargin) && HasGroundBeside(SafeMargin))
+            if (onSolid && CanAct && groundNormal.y >= FlatNormalY && IsSafeGround()
+                && HasGroundBeside(-SafeMargin) && HasGroundBeside(SafeMargin))
                 SafePosition = rb.position;
+
+            // Landing on a jelly pad throws Brownie up.
+            if (onSolid && v.y <= 0.01f && TryPadBounce(ref v)) onSolid = false;
 
             if (rb.position.y < KillY)
             {
@@ -354,6 +371,46 @@ namespace CakeDog
         }
 
         /// <summary>
+        /// Ground a hazard may put Brownie back on: not a jelly pad or other <see cref="UnsafeGround"/>,
+        /// and no spikes or river close beside it. (Pink and melting platforms never count: they aren't solid.)
+        /// </summary>
+        bool IsSafeGround()
+        {
+            if (groundCollider != null && groundCollider.GetComponentInParent<UnsafeGround>() != null) return false;
+
+            overlapBuffer.Clear();
+            var center = rb.position + new Vector2(0f, 0.5f);
+            var size = new Vector2(SafeHazardDistance * 2f + box.size.x, 1.8f);
+            return Physics2D.OverlapBox(center, size, 0f, hazardFilter, overlapBuffer) == 0;
+        }
+
+        /// <summary>
+        /// Standing on a jelly pad: launch straight up, give back the double jump and air dash. A jump
+        /// pressed while landing is used up, so it never replaces the (much higher) bounce.
+        /// </summary>
+        bool TryPadBounce(ref Vector2 v)
+        {
+            if (groundCollider == null || Time.time < ignoreGroundUntil) return false;
+            if (State == PlayerState.Climb || State == PlayerState.Dead || State == PlayerState.Rest) return false;
+            BouncePad pad = groundCollider.GetComponentInParent<BouncePad>();
+            if (pad == null) return false;
+
+            v.y = Mathf.Sqrt(2f * gravity * Mathf.Max(0.5f, pad.LaunchHeight));
+            ignoreGroundUntil = Time.time + TakeOffTime;
+            jumpPressedAt = -10f;
+            lastGroundedAt = -10f;
+            airJumpAvailable = true;
+            airDashAvailable = true;
+            Grounded = false;
+            onSolidGround = false;
+            onPlatform = false;
+            if (State != PlayerState.Heal) Machine.Set(PlayerState.Jump);
+            currentAnimation = null;
+            pad.Bounced();
+            return true;
+        }
+
+        /// <summary>
         /// Puts Brownie back on <see cref="SafePosition"/> (out of a pit) and makes him briefly
         /// invincible, with the usual flicker.
         /// </summary>
@@ -393,6 +450,7 @@ namespace CakeDog
             distance = 0f;
             bool found = false;
             float bestY = float.MinValue;
+            Collider2D best = null;
             for (int i = 0; i < count; i++)
             {
                 RaycastHit2D hit = hitBuffer[i];
@@ -402,7 +460,9 @@ namespace CakeDog
                 bestY = hit.point.y;
                 normal = hit.normal;
                 distance = hit.distance;
+                best = hit.collider;
             }
+            if (found) groundCollider = best;
             return found;
         }
 
@@ -712,12 +772,25 @@ namespace CakeDog
             float climb = move.y > 0.3f ? climbSpeed : (move.y < -0.3f ? -climbSpeed : 0f);
             float feetY = rb.position.y;
 
-            // Reaching the top steps Brownie onto the platform at the top of the ladder.
+            // Reaching the top steps Brownie onto the platform at the top of the ladder. A rope hanging
+            // beside a ledge has nothing to stand on at its top: hop onto the ledge instead.
             if (climb > 0f && feetY >= top - 0.02f)
             {
-                rb.position = new Vector2(rb.position.x, top + PlatformStandOffset);
-                LeaveClimb(PlayerState.Idle);
-                return Vector2.zero;
+                if (HasSupportAt(rb.position.x, top))
+                {
+                    rb.position = new Vector2(rb.position.x, top + PlatformStandOffset);
+                    LeaveClimb(PlayerState.Idle);
+                    return Vector2.zero;
+                }
+
+                int side = LedgeSideAt(top, inputX);
+                if (side == 0) return Vector2.zero; // nowhere to go: hang at the top
+
+                Facing = side;
+                ignoreGroundUntil = Time.time + TakeOffTime;
+                LeaveClimb(PlayerState.Jump);
+                SetForcedVelocityX(side * walkSpeed, 0.2f);
+                return new Vector2(side * walkSpeed, Mathf.Sqrt(2f * gravity * RopeTopHopHeight));
             }
 
             // Reaching the bottom: stand on the ground, or let go and fall.
@@ -733,6 +806,28 @@ namespace CakeDog
             }
 
             return new Vector2(0f, climb);
+        }
+
+        /// <summary>Solid ground or a pink platform right at height <paramref name="y"/> under x.</summary>
+        static bool HasSupportAt(float x, float y)
+        {
+            return GroundProbe.FindGround(new Vector2(x, y + 0.2f), 0.35f, out _, out _, y + 0.01f);
+        }
+
+        /// <summary>
+        /// The side (+1 right, -1 left) with ground level with the top of a rope, preferring the side
+        /// held (then the side faced). 0 if neither side has any.
+        /// </summary>
+        int LedgeSideAt(float top, float inputX)
+        {
+            int first = inputX != 0f ? (int)inputX : Facing;
+            foreach (int side in new[] { first, -first })
+            {
+                Vector2 probe = new Vector2(rb.position.x + side * 0.9f, top + 0.4f);
+                if (GroundProbe.FindGround(probe, 0.8f, out float height, out _, top + 0.41f) && Mathf.Abs(height - top) <= 0.4f)
+                    return side;
+            }
+            return 0;
         }
 
         void LeaveClimb(PlayerState next)
@@ -939,6 +1034,7 @@ namespace CakeDog
             wasOnSolidGround = false;
             onSolidGround = false;
             groundNormal = Vector2.up;
+            groundCollider = null;
             lastSetVelocity = Vector2.zero;
         }
     }

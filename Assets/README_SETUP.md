@@ -16,7 +16,7 @@ After every pull or art change, run **Tools > Cake Dog > Build All**. It is safe
 | Tiles | Builds the tile assets from the HD tile sheets into `Assets/Art/Tiles/Generated` (ground rule tiles, slopes, feet, wafer platforms, ladder, rope, spikes, river) |
 | Tile palette | Builds the "CakeDog Tiles" palette (Window > 2D > Tile Palette) with every tile |
 | Animators | One clip per strip, one controller per character (states only, no transitions) |
-| Prefabs | Builds the prefabs in `Assets/Prefabs`: player start, camera bounds, campfire, sign, pickups, enemies, Meadow deco, parallax backgrounds |
+| Prefabs | Builds the prefabs in `Assets/Prefabs`: player start, camera bounds, campfire, sign, pickups, enemies (rat guard included), jelly pad, melting platform, hanging rope, Meadow deco, parallax backgrounds |
 | Asset catalog | Finds audio clips, animator controllers, tiles, prefabs and art sprites for runtime code |
 | Scenes | Builds the AnimPreview scene and **bakes the TestRoom scene from `testroom.txt`** (overwritten every run; it is a dev scene); builds the Defeat Screen; keeps Build Settings in sync. Outdoor, CastleHall and BossRoom will never be overwritten |
 | Font metadata | Upgrades old font importer metadata (removes the TextMesh Pro `LiberationSans.ttf` warning) |
@@ -121,6 +121,10 @@ Please report anything that feels off with the value you would change; speeds, j
 - **Slopes:** `/` and `\` are 45°, `[[` and `]]` are 22.5° (always two cells). Every slope needs `#` directly under its low end: a foot tile goes there so the frosting doesn't pinch. The loader warns if one is missing.
 - **Zones:** `@zone <id> <x> <y> <width> <height> "<TITLE>" <ambient> <difficulty>`. The id picks the background: `meadow`, `cave`, `approach`, `castle_hall` or `boss`.
 - **Pits:** `@pit <x> <y> <width> <height>` places a Pit prefab at the bottom of a hole.
+- **Hazards (Milestone 4):** `~` chocolate river and `^` rock-candy spikes go on the Hazard tilemap. Touching either costs 1 heart and puts Brownie back on the last safe ground (like a pit). In a river column the top `~` gets the animated surface, the ones below the body; keep the river reaching the bottom of its pit. Spikes point away from the solid tile they stand on: up on a floor, down from a ceiling, sideways out of a wall.
+- **Jelly pad and melting platform:** `J` (stands on the floor of its cell) and `I` (a wafer at the top of its cell, works like `=`). Both are prefabs.
+- **Ropes:** `|` is a licorice rope, climbed like a ladder (hang it from a ceiling, or put `=` above it like a ladder). A rope hanging from the edge of a ledge is a header line instead: `@rope <column> <ledge height> <length>`, put in the empty column next to the ledge; climbing to its top hops Brownie onto the ledge. Add `closed` at the end for a one-way shortcut: coiled at the top until Brownie presses E up there, then open for good (even after dying).
+- **Rat guard:** `r`.
 - **Zone baking:** in `outdoor.txt`, signs and campfires are matched to the entries of their zone in `signs.json` / `campfires.json`, counted left to right.
 - **Deco:** header lines at the top of the map, `@deco <name> <x> <y>`, where name is a deco prefab without `Deco_` (for example `meadow_flower_pink`), x is the world x of its centre and y the row it stands in (0 = bottom row).
 
@@ -295,7 +299,8 @@ Rules for hand placing: a prefab's position is its feet (pickups: their centre).
 |---|---|
 | `Solid` | ground, slopes, slope feet |
 | `OneWay` | wafer platform |
-| `Ladder` | ladder |
+| `Ladder` | ladder, rope |
+| `Hazard` | spikes, river (the top row of a river is `river_surface`). The test room has one; Outdoor gets it at the next zone bake. On Play every painted cell hurts |
 
 3. Pick the brush (**B**), click a tile in the palette, then paint in the Scene view. **D** erases, **U** fills a box, **I** picks a tile from the scene.
 4. The ground picks its own edges and corners. A slope needs the matching **foot** tile directly under its low end. A ladder may stop just under a wafer; it reaches up by itself on Play.
@@ -314,10 +319,35 @@ Rules for hand placing: a prefab's position is its feet (pickups: their centre).
 | Pickups | Its centre: both X and Y end in .5. One pickup per tile |
 | Deco | Bottom centre; Y = floor minus 0.03 |
 | Pit | Usually not needed: any hole erased down through the bottom row of the level is a pit by itself (1 heart, back to safe ground). Use the Pit prefab only for a hole that has a floor you want to hurt; put its centre there and drag its red handles |
+| RatGuard | Its feet, like the other enemies. It starts facing left; set **Start Facing** to 1 for right |
+| JellyPad | Its feet: X = column + 0.5, Y = the top of the floor |
+| MeltingPlatform | Its cell centre (both X and Y end in .5); the wafer is at the top of the cell |
+| HangingRope | Its top: X = column + 0.5 in the empty column beside the ledge, Y = the ledge top. Set **Length** (tiles) and tick **Starts Closed** for a shortcut. A pink line shows the rope in the Scene view (orange when closed) |
 
 3. Fill in the Inspector: a Campfire's **Campfire Id** (unique) and **Display Name**; a Sign's **Text**.
 4. Hand-placed objects: keep them at the top level of the Hierarchy or in your own object under `Level_outdoor`, **not** under `Zone_meadow`. A re-bake replaces everything under `Zone_meadow` and all Meadow tiles (it asks first). `PlayerStart` and `CameraBounds` are never moved by a re-bake.
 5. Git: only one person edits `Outdoor.unity` at a time. Commit it with its `.meta`.
+
+## Milestone 4a: how to test (new mechanics, test room)
+
+1. Run **Tools > Cake Dog > Build All** (new prefabs JellyPad, MeltingPlatform, HangingRope, RatGuard; the test room is re-baked with a new section on the far right and a Hazard tilemap).
+2. Open the test room and press Play. Walk right past the slopes (about 160 tiles); the new section starts at the **Hazard Candle** and its sign. The first part is the Chocolate Cave zone, the last part the Castle Approach.
+
+| Where | What to check |
+|---|---|
+| Hazard Candle | Light it, so a death brings you back here |
+| 3 floor spikes | Touching them costs 1 heart and puts you back on safe ground (never right next to the spikes). Dashing into them hurts too |
+| Small pillar | A spike sticks out of its left side, pointing left |
+| Jelly pad | Landing on it bounces you about 7 tiles up (squash, then stretch). The double jump and air dash come back, so you can reach the wafer with crumbs above. A jump pressed while landing doesn't make the bounce lower |
+| Chocolate river with two ropes | Jump to the first rope and press W to grab it, jump to the second, then to the far bank. Falling in costs 1 heart and puts you back on the near bank. Two spikes hang from the ceiling between the ropes, pointing down |
+| Ledge with a rope on its left | Climb the rope; at the top you hop onto the ledge. From the ledge edge, S grabs the rope again |
+| Closed rope on the ledge's right | From the ground on the right it can't be climbed. From the ledge, stand by it: "[E] Drop the rope". It unrolls and stays open, also after dying (die on purpose and come back) |
+| Second river with 3 melting platforms | Each one starts melting when you land on it and is gone after 1.2 s; it comes back 3 s later, but not while you stand where it would appear. You can jump up through it from below and drop through it with S |
+| Two rat guards | Punches and barks from the front are blocked (spark, no sugar, you are pushed back a little). Hit it from behind (it needs about 0.6 s to turn round) or pogo off its head. When close it stops, glows and lunges with its spear; jump over or dash through. It has 4 HP and drops 7 crumbs |
+
+Rest at the Hazard Candle afterwards: the rat guards come back, the opened rope stays open.
+
+Tunable on the prefabs: `BouncePad` bounce height; `MeltingPlatform` melt and return times; `RatGuard` turn delay, lunge range, extra telegraph, recover time; `HangingRope` length.
 
 ## Milestone status
 
@@ -329,4 +359,5 @@ Rules for hand placing: a prefab's position is its feet (pickups: their centre).
 - 3b part 2a, level runtime, player start and camera bounds: done and tested.
 - 3b part 2b, zones (with F3 enemy difficulty values): done and committed.
 - 3b part 2c, zone baker, Outdoor scene and Cookie Meadow (candle lighting without rest, every pit costs 1 heart): done and tested.
-- **Milestone 4 (Chocolate Cave, Castle Approach, Castle Hall): next, not started.**
+- **4a, new mechanics in the test room (river, spikes, jelly pad, melting platform, ropes, rat guard): coded, waiting for your test.**
+- 4b Chocolate Cave, 4c Castle Approach, 4d Castle Hall: not started.
