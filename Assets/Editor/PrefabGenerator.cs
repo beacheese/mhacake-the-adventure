@@ -118,7 +118,7 @@ namespace CakeDog.EditorTools
         // --- Level markers ---
 
         /// <summary>
-        /// Where Brownie starts, with his first idle frame as an editor-only picture so the start shows
+        /// Where Creampup starts, with his first idle frame as an editor-only picture so the start shows
         /// in the scene; PlayerStart deletes the picture when Play starts.
         /// </summary>
         static void BuildPlayerStart()
@@ -126,11 +126,11 @@ namespace CakeDog.EditorTools
             var root = new GameObject("PlayerStart");
             root.AddComponent<PlayerStart>();
 
-            Sprite idle = AssetDatabase.LoadAllAssetsAtPath(ArtCatalog.SpritesRoot + "/Brownie/brownie_idle.png")
+            Sprite idle = AssetDatabase.LoadAllAssetsAtPath(ArtCatalog.SpritesRoot + "/Creampup/creampup_idle.png")
                 .OfType<Sprite>().OrderBy(s => s.name).FirstOrDefault();
             if (idle != null)
             {
-                SpriteRenderer picture = AddSprite(root.transform, "Brownie (editor only)", idle, SortOrder.Characters, Vector2.zero);
+                SpriteRenderer picture = AddSprite(root.transform, "Creampup (editor only)", idle, SortOrder.Characters, Vector2.zero);
                 picture.gameObject.tag = "EditorOnly";
             }
             Save(root, "Level");
@@ -239,7 +239,7 @@ namespace CakeDog.EditorTools
             shield.transform.localScale = new Vector3(0.2f, 0.62f, 1f);
             var renderer = shield.AddComponent<SpriteRenderer>();
             renderer.sprite = DevBoxSprite();
-            renderer.color = new Color32(0xD8, 0xBE, 0x96, 0xFF); // pale cracker, > 40 RGB from Brownie's sponge
+            renderer.color = new Color32(0xD8, 0xBE, 0x96, 0xFF); // pale cracker, > 40 RGB from Creampup's sponge
             renderer.sortingOrder = SortOrder.Characters;
 
             var so = new SerializedObject(root.GetComponent<RatGuard>());

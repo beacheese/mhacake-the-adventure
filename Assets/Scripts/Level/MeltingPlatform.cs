@@ -4,17 +4,17 @@ namespace CakeDog
 {
     /// <summary>
     /// Melting ice-cream platform (spec §3 'I', Docs/Art/TILESET.md). Works like a pink one-way
-    /// platform (a thin trigger strip on the OneWay layer at the top of its cell, so Brownie can jump
-    /// up through it and drop down with S). When Brownie stands on it, it melts through its 4 art
+    /// platform (a thin trigger strip on the OneWay layer at the top of its cell, so Creampup can jump
+    /// up through it and drop down with S). When Creampup stands on it, it melts through its 4 art
     /// stages and is gone after <see cref="meltTime"/>; it comes back after <see cref="returnTime"/>,
-    /// but never while Brownie is inside its cell. Enemies standing on it don't melt it.
+    /// but never while Creampup is inside its cell. Enemies standing on it don't melt it.
     /// The root sits at the cell's centre.
     /// </summary>
     public class MeltingPlatform : MonoBehaviour
     {
         enum Phase { Solid, Melting, Gone, Returning }
 
-        [Tooltip("Seconds from Brownie stepping on it until it is gone.")]
+        [Tooltip("Seconds from Creampup stepping on it until it is gone.")]
         [SerializeField] float meltTime = 1.2f;
         [Tooltip("Seconds it stays gone before coming back.")]
         [SerializeField] float returnTime = 3f;
@@ -52,7 +52,7 @@ namespace CakeDog
             switch (phase)
             {
                 case Phase.Solid:
-                    if (BrownieStandsOnIt())
+                    if (CreampupStandsOnIt())
                     {
                         phase = Phase.Melting;
                         phaseTime = 0f;
@@ -81,7 +81,7 @@ namespace CakeDog
                     break;
 
                 case Phase.Gone:
-                    if (phaseTime >= returnTime && !BrownieInCell())
+                    if (phaseTime >= returnTime && !CreampupInCell())
                     {
                         phase = Phase.Returning;
                         phaseTime = 0f;
@@ -95,7 +95,7 @@ namespace CakeDog
                     break;
 
                 case Phase.Returning:
-                    if (BrownieInCell())
+                    if (CreampupInCell())
                     {
                         // Wait until he is out of the way.
                         if (visual != null) visual.color = new Color(1f, 1f, 1f, 0.3f);
@@ -108,7 +108,7 @@ namespace CakeDog
             }
         }
 
-        bool BrownieStandsOnIt()
+        bool CreampupStandsOnIt()
         {
             PlayerController player = PlayerController.Current;
             if (player == null || !player.Grounded) return false;
@@ -117,7 +117,7 @@ namespace CakeDog
                    && feet.y >= Top - 0.06f && feet.y <= Top + 0.08f;
         }
 
-        bool BrownieInCell()
+        bool CreampupInCell()
         {
             PlayerController player = PlayerController.Current;
             if (player == null) return false;

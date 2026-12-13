@@ -39,11 +39,11 @@ namespace CakeDog
         /// <summary>The state saved at the last campfire rest, or null before the first one.</summary>
         public CampfireSnapshot Snapshot { get; private set; }
 
-        /// <summary>Scene of the level Brownie is in (set by the level bootstrap). Retry uses it when there is no snapshot yet.</summary>
+        /// <summary>Scene of the level Creampup is in (set by the level bootstrap). Retry uses it when there is no snapshot yet.</summary>
         public string LastLevelScene;
 
         /// <summary>
-        /// When set, the next level to load places Brownie resting at this campfire instead of at the
+        /// When set, the next level to load places Creampup resting at this campfire instead of at the
         /// map's start (retry, Continue and fast travel). The level bootstrap clears it.
         /// </summary>
         public string PendingArrivalCampfire;

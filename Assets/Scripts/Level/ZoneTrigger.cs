@@ -3,12 +3,12 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// A zone of a level (spec §6): Cookie Meadow, Chocolate Cave and so on. When Brownie walks into
+    /// A zone of a level (spec §6): Cookie Meadow, Chocolate Cave and so on. When Creampup walks into
     /// its rectangle it shows the title card (only the first time in a run), switches the ambient loop
     /// and crossfades to the zone's background. Enemies placed inside it use its difficulty, unless an
     /// enemy has its own Difficulty Key.
     ///
-    /// Leaving a zone changes nothing until Brownie is in another one, so gaps between zones are fine,
+    /// Leaving a zone changes nothing until Creampup is in another one, so gaps between zones are fine,
     /// and where two overlap the one he came from stays active (no flicker at the border).
     /// </summary>
     public class ZoneTrigger : RectArea
@@ -24,7 +24,7 @@ namespace CakeDog
         [Tooltip("The background group in the scene to show here. Empty = leave the background as it is.")]
         [SerializeField] ParallaxGroup background;
 
-        /// <summary>The zone Brownie is in, or null before he has entered one.</summary>
+        /// <summary>The zone Creampup is in, or null before he has entered one.</summary>
         public static ZoneTrigger Current { get; private set; }
 
         public string ZoneId => string.IsNullOrEmpty(zoneId) ? title : zoneId;

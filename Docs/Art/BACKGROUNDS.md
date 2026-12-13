@@ -82,7 +82,7 @@ Zone triggers call `ParallaxGroup.ShowOnly(group)` on enter (0.8 s crossfade, un
 - No flat horizontal edges: profiles and blob edges are broken to runs ≤ 6 px; every file passes an 8 px limit except the tops of round objects in `bg_boss_1_windows.png` (rose window 12 px, wall plates 9 px).
 - Castle interior: blueberry purples; yellow only in candle flames (largest yellow cluster 8 px). Boss Room: 0 red pixels.
 - The castle shape is defined once (`castle_regions()`), rendered at 40 px/unit (meadow, faded) and 118 px/unit (approach, cheese yellow). The keep wears the rat king's crown.
-- Colours are kept ≥ 40 RGB away from Brownie's real colours (DECO.md: sponge #EBAD5F, shade #E39A53, cream #FEEDB6, white #FEFEFC, cherry #C24343): the castle is lemon-cheese, near-whites (clouds, sticks, horizon) are tinted lilac, yellow lollipops became sky blue. `check_brownie.py` reports the share of pixels closer than that (all layers < 0.5 %).
+- Colours are kept ≥ 40 RGB away from Creampup's real colours (DECO.md: sponge #EBAD5F, shade #E39A53, cream #FEEDB6, white #FEFEFC, cherry #C24343): the castle is lemon-cheese, near-whites (clouds, sticks, horizon) are tinted lilac, yellow lollipops became sky blue. `check_brownie.py` reports the share of pixels closer than that (all layers < 0.5 %).
 
 ## HD (non-pixel-art) version
 `python make_backgrounds.py --smooth` renders the same shapes at **4×** with 2×2 supersampling into `out_hd/`, names `*_hd.png` (e.g. `bg_meadow_4_near_hd.png`, 2560×720). Anti-aliased edges (partial alpha), continuous gradients, soft candle glows instead of dithering, no run-breaking bumps.

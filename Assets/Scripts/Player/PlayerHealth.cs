@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Hearts, damage and death. Everything that hurts Brownie calls <see cref="TakeDamage"/>.
+    /// Hearts, damage and death. Everything that hurts Creampup calls <see cref="TakeDamage"/>.
     /// Hearts live in GameState so the HUD and the campfire snapshot see them.
     /// </summary>
     [RequireComponent(typeof(PlayerController))]
@@ -27,7 +27,7 @@ namespace CakeDog
         readonly System.Collections.Generic.List<Collider2D> hazards = new System.Collections.Generic.List<Collider2D>();
         bool dying;
 
-        /// <summary>Only the middle of Brownie's body touches hazards (a forgiving hit box).</summary>
+        /// <summary>Only the middle of Creampup's body touches hazards (a forgiving hit box).</summary>
         const float HazardBodyScale = 0.75f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -60,7 +60,7 @@ namespace CakeDog
         }
 
         /// <summary>
-        /// Hurts Brownie. <paramref name="sourcePosition"/> decides the knockback direction.
+        /// Hurts Creampup. <paramref name="sourcePosition"/> decides the knockback direction.
         /// Returns false if the hit was ignored (invincible, dead, or reduced to zero).
         /// </summary>
         public bool TakeDamage(int amount, Vector2 sourcePosition)
@@ -93,7 +93,7 @@ namespace CakeDog
         }
 
         /// <summary>
-        /// A pit, spikes or the chocolate river: Brownie goes back to the last safe ground
+        /// A pit, spikes or the chocolate river: Creampup goes back to the last safe ground
         /// and loses <paramref name="amount"/> hearts, every time, even while flickering or dashing.
         /// </summary>
         public void FallIntoHazard(int amount)

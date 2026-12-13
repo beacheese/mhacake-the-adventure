@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Rat Guard (spec §4, §7; Castle Approach): HP 4. Patrols until Brownie comes near, then walks
+    /// Rat Guard (spec §4, §7; Castle Approach): HP 4. Patrols until Creampup comes near, then walks
     /// toward him holding a cracker shield that blocks punches and barks from the front. When close,
     /// it stops, glows (the telegraph) and lunges forward with its spear.
     ///
@@ -26,9 +26,9 @@ namespace CakeDog
         [SerializeField] float chaseSpeedPx = 30f;
         [Tooltip("1 = starts facing right, -1 = left.")]
         [SerializeField] int startFacing = -1;
-        [Tooltip("Seconds it needs to turn around once Brownie is behind it. The forgiving part: 0 = turns at once.")]
+        [Tooltip("Seconds it needs to turn around once Creampup is behind it. The forgiving part: 0 = turns at once.")]
         [SerializeField] float turnDelay = 0.6f;
-        [Tooltip("Starts the lunge when Brownie is in front within this many tiles.")]
+        [Tooltip("Starts the lunge when Creampup is in front within this many tiles.")]
         [SerializeField] float lungeRange = 2.4f;
         [SerializeField] float lungeDistance = 1.8f;
         [SerializeField] float lungeTime = 0.22f;
@@ -39,7 +39,7 @@ namespace CakeDog
         [Tooltip("Added to the zone's telegraph, so the lunge is easy to read.")]
         [SerializeField] float extraTelegraph = 0.15f;
         [SerializeField] int lungeDamage = 1;
-        [Tooltip("A blocked punch pushes Brownie back this fast (tiles per second) for a moment.")]
+        [Tooltip("A blocked punch pushes Creampup back this fast (tiles per second) for a moment.")]
         [SerializeField] float blockPushSpeed = 5f;
 
         [Header("Parts")]
@@ -93,7 +93,7 @@ namespace CakeDog
             Play("block", true);
             Fx.Burst(Position + new Vector2(facing * 0.45f, 0.45f), new Color(0.95f, 0.88f, 0.7f), 5);
 
-            // A blocked punch shoves Brownie back a little, so standing in front and mashing goes nowhere.
+            // A blocked punch shoves Creampup back a little, so standing in front and mashing goes nowhere.
             if (hit.kind == HitKind.Punch && Player != null)
             {
                 float away = Player.FeetPosition.x >= Position.x ? 1f : -1f;

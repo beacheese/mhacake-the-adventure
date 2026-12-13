@@ -28,7 +28,7 @@ Generate Physics Shape **off** (colliders are set on the prefab, see below). Tra
 | obj_door_throne_closed/_open.png | 384×512 | 1 | 3×4 | Bottom | D | Castle Hall → Boss Room; stays closed until the Gummy Bear is defeated |
 | obj_merchant_cart.png | 384×320 | 1 | 3×2.5 | Bottom | M | Uncle Scoop (character sprite, drawn separately) stands behind it |
 | ui_alert.png | 64×96 | 1 | 0.5×0.75 | Bottom | – | "!" over Uncle Scoop when a pity tier unlocks (§8) |
-| ui_prompt_e.png | 96×96 | 1 | 0.75 | Bottom | – | world-space "E" prompt; show 0.25 u above the object top when Brownie is in range |
+| ui_prompt_e.png | 96×96 | 1 | 0.75 | Bottom | – | world-space "E" prompt; show 0.25 u above the object top when Creampup is in range |
 
 ## Placement & sorting (tilemaps = 0, back deco −10, foreground grass +5)
 - Bottom-pivot objects stand on the top edge of the ground tile and sink **1/32 u (4 px)** into the frosting lip, like deco.
@@ -46,15 +46,15 @@ Generate Physics Shape **off** (colliders are set on the prefab, see below). Tra
 | Merchant cart | trigger box 3×2 u | Default (trigger) |
 
 ## Colour decisions
-- **Strawberry flame (pink, not orange).** An orange/yellow flame lands right on Brownie's sponge #EBAD5F and the gold pickup; pink keeps the
-  campfire readable while Brownie rests beside it. The flame shape and flicker still read as "fire".
+- **Strawberry flame (pink, not orange).** An orange/yellow flame lands right on Creampup's sponge #EBAD5F and the gold pickup; pink keeps the
+  campfire readable while Creampup rests beside it. The flame shape and flicker still read as "fire".
 - Lit vs unlit: the unlit campfire is pulled 32 % toward grey-plum, so a lit candle is visible from far away even without the glow.
 - The candle has **polka dots, never stripes** (stripes = climbable, DECO.md).
-- Golden cherry gold is shifted to lemon-gold (#F7CF3A) because the spec's #F5C542 is only ~39 RGB away from Brownie's sponge.
+- Golden cherry gold is shifted to lemon-gold (#F7CF3A) because the spec's #F5C542 is only ~39 RGB away from Creampup's sponge.
 - Castle props: graham cracker + blueberry glaze (castle tiles), lemon-cheese crown = King Cheddar's emblem (BACKGROUNDS.md).
 
 ## Readability (check_objects.py)
-≤ 1 % of opaque pixels within RGB distance 40 of Brownie (#EBAD5F, #E39A53, #FEEDB6, #FEFEFC, #C24343) or gold #F5C542
+≤ 1 % of opaque pixels within RGB distance 40 of Creampup (#EBAD5F, #E39A53, #FEEDB6, #FEFEFC, #C24343) or gold #F5C542
 (gold exempt for the golden cherry and sparkle). Result: every file passes; max = golden cherry 0.97 %, throne door 0.71 %, rest ≤ 0.42 %.
 Not yet checked against the real Idle01.png or the zone backgrounds — re-run with those (the dark Chocolate Cave background vs the
 chocolate gate beam is the one to watch).

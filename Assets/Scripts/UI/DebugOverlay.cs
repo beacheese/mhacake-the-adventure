@@ -8,7 +8,7 @@ namespace CakeDog
 {
     /// <summary>
     /// F3 toggles a small overlay with the gameplay timer, its state, FPS, the scene name, the zone and
-    /// the difficulty values of the enemies near Brownie.
+    /// the difficulty values of the enemies near Creampup.
     /// </summary>
     public class DebugOverlay : MonoBehaviour
     {
@@ -42,7 +42,7 @@ namespace CakeDog
             }
         }
 
-        /// <summary>One line per living enemy near Brownie, nearest first, with the values it is really using.</summary>
+        /// <summary>One line per living enemy near Creampup, nearest first, with the values it is really using.</summary>
         static string DescribeEnemies()
         {
             PlayerController player = PlayerController.Current;

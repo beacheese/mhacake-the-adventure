@@ -10,7 +10,7 @@ namespace CakeDog
     {
         public static GameTimer Instance { get; private set; }
 
-        /// <summary>Set to true by the player controller while Brownie can be controlled.</summary>
+        /// <summary>Set to true by the player controller while Creampup can be controlled.</summary>
         public static bool ControlActive;
 
         /// <summary>Set to true by the pause menu and other modal UI.</summary>

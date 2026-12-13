@@ -12,6 +12,7 @@ After every pull or art change, run **Tools > Cake Dog > Build All**. It is safe
 | Project setup | Product Name "MhaCake The Adventure", 1280x720 window, project folders, imports TextMeshPro essentials |
 | Layers | Creates Player, Enemy, Ground, OneWay, Hazard, Climbable, PlayerAttack, EnemyAttack, Pickup |
 | Placeholder art | Draws a placeholder PNG for every character animation that has no file yet (128 px frames, 256 for the big characters). Never overwrites real art; only redraws old 16/32 px pixel placeholders |
+| Character frames | Builds `Art/Sprites/Creampup/creampup_<anim>.png` from the drawn frames in `Assets/ArtSource/Creampup/<anim>/` (see "Drawn character frames" below). Animations without a source folder keep their placeholder |
 | Sprite import | Import settings by folder for everything in `Assets/Art` (see "HD art" below) |
 | Tiles | Builds the tile assets from the HD tile sheets into `Assets/Art/Tiles/Generated` (ground rule tiles, slopes, feet, wafer platforms, ladder, rope, spikes, river) |
 | Tile palette | Builds the "CakeDog Tiles" palette (Window > 2D > Tile Palette) with every tile |
@@ -25,9 +26,9 @@ The individual steps are under `Tools > Cake Dog > Steps`.
 
 ## The test room is a baked scene
 
-- `Assets/Scenes/Dev/TestRoom.unity` holds the whole room: painted tilemaps (Solid, OneWay, Ladder), linked prefab instances (campfires, sign, pickups, enemies, dummies under `Entities`; deco under `Deco`), two zones (`Zone_meadow`, `Zone_approach`) with their backgrounds `BG_Meadow` and `BG_Approach` (the Meadow one shows in the editor), a `PlayerStart` prefab (Brownie standing at the start, an editor-only picture deleted as soon as Play starts, plus an orange "Brownie start" box in the Scene view) and a `CameraBounds` prefab (blue rectangle). **Level content only:** no camera, Brownie, HUD or EventSystem are saved; Play makes them. Open the scene and the room is all there in the Scene view, no Play needed (the Game view shows "no camera" until Play).
+- `Assets/Scenes/Dev/TestRoom.unity` holds the whole room: painted tilemaps (Solid, OneWay, Ladder), linked prefab instances (campfires, sign, pickups, enemies, dummies under `Entities`; deco under `Deco`), two zones (`Zone_meadow`, `Zone_approach`) with their backgrounds `BG_Meadow` and `BG_Approach` (the Meadow one shows in the editor), a `PlayerStart` prefab (Creampup standing at the start, an editor-only picture deleted as soon as Play starts, plus an orange "Creampup start" box in the Scene view) and a `CameraBounds` prefab (blue rectangle). **Level content only:** no camera, Creampup, HUD or EventSystem are saved; Play makes them. Open the scene and the room is all there in the Scene view, no Play needed (the Game view shows "no camera" until Play).
 - **Build All re-bakes it from `Resources/Data/levels/testroom.txt` every time.** Change the room by editing the text, not the scene: hand edits to TestRoom.unity are lost on the next Build All. (Outdoor, CastleHall and BossRoom work the other way round: baked once, then edited by hand, never overwritten.)
-- On Play, the scene's `LevelBootstrap` reads what is in the scene, exactly as the real levels will: it finds the tilemaps by layer, builds the one-way strips and ladder climb zones from the painted tiles, takes the level size (and so the pit-fall height) from the tiles, takes the camera limits from `CameraBounds`, then creates the camera (with its follow), Brownie at the `PlayerStart`, the HUD and the EventSystem. It never makes a second copy of any of them, and one frame later it logs a check line: "LevelBootstrap check: 1 Brownie(s), 1 camera(s), 1 audio listener(s), camera follows Brownie: yes" (an error line if anything is off). No ASCII is read at runtime.
+- On Play, the scene's `LevelBootstrap` reads what is in the scene, exactly as the real levels will: it finds the tilemaps by layer, builds the one-way strips and ladder climb zones from the painted tiles, takes the level size (and so the pit-fall height) from the tiles, takes the camera limits from `CameraBounds`, then creates the camera (with its follow), Creampup at the `PlayerStart`, the HUD and the EventSystem. It never makes a second copy of any of them, and one frame later it logs a check line: "LevelBootstrap check: 1 Creampup(s), 1 camera(s), 1 audio listener(s), camera follows Creampup: yes" (an error line if anything is off). No ASCII is read at runtime.
 - Campfire names come from `campfires.json` and sign texts from `signs.json` at bake time (they are saved on each instance). Run Build All after changing them.
 
 ## HD art (spec §2a, details in `Docs/Art/`)
@@ -43,16 +44,32 @@ The art is soft pastel HD low-poly: **128 px = 1 tile** (PPU 128), Bilinear filt
 | `Art/Items/`, `Art/UI/` | Single sprites, centre pivot |
 | `Art/Backgrounds/*_hd.png` | PPU 64, Full Rect (only the `_hd` files are used) |
 
-Sorting orders (one table for the whole game, `Scripts/Core/SortOrder.cs`): backgrounds −100…−60, back deco −10, doors −8, campfire glow −6, props −5, wafer platforms −1, tilemaps and ladders 0, pickup glow +1, pickups +2, Brownie and enemies +3, projectiles +4, foreground grass +5, effects +8, world prompts +20.
+Sorting orders (one table for the whole game, `Scripts/Core/SortOrder.cs`): backgrounds −100…−60, back deco −10, doors −8, campfire glow −6, props −5, wafer platforms −1, tilemaps and ladders 0, pickup glow +1, pickups +2, Creampup and enemies +3, projectiles +4, foreground grass +5, effects +8, world prompts +20.
 
 ## Sprite rules
 
-- Strips live in `Assets/Art/Sprites/<Character>/` and are named `<id>_<animation>.png`, for example `brownie_idle.png`.
-- A strip is a horizontal row of **square** frames. Frame size = the PNG's height (128 for most characters, 256 for the bears, King Cheddar and Uncle Scoop). Brownie's real art must be scaled to about 128 px tall.
+- Strips live in `Assets/Art/Sprites/<Character>/` and are named `<id>_<animation>.png`, for example `creampup_idle.png`.
+- A strip is a horizontal row of **square** frames. Frame size = the PNG's height, read per strip (placeholders: 128 for most characters, 256 for the bears, King Cheddar and Uncle Scoop; drawn Creampup strips can be bigger per animation, see below). Creampup's drawn frames go through the frame importer below instead.
 - Characters pivot at the bottom centre. Files in `Sprites/Objects` pivot at the centre.
-- Brownie's animations: `idle, walk, jump, fall, dash, attack, attack_down, shoot, heal, hurt, die, climb, yay, rest`.
+- Creampup's animations: `idle, walk, jump, fall, dash, attack, attack_down, shoot, heal, hurt, die, climb, yay, rest`.
 - To replace a placeholder: drop real art over the PNG with the **same name and the same frame count**, then run Build All. No code changes.
 - Frame counts, frame rates and looping are listed in `Assets/Editor/ArtCatalog.cs`. If you change a frame count, the animation updates on the next Build All.
+
+## Drawn character frames (`Assets/ArtSource`)
+
+Creampup's real art is drawn as single square frames, not strips: 512x512, or a larger canvas (for example 768x768) for an animation that needs room, enlarged with a **bottom-centre anchor** and the character kept at the same scale. Every frame of one animation uses the same canvas. Put them in one folder per animation:
+
+```
+Assets/ArtSource/Creampup/idle/Idle01.png, Idle02.png, ...
+Assets/ArtSource/Creampup/walk/Walk01.png, ...
+```
+
+- The folder name is the animation name from the list above (any case); `.png` and `.PNG` both work. Frames play in the order of the number at the end of the file name.
+- Build All (step "Character frames", also under `Tools > Cake Dog > Steps`) moves every frame down by the baseline offset so the feet touch the bottom edge (29 px for Creampup, the same on any canvas), scales it down 4x (512 -> 128 px frames, 768 -> 192 px) (premultiplied alpha, edge colour bled into the transparent pixels) and writes `Art/Sprites/Creampup/creampup_<anim>.png`, **overwriting** that strip. The import and animator steps then pick it up. Don't edit those strips by hand: change the source frames instead.
+- Animations without a source folder keep their placeholder. A strip is only rewritten when its pixels change.
+- The baseline offset is set per character in `Assets/Editor/CharacterFrameImporter.cs` (`Sources`). The Console warns when a frame loses more than one output pixel of visible art below the baseline.
+- Frame size is per animation. The strip stays PPU 128 with a bottom-centre pivot, so a 192 px frame is just more room around the same-size Creampup; the sprite import step slices each strip by its own height and the animator uses those slices (one controller can mix 128 and 192 px clips).
+- `ArtSource` is editor input only; nothing in it is used at runtime.
 
 ## Audio names
 
@@ -73,14 +90,14 @@ Missing clips are skipped silently. Add every third-party file to `Resources/Dat
 
 | Key | Expected |
 |---|---|
-| Left / Right (or A / D) | Steps through Brownie's 14 animations; the name shows at the bottom |
+| Left / Right (or A / D) | Steps through Creampup's 14 animations; the name shows at the bottom |
 | Up / Down (or W / S) | Switches to the other characters and objects |
 | Z | Toggles 1x and 4x zoom |
 | T | Toggles "player control"; the timer in the F3 overlay counts only while ON |
 | B | Screen fades to black and back; the timer stops during the fade |
 | F3 | Shows play time, whether it is counting, FPS and the scene name |
 
-5. Also check: Edit > Project Settings > Tags and Layers shows the nine game layers, and `Assets/Art/Sprites/Brownie` contains 14 PNGs.
+5. Also check: Edit > Project Settings > Tags and Layers shows the nine game layers, and `Assets/Art/Sprites/Creampup` contains 14 PNGs.
 6. Run Build All a second time. It should finish with no changes and no errors.
 
 ## Milestone 1b: how to test
@@ -96,7 +113,7 @@ Missing clips are skipped silently. Add every third-party file to `Resources/Dat
 | L or Shift | Dash: about 2.5 tiles in 0.15 s, invincible, 0.6 s cooldown, one air dash per jump |
 | W / S or Up / Down | Grab a ladder and climb (60 px/s). Space lets go with a small jump |
 | S or Down (tap) | On a pink platform: drop straight through it. On solid ground nothing happens; at a ladder top it climbs down instead |
-| F3 | Debug overlay (timer should count while Brownie is alive) |
+| F3 | Debug overlay (timer should count while Creampup is alive) |
 
 4. What to check in the test room (a 64 x 24 tile map, `Resources/Data/levels/testroom.txt`):
 
@@ -104,9 +121,9 @@ Missing clips are skipped silently. Add every third-party file to `Resources/Dat
 |---|---|
 | Start, left | Walk, jump, turn around; the sprite flips |
 | Stairs of 1, 2 and 3 tiles | Jumps clear all three |
-| Zig-zag of one-way platforms (3 tiles apart, the first 3 tiles above the floor) | Jump up through them from below and land on top. Tap S on one to drop to the platform or floor below. Only the 3-pixel pink strip is solid. Coming down with his feet just inside the strip lifts Brownie onto it. Standing on a platform he must not flicker or sink Jump, dash into a platform at half height, then let go of every key: Brownie lands on top or falls past, never blinks |
+| Zig-zag of one-way platforms (3 tiles apart, the first 3 tiles above the floor) | Jump up through them from below and land on top. Tap S on one to drop to the platform or floor below. Only the 3-pixel pink strip is solid. Coming down with his feet just inside the strip lifts Creampup onto it. Standing on a platform he must not flicker or sink Jump, dash into a platform at half height, then let go of every key: Creampup lands on top or falls past, never blinks |
 | Pit under the top platform, and a 3-wide pit near the tower | Jump or dash across. Falling in respawns at the start |
-| Ladder under the long platform | Walk to its foot and press Up. At the top Brownie steps onto the platform. Standing on the platform and pressing Down climbs back down. Space lets go |
+| Ladder under the long platform | Walk to its foot and press Up. At the top Creampup steps onto the platform. Standing on the platform and pressing Down climbs back down. Space lets go |
 | 3-tile wall | Jump over it |
 | Tower ladder, right | Climb to the tower top and walk across it |
 | Dash | Works on the ground and once in the air; a second air dash needs a landing; spamming L does not beat the 0.6 s cooldown |
@@ -117,13 +134,13 @@ Please report anything that feels off with the value you would change; speeds, j
 
 ## Level map rules
 
-- **Ladders:** every ladder (`H` column) must have a pink platform (`=`) directly above its top tile. The ladder then reaches up through that platform, and climbing to the top puts Brownie on it. Its top piece (candy-cane hooks) is drawn in the platform's cell, over the wafer. A ladder with nothing above it cannot be climbed off at the top: Brownie pops off and drops back down.
+- **Ladders:** every ladder (`H` column) must have a pink platform (`=`) directly above its top tile. The ladder then reaches up through that platform, and climbing to the top puts Creampup on it. Its top piece (candy-cane hooks) is drawn in the platform's cell, over the wafer. A ladder with nothing above it cannot be climbed off at the top: Creampup pops off and drops back down.
 - **Slopes:** `/` and `\` are 45°, `[[` and `]]` are 22.5° (always two cells). Every slope needs `#` directly under its low end: a foot tile goes there so the frosting doesn't pinch. The loader warns if one is missing.
 - **Zones:** `@zone <id> <x> <y> <width> <height> "<TITLE>" <ambient> <difficulty>`. The id picks the background: `meadow`, `cave`, `approach`, `castle_hall` or `boss`.
 - **Pits:** `@pit <x> <y> <width> <height>` places a Pit prefab at the bottom of a hole.
-- **Hazards (Milestone 4):** `~` chocolate river and `^` rock-candy spikes go on the Hazard tilemap. Touching either costs 1 heart and puts Brownie back on the last safe ground (like a pit). In a river column the top `~` gets the animated surface, the ones below the body; keep the river reaching the bottom of its pit. Spikes point away from the solid tile they stand on: up on a floor, down from a ceiling, sideways out of a wall.
+- **Hazards (Milestone 4):** `~` chocolate river and `^` rock-candy spikes go on the Hazard tilemap. Touching either costs 1 heart and puts Creampup back on the last safe ground (like a pit). In a river column the top `~` gets the animated surface, the ones below the body; keep the river reaching the bottom of its pit. Spikes point away from the solid tile they stand on: up on a floor, down from a ceiling, sideways out of a wall.
 - **Jelly pad and melting platform:** `J` (stands on the floor of its cell) and `I` (a wafer at the top of its cell, works like `=`). Both are prefabs.
-- **Ropes:** `|` is a licorice rope, climbed like a ladder (hang it from a ceiling, or put `=` above it like a ladder). A rope hanging from the edge of a ledge is a header line instead: `@rope <column> <ledge height> <length>`, put in the empty column next to the ledge; climbing to its top hops Brownie onto the ledge. Add `closed` at the end for a one-way shortcut: coiled at the top until Brownie presses E up there, then open for good (even after dying).
+- **Ropes:** `|` is a licorice rope, climbed like a ladder (hang it from a ceiling, or put `=` above it like a ladder). A rope hanging from the edge of a ledge is a header line instead: `@rope <column> <ledge height> <length>`, put in the empty column next to the ledge; climbing to its top hops Creampup onto the ledge. Add `closed` at the end for a one-way shortcut: coiled at the top until Creampup presses E up there, then open for good (even after dying).
 - **Rat guard:** `r`.
 - **Zone baking:** in `outdoor.txt`, signs and campfires are matched to the entries of their zone in `signs.json` / `campfires.json`, counted left to right.
 - **Deco:** header lines at the top of the map, `@deco <name> <x> <y>`, where name is a deco prefab without `Deco_` (for example `meadow_flower_pink`), x is the world x of its centre and y the row it stands in (0 = bottom row).
@@ -139,10 +156,10 @@ Please report anything that feels off with the value you would change; speeds, j
 
 | Key | Action |
 |---|---|
-| J or left click | Punch. 2-hit combo, then a 0.3 s recovery. Each hit that connects gives +1 sugar and nudges Brownie back about 3 px |
-| J in the air above an enemy | Pogo punch, no Down needed: with an enemy up to 2 tiles below, J punches downward. A hit bounces Brownie (80% of a jump) and gives back both the double jump and the air dash (the dash cooldown still applies); press J again on the way down to chain pogos. Holding S/Down + J still forces a pogo |
+| J or left click | Punch. 2-hit combo, then a 0.3 s recovery. Each hit that connects gives +1 sugar and nudges Creampup back about 3 px |
+| J in the air above an enemy | Pogo punch, no Down needed: with an enemy up to 2 tiles below, J punches downward. A hit bounces Creampup (80% of a jump) and gives back both the double jump and the air dash (the dash cooldown still applies); press J again on the way down to chain pogos. Holding S/Down + J still forces a pogo |
 | K or right click | Bark wave, costs 3 sugar, 2 damage |
-| R | Medicine: 0.8 s, +1 heart, uses one flask (the only heal outside campfires). Brownie can keep walking slowly and do a low jump (about half height) while drinking, but not double jump. A hit cancels it and the flask is lost |
+| R | Medicine: 0.8 s, +1 heart, uses one flask (the only heal outside campfires). Creampup can keep walking slowly and do a low jump (about half height) while drinking, but not double jump. A hit cancels it and the flask is lost |
 | E | At a lit campfire: rest. Also confirms in menus |
 
 3. What to check in the test room (new things on the map):
@@ -150,8 +167,8 @@ Please report anything that feels off with the value you would change; speeds, j
 | Thing | Check |
 |---|---|
 | Tan block (training dummy, `d`) | Punch it: it flashes, shows `-1`, drops 2 crumbs when it dies. Mashing J must not hit faster than the combo allows. Pogo it from above. Bark it (needs sugar from punching first) |
-| Red block (spiky dummy, `z`) | Touching it costs 1 heart, knocks you back and gives 1 s of flicker. Dash through it: no damage. At 0 hearts Brownie dies and, after about 1.4 s, the Defeat Screen appears |
-| Candles (`C`, one near the start, one on top of the tower) | Walk up to an unlit one: "CANDLE LIT", Brownie plays yay, hearts and flasks refill, and it becomes your respawn point. Press E next to a lit one: Brownie rests, the screen dims, a Stand up menu opens (W/S choose, E confirm; A/D or Space also stand up). Travel is greyed out until Milestone 6 |
+| Red block (spiky dummy, `z`) | Touching it costs 1 heart, knocks you back and gives 1 s of flicker. Dash through it: no damage. At 0 hearts Creampup dies and, after about 1.4 s, the Defeat Screen appears |
+| Candles (`C`, one near the start, one on top of the tower) | Walk up to an unlit one: "CANDLE LIT", Creampup plays yay, hearts and flasks refill, and it becomes your respawn point. Press E next to a lit one: Creampup rests, the screen dims, a Stand up menu opens (W/S choose, E confirm; A/D or Space also stand up). Travel is greyed out until Milestone 6 |
 | Resting | Hearts and medicine refill, sugar empties to 0, the dummies come back. Crumbs, golden cherries and collected pickups stay as they are |
 | `$` crumbs, `*` golden cherry, `m` medicine | Walk into them. Medicine only refills a flask, so with full flasks it stays on the ground |
 | Defeat Screen | Retry: back in the test room, resting at the last candle with full hearts, crumbs and pickups as they were at that rest. With no candle lit yet, Retry restarts the room at the start. Main Menu is greyed out until Milestone 6 |
@@ -172,7 +189,7 @@ New map characters this milestone: `C` campfire, `$` crumb, `*` golden cherry, `
 
 | Place | Check |
 |---|---|
-| Hill (up 4, flat top, down 4) | Stand still on the slope: no sliding. Walk up and down: same speed both ways. Run down: Brownie stays on the slope, no hops, also over the top corner where the flat top turns into the downhill. The sprite sits on the slope, not floating |
+| Hill (up 4, flat top, down 4) | Stand still on the slope: no sliding. Walk up and down: same speed both ways. Run down: Creampup stays on the slope, no hops, also over the top corner where the flat top turns into the downhill. The sprite sits on the slope, not floating |
 | Any slope | Jump from it, and jump just after running off its top (coyote time). Dash up and down it: the dash follows the slope. The double jump comes back when you land on it |
 | Valley (down 3, flat 4, up 3) | Run through both ways; no bump at the bottom corners |
 | Long slope down into a wall | Running down stops at the wall; no getting stuck |
@@ -186,13 +203,13 @@ New map characters this milestone: `C` campfire, `$` crumb, `*` golden cherry, `
 | Soldier Ant (2 HP) | One on the floor between the hill and the valley, one on the high ledge | It walks over the hill and through the valley and turns only at the wall at the bottom of the long slope and at the tower wall. The high one turns at both edges of its ledge. Touching it hurts. A punch flashes it white and shoves it back almost a tile (never off a ledge or through a wall); 2 hits defeat it |
 | Mercenary Bee (2 HP) | Hovering over the open floor in the old part | Gets close: it glows for 0.5 s, then swoops at where you were. Moving away dodges it. A hit stops the swoop |
 | Bitter Beetle (3 HP) | Floor right of the short wall, near the tower ladder | Within about 8 tiles it turns to you, glows, and fires a slow coffee bean straight at you about every 2.6 s. Dashing passes through the bean unhurt; walls stop it |
-| All | — | Only a punch shoves the enemy away from Brownie (bees also float up a little). Bark, bombs and pogo don't shove, and elite enemies and bosses are never shoved (`punchKnockback` off), and for 0.4 s after any hit touching the enemy does no damage, so a hit never turns into an accidental touch. Defeated enemies puff and drop crumbs that fly to Brownie (the HUD counts them up). Resting at a candle with an enemy within 8 tiles is blocked. Resting brings defeated enemies back. Hits also give sugar |
+| All | — | Only a punch shoves the enemy away from Creampup (bees also float up a little). Bark, bombs and pogo don't shove, and elite enemies and bosses are never shoved (`punchKnockback` off), and for 0.4 s after any hit touching the enemy does no damage, so a hit never turns into an accidental touch. Defeated enemies puff and drop crumbs that fly to Creampup (the HUD counts them up). Resting at a candle with an enemy within 8 tiles is blocked. Resting brings defeated enemies back. Hits also give sugar |
 
 The test room uses the `meadow` difficulty (speed and attack rate ×0.8, 0.5 s telegraphs, from `difficulty.json`). Enemy numbers are serialized fields on each enemy component; difficulty values are in `difficulty.json`.
 
 New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant, `b` bee, `t` beetle.
 
-**Brownie changed slightly:** his sprite and animator now live on a child object called `Visual`, so the picture can sit on a slope while the physics box rests on its corner. Nothing to do for you; the animations work as before.
+**Creampup changed slightly:** his sprite and animator now live on a child object called `Visual`, so the picture can sit on a slope while the physics box rests on its corner. Nothing to do for you; the animations work as before.
 
 ## Milestone 3b part 1: how to test (HD art switch, test room)
 
@@ -203,8 +220,8 @@ New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant
    - builds the prefabs in `Assets/Prefabs` (Entities, Pickups, Enemies, Dev, Deco, Backgrounds);
    - bakes the test room into `Assets/Scenes/Dev/TestRoom.unity` (the Console says "LevelBaker: test room baked").
    Expected warnings: none. A "header line not understood" or "has no '#' under its low end" warning means the test map has a typo.
-2. Open the test room (**Tools > Cake Dog > Open Test Room**) **without pressing Play**: the whole room shows in the Scene view (tiles, candles, sign, pickups, enemies, dummies, deco, background behind the start, Brownie standing at the start). The Hierarchy has only `LevelBootstrap` and `Level_testroom` (Solid / OneWay / Ladder tilemaps, Entities, Deco, PlayerStart, CameraBounds, BG_Meadow); no camera, Brownie, HUD or EventSystem.
-3. Set the Game view to 1280x720 and press Play. Play uses the baked room as it is: exactly one Brownie at the start box, and the camera follows him. The Console shows "LevelBootstrap check: 1 Brownie(s), 1 camera(s), 1 audio listener(s), camera follows Brownie: yes" and no "2 audio listeners" warning. On Stop the scene is back as baked.
+2. Open the test room (**Tools > Cake Dog > Open Test Room**) **without pressing Play**: the whole room shows in the Scene view (tiles, candles, sign, pickups, enemies, dummies, deco, background behind the start, Creampup standing at the start). The Hierarchy has only `LevelBootstrap` and `Level_testroom` (Solid / OneWay / Ladder tilemaps, Entities, Deco, PlayerStart, CameraBounds, BG_Meadow); no camera, Creampup, HUD or EventSystem.
+3. Set the Game view to 1280x720 and press Play. Play uses the baked room as it is: exactly one Creampup at the start box, and the camera follows him. The Console shows "LevelBootstrap check: 1 Creampup(s), 1 camera(s), 1 audio listener(s), camera follows Creampup: yes" and no "2 audio listeners" warning. On Stop the scene is back as baked.
 
 | Check | Expected |
 |---|---|
@@ -213,12 +230,12 @@ New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant
 | Ground | Pink-and-mint frosting lip on every top, rounded corners, random sprinkles on tops, no seams between tiles |
 | Slopes, 45° (old hill section) | Same as 3a; the frosting follows the slope and joins the flat ground with no pinch at the low end |
 | Slopes, 22.5° (new section at the far right, past the old right wall) | A ramp up, a hill made of 22.5° slopes, a valley, and a 22.5° slope that turns into a 45° one. Stand still (no sliding), walk up and down (same speed), run down (no hopping), dash, jump. The two ants walk over them and turn only at walls and real ledges |
-| Pink wafer platforms | Brownie stands exactly on the top of the wafer art; dropping through with S still works |
+| Pink wafer platforms | Creampup stands exactly on the top of the wafer art; dropping through with S still works |
 | Ladders | The candy-cane ladder lines up with the grab zone; its hooks sit over the wafer at the top |
-| Campfire | Unlit candle (greyish, no flame). Touch it: ignite animation, then the pink flame loop, pink glow pulsing behind it, sparkles, "CANDLE LIT". Next to a lit one an "E" bubble floats above it. Retry from the Defeat Screen puts Brownie left of the candle, facing it |
+| Campfire | Unlit candle (greyish, no flame). Touch it: ignite animation, then the pink flame loop, pink glow pulsing behind it, sparkles, "CANDLE LIT". Next to a lit one an "E" bubble floats above it. Retry from the Defeat Screen puts Creampup left of the candle, facing it |
 | Sign (next to the first candle) | Standing next to it shows its text in a box near the bottom of the screen |
 | Pickups | Crumbs (three looks), golden cherry and medicine bob and tilt; the cherry and medicine have a pulsing glow. Collecting the cherry sparkles |
-| Deco | Picnic set, flowers, lollipop trees, cotton-candy bush, pretzel fence in the start area; flowers and grass tufts sway gently; grass tufts are in front of Brownie's feet |
+| Deco | Picnic set, flowers, lollipop trees, cotton-candy bush, pretzel fence in the start area; flowers and grass tufts sway gently; grass tufts are in front of Creampup's feet |
 | HUD | Heart icons, sugar cubes in groups of three, medicine flask icons, crumb and golden cherry icons with numbers |
 | Enemies | Still placeholders, now drawn at the new size; same size on screen as before |
 
@@ -234,13 +251,13 @@ New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant
 |---|---|
 | Window > 2D > Tile Palette, "CakeDog Tiles". Set **Active Tilemap** to `Solid` and paint some ground near the start | It is solid |
 | Active Tilemap `OneWay`: paint a short wafer platform about 4 tiles above the floor | Jump up through it, stand on it, tap S to drop |
-| Active Tilemap `Ladder`: paint a ladder from the floor up to the tile **just under** your wafer | Climbing it puts Brownie on the wafer; the top piece appears by itself |
+| Active Tilemap `Ladder`: paint a ladder from the floor up to the tile **just under** your wafer | Climbing it puts Creampup on the wafer; the top piece appears by itself |
 | Drag `Prefabs/Entities/Campfire` onto flat floor | It lights, rests, and Retry after a death returns to it |
 | Drag in `Prefabs/Pickups/Pickup_Crumb` and `Prefabs/Enemies/SoldierAnt` (feet on the floor) | Both work |
-| Move `PlayerStart` (under `Level_testroom` in the Hierarchy) | Brownie starts there |
-| Select `CameraBounds` and drag its blue handles to make a box about 30 x 14 around the start; walk out of it | The camera stops at the box edge; Brownie walks on out of view and is not respawned |
+| Move `PlayerStart` (under `Level_testroom` in the Hierarchy) | Creampup starts there |
+| Select `CameraBounds` and drag its blue handles to make a box about 30 x 14 around the start; walk out of it | The camera stops at the box edge; Creampup walks on out of view and is not respawned |
 | Duplicate a campfire (Ctrl+D) and move the copy | Console warning: two campfires share an id |
-| Delete `PlayerStart` | Console warning; Brownie appears in the middle of the camera area (he may be inside ground there) |
+| Delete `PlayerStart` | Console warning; Creampup appears in the middle of the camera area (he may be inside ground there) |
 
 Rules for hand placing: a prefab's position is its feet (pickups: their centre). A campfire dragged in has an empty **Campfire Id** and gets one from its position; type an id and **Display Name** in the Inspector for a real level.
 
@@ -276,8 +293,8 @@ Rules for hand placing: a prefab's position is its feet (pickups: their centre).
 
 | Check | Expected |
 |---|---|
-| Start | "COOKIE MEADOW", Meadow background, Brownie left of the first sign. Walking to the candle lights *Picnic Blanket*: banner and yay only. Hearts, flasks and sugar stay as they are and no enemy comes back; it is now your Retry point. Press E to rest |
-| Console | "LevelBootstrap check: 1 Brownie(s), 1 camera(s), 1 audio listener(s), camera follows Brownie: yes" |
+| Start | "COOKIE MEADOW", Meadow background, Creampup left of the first sign. Walking to the candle lights *Picnic Blanket*: banner and yay only. Hearts, flasks and sugar stay as they are and no enemy comes back; it is now your Retry point. Press E to rest |
+| Console | "LevelBootstrap check: 1 Creampup(s), 1 camera(s), 1 audio listener(s), camera follows Creampup: yes" |
 | Signs, left to right | move, jump, climb, punch, pogo, medicine, rest, shoot, dash, and the closed-cave sign at the end |
 | First ladder | The only way up to the first high ledge |
 | Dip with an ant | Jump over it and punch on the way down: pogo |

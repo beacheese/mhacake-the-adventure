@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Mercenary Bee (spec §7): HP 2. Hovers around its spawn point in a sine wave. When Brownie is
+    /// Mercenary Bee (spec §7): HP 2. Hovers around its spawn point in a sine wave. When Creampup is
     /// near, it glows (the telegraph), then swoops at the spot where he was when the glow started,
     /// so moving away dodges it. Then it flies back and hovers until it can attack again.
     /// Flies through terrain. Teaches shooting.
@@ -51,7 +51,7 @@ namespace CakeDog
             float speedScale = difficulty.speed;
             aggroed = mode == Mode.Telegraph || mode == Mode.Swoop || PlayerWithin(aggroRange);
 
-            // Knocked back by a hit: drift away from Brownie, then fly back to the hover path.
+            // Knocked back by a hit: drift away from Creampup, then fly back to the hover path.
             if (Knocked)
             {
                 body.MovePosition(position + knockVelocity * dt);
@@ -69,7 +69,7 @@ namespace CakeDog
 
                     if (Time.time >= nextAttackAt && PlayerWithin(aggroRange))
                     {
-                        // Aim at where Brownie is now; the swoop goes there even if he moves.
+                        // Aim at where Creampup is now; the swoop goes there even if he moves.
                         target = PlayerCenter - new Vector2(0f, BodyHeight);
                         facing = target.x >= position.x ? 1 : -1;
                         SetMode(Mode.Telegraph, "telegraph");

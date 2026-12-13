@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// What an enemy leaves behind. Crumbs pop out, then fly to Brownie on their own (no hunting for
+    /// What an enemy leaves behind. Crumbs pop out, then fly to Creampup on their own (no hunting for
     /// them), and each one adds to the crumb count when it reaches him.
     /// </summary>
     public static class DropTable

@@ -52,7 +52,7 @@ namespace CakeDog
             foreach (Tilemap map in solid)
             {
                 if (!RebuildGroundCollider(map))
-                    Debug.LogError("LevelRuntime: the ground tilemap '" + map.name + "' has no collider shapes; Brownie would fall through it. It needs a TilemapCollider2D and painted tiles with a collider type.", map);
+                    Debug.LogError("LevelRuntime: the ground tilemap '" + map.name + "' has no collider shapes; Creampup would fall through it. It needs a TilemapCollider2D and painted tiles with a collider type.", map);
             }
 
             var all = new List<Tilemap>(solid);
@@ -88,7 +88,7 @@ namespace CakeDog
             PlayerStart[] found = Object.FindObjectsByType<PlayerStart>();
             if (found.Length == 0)
             {
-                Debug.LogWarning("LevelRuntime: no PlayerStart in the scene; Brownie starts at the middle of the camera area. Drag in Assets/Prefabs/Level/PlayerStart.");
+                Debug.LogWarning("LevelRuntime: no PlayerStart in the scene; Creampup starts at the middle of the camera area. Drag in Assets/Prefabs/Level/PlayerStart.");
                 result.playerStart = result.cameraBounds.center;
                 return;
             }
@@ -99,7 +99,7 @@ namespace CakeDog
             result.playerStart = found[0].transform.position;
             result.foundStart = true;
             if (!result.cameraBounds.Contains(result.playerStart))
-                Debug.LogWarning("LevelRuntime: the PlayerStart is outside the CameraBounds, so Brownie may start off screen.", found[0]);
+                Debug.LogWarning("LevelRuntime: the PlayerStart is outside the CameraBounds, so Creampup may start off screen.", found[0]);
         }
 
         /// <summary>Two candles with one id would light and save as one. Say so.</summary>
@@ -156,7 +156,7 @@ namespace CakeDog
 
         /// <summary>
         /// A ladder reaches up through a one-way platform directly above it, so climbing to the top puts
-        /// Brownie on the platform. The baker paints that top cell already; for a ladder painted by hand
+        /// Creampup on the platform. The baker paints that top cell already; for a ladder painted by hand
         /// that stops under the wafer, it is filled in here (for this Play only; the scene is not changed).
         /// </summary>
         static void ExtendLaddersThroughPlatforms(List<Tilemap> ladders, List<Tilemap> platforms)

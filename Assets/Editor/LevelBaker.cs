@@ -8,7 +8,7 @@ namespace CakeDog.EditorTools
     /// <summary>
     /// Bakes an ASCII level draft into the open scene: painted tilemaps (LevelLoader) plus linked
     /// prefab instances for every entity and deco piece, a zone and background per zone, a PlayerStart and a
-    /// CameraBounds. Level content only: no camera, no Brownie, no HUD or EventSystem; those are made
+    /// CameraBounds. Level content only: no camera, no Creampup, no HUD or EventSystem; those are made
     /// by LevelBootstrap on Play, which then reads what is in the scene.
     ///
     /// The test room is rebuilt whole from testroom.txt on every Build All (a dev scene nobody edits
@@ -39,7 +39,7 @@ namespace CakeDog.EditorTools
             LevelLoader.Result level = LevelLoader.Build(TestRoomLevel, TestRoomTheme, catalog);
             if (level == null) return;
             if (!LevelRuntime.RebuildGroundCollider(level.solid))
-                Debug.LogWarning("LevelBaker: the test room's ground collider came out empty; Brownie would fall through it.");
+                Debug.LogWarning("LevelBaker: the test room's ground collider came out empty; Creampup would fall through it.");
 
             var placer = new Placer(catalog);
             Transform entities = Child(level.root.transform, "Entities");
@@ -148,7 +148,7 @@ namespace CakeDog.EditorTools
             }
         }
 
-        /// <summary>The PlayerStart prefab at 'P' (it shows Brownie standing there in the editor).</summary>
+        /// <summary>The PlayerStart prefab at 'P' (it shows Creampup standing there in the editor).</summary>
         static void PlacePlayerStart(Placer placer, LevelLoader.Result level)
         {
             if (level.foundStart) placer.Place("PlayerStart", level.playerStart, level.root.transform);
@@ -181,7 +181,7 @@ namespace CakeDog.EditorTools
         /// <summary>
         /// For each '@zone' line: a Zone prefab over its rectangle and its background group, anchored at
         /// the zone's lowest camera position (BACKGROUNDS.md). The editor shows the background of the
-        /// zone Brownie starts in; the others are switched off until their zone is entered.
+        /// zone Creampup starts in; the others are switched off until their zone is entered.
         /// </summary>
         static void PlaceZones(Placer placer, LevelLoader.Result level, Vector2 cameraPosition)
         {

@@ -21,14 +21,14 @@ Colliders are set on the prefab (CircleCollider2D trigger), never from the sprit
 | item_medicine.png | 128×128 | 1 | `m` medicine pickup | strawberry-milk potion with a heart; same art as the HUD flask so the player connects them |
 | proj_jelly_bomb.png | 64×64 | 0.5 | Jelly Bomb thrown (F) | spin it while it flies |
 | proj_meteor_sprinkle.png | 256×256 | 2 | Meteor Sprinkle (G) | falls toward bottom-left, tail points up-right; flip X if it falls the other way |
-| fx_cream_shield.png | 192×192 | 1.5 | Whipped Cream Shield active | translucent bubble, centre it on Brownie's centre; hide it after the first blocked hit |
+| fx_cream_shield.png | 192×192 | 1.5 | Whipped Cream Shield active | translucent bubble, centre it on Creampup's centre; hide it after the first blocked hit |
 | fx_pickup_glow.png | 128×128 | 1 | glow behind pickups | **pure white on purpose** — tint with SpriteRenderer.color |
 | fx_sparkle.png | 64×64 | 0.5 | sparkle particle (pickup, `yay`) | **pure white on purpose** — tint per use |
 
 Glow tints (SpriteRenderer.color, alpha ≈ 0.55): golden cherry `#F7CF3A`, medicine `#F07FA8`. Crumbs get no glow (too many on screen).
 
 Placement: pickups float ~0.5 tile above the ground. Prefab layout: root (trigger collider, Rigidbody2D for drops, pickup logic) →
-child `Visual` (SpriteRenderer + `PickupBob`). Sorting: glow +1, pickup +2 (tilemaps 0, foreground grass +5, Brownie above pickups).
+child `Visual` (SpriteRenderer + `PickupBob`). Sorting: glow +1, pickup +2 (tilemaps 0, foreground grass +5, Creampup above pickups).
 
 ## Shop icons — `Assets/Art/UI/Icons/` (128×128)
 | File | Shop item (GAME_SPEC §8) |
@@ -68,14 +68,14 @@ Shading: shadows mix toward plum #3C2256, highlights toward pink-lilac #FFDEF5 (
 
 ## Art rules (checked by `check_items_hd.py`)
 - No outlines (a dark outline means hazard): ≤ 10 % of silhouette-edge pixels darker than luminance 60. All files 0 %.
-- World sprites: ≤ 1 % of opaque pixels within RGB distance 40 of Brownie (#EBAD5F, #E39A53, #FEEDB6, #FEFEFC, #C24343). All at 0 %, meteor 0.4 %.
+- World sprites: ≤ 1 % of opaque pixels within RGB distance 40 of Creampup (#EBAD5F, #E39A53, #FEEDB6, #FEFEFC, #C24343). All at 0 %, meteor 0.4 %.
 - Gold is reserved for the golden cherry: other world sprites have 0 % gold pixels.
-- UI icons are reported only (they never sit in front of Brownie); peppermint, sugar and glove use near-white on purpose.
-- "Cream" in this game is pink-lilac (#F6D4EC), so whipped cream never looks like Brownie's cream ears.
+- UI icons are reported only (they never sit in front of Creampup); peppermint, sugar and glove use near-white on purpose.
+- "Cream" in this game is pink-lilac (#F6D4EC), so whipped cream never looks like Creampup's cream ears.
 
 ## Notes / decisions
-- **Golden cherry colour:** the reserved gold #F5C542 is only 39 RGB away from Brownie's sponge, and its darker shades turn orange-tan
-  (85 % of the first render failed the Brownie test). The cherry now uses #F7CF3A with olive shadows → 0 %. DECO.md's gold reference
+- **Golden cherry colour:** the reserved gold #F5C542 is only 39 RGB away from Creampup's sponge, and its darker shades turn orange-tan
+  (85 % of the first render failed the Creampup test). The cherry now uses #F7CF3A with olive shadows → 0 %. DECO.md's gold reference
   for "avoid gold" checks still works (the new gold is 13 away from #F5C542).
 - The spec still says pixel art / PPU 16 (§2); like DECO and TILESET, items follow v2 HD. Disable the Pixel Perfect Camera upscale (DECO.md).
 - No frame strips: idle motion is `PickupBob` (bob + tilt + glow pulse). Pickup bursts use `fx_sparkle` in a ParticleSystem.

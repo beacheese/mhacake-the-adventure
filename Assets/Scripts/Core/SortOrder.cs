@@ -17,9 +17,9 @@ namespace CakeDog
         public const int Gate = 1;
         public const int PickupGlow = 1;
         public const int Pickup = 2;
-        public const int Characters = 3;      // Brownie and enemies
+        public const int Characters = 3;      // Creampup and enemies
         public const int Projectiles = 4;     // bark wave, coffee bean
-        public const int ForegroundGrass = 5; // covers Brownie's feet
+        public const int ForegroundGrass = 5; // covers Creampup's feet
         public const int Fx = 8;              // sparkles, puffs, flying crumbs
         public const int Prompts = 20;        // world-space "E" and "!"
     }

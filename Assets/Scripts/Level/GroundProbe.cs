@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Ground checks shared by Brownie and walking enemies, with the same rules for everyone:
+    /// Ground checks shared by Creampup and walking enemies, with the same rules for everyone:
     /// solid ground includes 45° slopes, anything steeper is a wall, and pink one-way platforms
     /// (trigger strips that physics ignores) count as ground only from above.
     /// </summary>

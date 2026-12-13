@@ -2,13 +2,13 @@ using UnityEngine;
 
 namespace CakeDog
 {
-    /// <summary>Builds Brownie from code: sprite, animator, rigidbody, collider and controller.</summary>
+    /// <summary>Builds Creampup from code: sprite, animator, rigidbody, collider and controller.</summary>
     public static class PlayerFactory
     {
-        /// <summary>Creates Brownie standing with his feet at <paramref name="feetPosition"/>.</summary>
+        /// <summary>Creates Creampup standing with his feet at <paramref name="feetPosition"/>.</summary>
         public static PlayerController Create(Vector2 feetPosition, AssetCatalog catalog)
         {
-            var go = new GameObject("Brownie");
+            var go = new GameObject("Creampup");
             go.transform.position = feetPosition;
 
             int layer = Layers.Player;
@@ -26,9 +26,9 @@ namespace CakeDog
 
             var animator = visual.AddComponent<Animator>();
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            SpriteSetEntry set = catalog != null ? catalog.FindSpriteSet("brownie") : null;
+            SpriteSetEntry set = catalog != null ? catalog.FindSpriteSet("creampup") : null;
             if (set != null) animator.runtimeAnimatorController = set.controller;
-            else Debug.LogWarning("PlayerFactory: no Brownie animator in the catalog. Run Tools > Cake Dog > Build All.");
+            else Debug.LogWarning("PlayerFactory: no Creampup animator in the catalog. Run Tools > Cake Dog > Build All.");
 
             var body = go.AddComponent<Rigidbody2D>();
             body.bodyType = RigidbodyType2D.Dynamic;

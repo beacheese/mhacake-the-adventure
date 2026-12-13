@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Brownie's movement: walk, fixed-height jump plus one double jump (coyote time, jump buffer),
+    /// Creampup's movement: walk, fixed-height jump plus one double jump (coyote time, jump buffer),
     /// dash with invincibility, ladder climbing, and dropping through pink one-way platforms with Down.
     /// Action states (attack, shoot, heal, hurt, die, yay, rest) are started by PlayerCombat,
     /// PlayerHealth and Campfire through the public methods near the bottom of this class;
@@ -18,7 +18,7 @@ namespace CakeDog
     /// (<see cref="FindPlatformSupport"/>), so there is nothing to disagree and nothing to flicker.
     ///
     /// 45° slopes are part of the solid ground. The states work out a plain horizontal speed as on
-    /// flat ground; when Brownie stands on a slope, that speed is turned into movement along the
+    /// flat ground; when Creampup stands on a slope, that speed is turned into movement along the
     /// slope surface (<see cref="FollowSlope"/>), so walking is equally fast up and down, standing
     /// still never slides, and the dash follows the slope. Running down a slope (or over the edge
     /// where flat ground turns into a downward slope) snaps him back onto the surface each step
@@ -33,26 +33,26 @@ namespace CakeDog
         const float StickToGroundSpeed = -0.5f;
 
         /// <summary>
-        /// Landing assist: when Brownie comes down (or ends a dash) with his feet inside a pink
+        /// Landing assist: when Creampup comes down (or ends a dash) with his feet inside a pink
         /// platform, at most this far below its top, he is put on top of it.
         /// </summary>
         const float OneWaySnapReach = 0.3f;
 
         /// <summary>
-        /// Brownie stands this far above a pink platform's top (about 1/3 pixel). Standing exactly on
+        /// Creampup stands this far above a pink platform's top (about 1/3 pixel). Standing exactly on
         /// it put his feet level with the top edge of any solid tile beside the platform, and physics
         /// then treated that tile's corner as a wall.
         /// </summary>
         const float PlatformStandOffset = 0.02f;
 
-        /// <summary>Brownie's centre must be this close to a ladder's middle to grab it.</summary>
+        /// <summary>Creampup's centre must be this close to a ladder's middle to grab it.</summary>
         const float LadderGrabMaxOffset = 0.4f;
 
-        /// <summary>Safety limit: a platform Brownie dropped through counts again after this long at most.</summary>
+        /// <summary>Safety limit: a platform Creampup dropped through counts again after this long at most.</summary>
         const float DropThroughTimeout = 0.6f;
 
         /// <summary>
-        /// After standing on solid ground, ground at most this far below the feet pulls Brownie down
+        /// After standing on solid ground, ground at most this far below the feet pulls Creampup down
         /// onto it (running down slopes, over the top of a downward slope, small steps down). Even a
         /// dash down a 45° slope drops less than this per physics step.
         /// </summary>
@@ -67,7 +67,7 @@ namespace CakeDog
         /// </summary>
         const float TakeOffTime = 0.1f;
 
-        /// <summary>The one Brownie in the scene (null before he spawns).</summary>
+        /// <summary>The one Creampup in the scene (null before he spawns).</summary>
         public static PlayerController Current { get; private set; }
 
         public PlayerStateMachine Machine { get; } = new PlayerStateMachine();
@@ -81,17 +81,17 @@ namespace CakeDog
         /// <summary>Standing on a slope (solid ground that isn't flat).</summary>
         public bool OnSlope => onSolidGround && groundNormal.y < FlatNormalY;
 
-        /// <summary>The solid collider Brownie stands on this step (tilemap, jelly pad...), or null.</summary>
+        /// <summary>The solid collider Creampup stands on this step (tilemap, jelly pad...), or null.</summary>
         public Collider2D GroundCollider => onSolidGround ? groundCollider : null;
 
         /// <summary>True while hits must be ignored: the dash, the flicker after a hit, and while dead.</summary>
         public bool Invincible => State == PlayerState.Dash || State == PlayerState.Dead || Time.time < invincibleUntil;
 
-        /// <summary>True when Brownie is free to start a punch, shot, heal or medicine.</summary>
+        /// <summary>True when Creampup is free to start a punch, shot, heal or medicine.</summary>
         public bool CanAct => State == PlayerState.Idle || State == PlayerState.Walk
                               || State == PlayerState.Jump || State == PlayerState.Fall;
 
-        /// <summary>Brownie's feet (the physics position, correct even with interpolation).</summary>
+        /// <summary>Creampup's feet (the physics position, correct even with interpolation).</summary>
         public Vector2 FeetPosition => rb != null ? rb.position : (Vector2)transform.position;
 
         /// <summary>The Down key is held (pogo punch, dropping through platforms).</summary>
@@ -100,7 +100,7 @@ namespace CakeDog
         /// <summary>Raw move input, for menus and combat.</summary>
         public Vector2 MoveInput => move;
 
-        /// <summary>Where Brownie reappears after falling out of the level.</summary>
+        /// <summary>Where Creampup reappears after falling out of the level.</summary>
         public Vector2 RespawnPoint { get; set; }
 
         /// <summary>
@@ -274,7 +274,7 @@ namespace CakeDog
                 spriteRenderer.enabled = !flicker || ((int)(Time.time * 20f) % 2 == 0);
             }
 
-            // The gameplay timer runs while Brownie can be controlled (not dead, not at the rest menu).
+            // The gameplay timer runs while Creampup can be controlled (not dead, not at the rest menu).
             GameTimer.ControlActive = State != PlayerState.Dead && State != PlayerState.Rest;
         }
 
@@ -322,7 +322,7 @@ namespace CakeDog
                 && HasGroundBeside(-SafeMargin) && HasGroundBeside(SafeMargin))
                 SafePosition = rb.position;
 
-            // Landing on a jelly pad throws Brownie up.
+            // Landing on a jelly pad throws Creampup up.
             if (onSolid && v.y <= 0.01f && TryPadBounce(ref v)) onSolid = false;
 
             if (rb.position.y < KillY)
@@ -371,7 +371,7 @@ namespace CakeDog
         }
 
         /// <summary>
-        /// Ground a hazard may put Brownie back on: not a jelly pad or other <see cref="UnsafeGround"/>,
+        /// Ground a hazard may put Creampup back on: not a jelly pad or other <see cref="UnsafeGround"/>,
         /// and no spikes or river close beside it. (Pink and melting platforms never count: they aren't solid.)
         /// </summary>
         bool IsSafeGround()
@@ -411,7 +411,7 @@ namespace CakeDog
         }
 
         /// <summary>
-        /// Puts Brownie back on <see cref="SafePosition"/> (out of a pit) and makes him briefly
+        /// Puts Creampup back on <see cref="SafePosition"/> (out of a pit) and makes him briefly
         /// invincible, with the usual flicker.
         /// </summary>
         public void ReturnToSafeGround(float invincibleSeconds)
@@ -428,7 +428,7 @@ namespace CakeDog
 
         /// <summary>
         /// True when standing on solid ground (# tiles and slopes). Records the ground's normal.
-        /// While rising it only counts if Brownie was already on the ground last step and didn't
+        /// While rising it only counts if Creampup was already on the ground last step and didn't
         /// just take off: walking up onto a slope makes the body rise, and that is still walking.
         /// </summary>
         bool CheckSolidGround(float verticalSpeed)
@@ -467,7 +467,7 @@ namespace CakeDog
         }
 
         /// <summary>
-        /// Keeps Brownie on the ground when it drops away under him: running down a slope, over
+        /// Keeps Creampup on the ground when it drops away under him: running down a slope, over
         /// the top edge of a downward slope, or down a small step. Only right after standing on solid
         /// ground, never while rising, climbing or dropping through a platform.
         /// </summary>
@@ -524,7 +524,7 @@ namespace CakeDog
         }
 
         /// <summary>
-        /// Finds the pink platform Brownie stands on this step: one whose top is at his feet, one
+        /// Finds the pink platform Creampup stands on this step: one whose top is at his feet, one
         /// his feet have sunk into by at most <see cref="OneWaySnapReach"/> (landing assist), or one
         /// whose top he will fall past during this step. Never while rising, climbing, or for a
         /// platform he is dropping through. Returns the highest such top.
@@ -640,7 +640,7 @@ namespace CakeDog
 
         // --- Dropping through pink platforms ---
 
-        /// <summary>Marks the pink platform(s) under Brownie's feet as "dropping through".</summary>
+        /// <summary>Marks the pink platform(s) under Creampup's feet as "dropping through".</summary>
         bool StartDropThrough()
         {
             Bounds bounds = box.bounds;
@@ -663,7 +663,7 @@ namespace CakeDog
             return any;
         }
 
-        /// <summary>Forgets dropped-through platforms once Brownie is below them (or after the timeout).</summary>
+        /// <summary>Forgets dropped-through platforms once Creampup is below them (or after the timeout).</summary>
         void UpdateDropThrough()
         {
             if (droppingThrough.Count == 0) return;
@@ -722,7 +722,7 @@ namespace CakeDog
         {
             if (FindLadders(pressingDown) == 0) return false;
 
-            // Pressing Down only grabs a ladder that continues below Brownie's feet (the top of a
+            // Pressing Down only grabs a ladder that continues below Creampup's feet (the top of a
             // ladder, standing on its platform). At the foot of a ladder it would just flicker.
             if (pressingDown)
             {
@@ -731,7 +731,7 @@ namespace CakeDog
                 if (bottom > rb.position.y - 0.05f) return false;
             }
 
-            // Only grab when Brownie is roughly in front of the ladder, then snap onto its middle.
+            // Only grab when Creampup is roughly in front of the ladder, then snap onto its middle.
             float ladderX = overlapBuffer[0].bounds.center.x;
             if (Mathf.Abs(rb.position.x - ladderX) > LadderGrabMaxOffset) return false;
             rb.position = new Vector2(ladderX, rb.position.y);
@@ -772,7 +772,7 @@ namespace CakeDog
             float climb = move.y > 0.3f ? climbSpeed : (move.y < -0.3f ? -climbSpeed : 0f);
             float feetY = rb.position.y;
 
-            // Reaching the top steps Brownie onto the platform at the top of the ladder. A rope hanging
+            // Reaching the top steps Creampup onto the platform at the top of the ladder. A rope hanging
             // beside a ledge has nothing to stand on at its top: hop onto the ledge instead.
             if (climb > 0f && feetY >= top - 0.02f)
             {
@@ -846,7 +846,7 @@ namespace CakeDog
             if (mobile || drinking)
             {
                 // Punching and shooting keep some control: slower on the ground, full in the air.
-                // Drinking medicine slows Brownie down everywhere, and he may turn around.
+                // Drinking medicine slows Creampup down everywhere, and he may turn around.
                 float inputX = Mathf.Abs(move.x) > 0.3f ? Mathf.Sign(move.x) : 0f;
                 float speed = drinking ? walkSpeed * combat.medicineMoveMultiplier
                             : Grounded ? walkSpeed * combat.attackMoveMultiplier : walkSpeed;
@@ -920,7 +920,7 @@ namespace CakeDog
             forcedUntil = Time.time + seconds;
         }
 
-        /// <summary>Pogo bounce: launches Brownie upward and gives back both the double jump and the air dash.</summary>
+        /// <summary>Pogo bounce: launches Creampup upward and gives back both the double jump and the air dash.</summary>
         public void Bounce(float heightFractionOfJump)
         {
             float v = jumpVelocity * Mathf.Sqrt(heightFractionOfJump); // v scales with sqrt(height)
@@ -987,7 +987,7 @@ namespace CakeDog
             jumpPressedAt = -10f;
         }
 
-        /// <summary>Moves Brownie so his feet are at <paramref name="feet"/> and clears his speed.</summary>
+        /// <summary>Moves Creampup so his feet are at <paramref name="feet"/> and clears his speed.</summary>
         public void TeleportTo(Vector2 feet)
         {
             rb.position = feet;
@@ -1010,7 +1010,7 @@ namespace CakeDog
                 currentAnimation = animation;
             }
 
-            // Pause the climb animation while Brownie hangs still on the ladder.
+            // Pause the climb animation while Creampup hangs still on the ladder.
             bool hanging = State == PlayerState.Climb && Mathf.Abs(rb.linearVelocity.y) < 0.01f;
             animator.speed = hanging ? 0f : 1f;
 

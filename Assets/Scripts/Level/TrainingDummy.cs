@@ -5,7 +5,7 @@ namespace CakeDog
     /// <summary>
     /// A test target (test room only). The passive version ('d' in the test map, prefab TrainingDummy)
     /// just takes hits; the spiky version ('z', prefab SpikyDummy) also hurts on touch, so damage,
-    /// knockback, healing and death can be tested. Both come back when Brownie rests at a campfire.
+    /// knockback, healing and death can be tested. Both come back when Creampup rests at a campfire.
     /// </summary>
     [RequireComponent(typeof(BoxCollider2D), typeof(SpriteRenderer))]
     public class TrainingDummy : MonoBehaviour, IDamageable, IRespawnable

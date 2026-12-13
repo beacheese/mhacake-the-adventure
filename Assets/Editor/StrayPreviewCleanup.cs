@@ -7,7 +7,7 @@ namespace CakeDog.EditorTools
     /// Removes what the old "Preview Test Room" menu left behind. That tool (since removed) built the
     /// test room under a hidden, never-saved "Preview" object; deleting the tool also deleted the code
     /// that cleared it, so a preview built before the change lived on in the editor session: it is in
-    /// no scene file, survives Play and scene loads, and showed a second (frozen) camera, Brownie and
+    /// no scene file, survives Play and scene loads, and showed a second (frozen) camera, Creampup and
     /// pickups. This runs after every script reload and before entering Play mode.
     /// </summary>
     [InitializeOnLoad]

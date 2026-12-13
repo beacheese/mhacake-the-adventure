@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace CakeDog
 {
     /// <summary>
-    /// A copy of the run state taken whenever Brownie rests at a campfire (or closes the shop).
+    /// A copy of the run state taken whenever Creampup rests at a campfire (or closes the shop).
     /// Retry restores it. Sugar is not kept: rest and retry always start with 0 sugar (spec §5); only
     /// crumbs and golden cherries (and bought upgrades) carry over. It is plain serializable data, so the save file (spec section 15)
     /// can store it with JsonUtility later.

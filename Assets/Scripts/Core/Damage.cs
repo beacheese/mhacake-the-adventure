@@ -30,18 +30,18 @@ namespace CakeDog
         Blocked
     }
 
-    /// <summary>Anything Brownie's punches, shots and bombs can hit. Enemies, bosses and the training dummy implement it.</summary>
+    /// <summary>Anything Creampup's punches, shots and bombs can hit. Enemies, bosses and the training dummy implement it.</summary>
     public interface IDamageable
     {
         HitResult ReceiveHit(HitInfo hit);
     }
 
-    /// <summary>Something that comes back when Brownie rests at a campfire (regular enemies, the dummy).</summary>
+    /// <summary>Something that comes back when Creampup rests at a campfire (regular enemies, the dummy).</summary>
     public interface IRespawnable
     {
         void Respawn();
 
-        /// <summary>True if this thing stops Brownie from resting when it is near or aggroed.</summary>
+        /// <summary>True if this thing stops Creampup from resting when it is near or aggroed.</summary>
         bool BlocksRest { get; }
 
         bool IsAlive { get; }

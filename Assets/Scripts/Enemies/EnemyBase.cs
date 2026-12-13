@@ -6,11 +6,11 @@ namespace CakeDog
     /// <summary>
     /// What every regular enemy shares (spec §3, §7): health, contact damage, a white flash when hit,
     /// a glow while telegraphing an attack, a puff and crumbs when defeated, and coming back when
-    /// Brownie rests at a campfire. Each enemy reads its difficulty values (speed, attack rate,
+    /// Creampup rests at a campfire. Each enemy reads its difficulty values (speed, attack rate,
     /// telegraph length) from difficulty.json by <see cref="DifficultyKey"/>.
     ///
     /// The body is a kinematic Rigidbody2D with a trigger box on the Enemy layer: enemies move
-    /// themselves (subclasses call <c>body.MovePosition</c>) and never push or block Brownie.
+    /// themselves (subclasses call <c>body.MovePosition</c>) and never push or block Creampup.
     /// Everything is set up in Awake from serialized fields, so the same component works when spawned
     /// from code and when placed as a prefab.
     /// </summary>
@@ -27,13 +27,13 @@ namespace CakeDog
         [Tooltip("Key in difficulty.json (meadow, cave, approach, castle_hall). Empty = the default.")]
         [SerializeField] protected string difficultyKey = "";
 
-        [Tooltip("Within this many tiles of Brownie the enemy notices him (attacks, counts as aggroed).")]
+        [Tooltip("Within this many tiles of Creampup the enemy notices him (attacks, counts as aggroed).")]
         [SerializeField] protected float aggroRange = 6f;
 
         [Tooltip("A punch pushes this enemy back. On for normal enemies; elite enemies and bosses turn it off.")]
         [SerializeField] protected bool punchKnockback = true;
 
-        [Tooltip("How far (tiles) a punch pushes the enemy away from Brownie.")]
+        [Tooltip("How far (tiles) a punch pushes the enemy away from Creampup.")]
         [SerializeField] protected float knockbackDistance = 0.8f;
 
         [Tooltip("Seconds the shove takes.")]
@@ -200,7 +200,7 @@ namespace CakeDog
             AudioManager.Instance?.PlaySfx("enemy_hit", 1f, 0.08f);
 
             // Every hit makes the enemy harmless to touch for a moment, and a punch shoves a normal
-            // enemy away from Brownie, so a hit never turns into an accidental touch.
+            // enemy away from Creampup, so a hit never turns into an accidental touch.
             // Bark, bombs and pogo never push; elites and bosses (punchKnockback off) are never pushed.
             touchHarmlessUntil = Time.time + touchGraceAfterHit;
             if (punchKnockback && hit.kind == HitKind.Punch && knockbackDistance > 0f && knockbackTime > 0f)
@@ -248,10 +248,10 @@ namespace CakeDog
 
         protected PlayerController Player => PlayerController.Current;
 
-        /// <summary>Middle of Brownie's body (his feet are at the bottom).</summary>
+        /// <summary>Middle of Creampup's body (his feet are at the bottom).</summary>
         protected Vector2 PlayerCenter => Player != null ? Player.FeetPosition + new Vector2(0f, 0.35f) : Position;
 
-        /// <summary>True if Brownie exists, is alive, and is within <paramref name="range"/> world units.</summary>
+        /// <summary>True if Creampup exists, is alive, and is within <paramref name="range"/> world units.</summary>
         protected bool PlayerWithin(float range)
         {
             PlayerController player = Player;

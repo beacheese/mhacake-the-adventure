@@ -4,12 +4,12 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Brownie's attacks and healing: the 2-hit punch combo, the pogo punch, the bark wave and
+    /// Creampup's attacks and healing: the 2-hit punch combo, the pogo punch, the bark wave and
     /// Medicine. Input is read here; the body is moved by PlayerController.
     ///
     /// Anti-spam rules (spec section 4) live in this class: a 0.3 s recovery after the combo, a light
     /// recoil on a connecting punch, a sugar
-    /// cost for shooting (sugar comes only from landing punches), and a drink that slows Brownie down.
+    /// cost for shooting (sugar comes only from landing punches), and a drink that slows Creampup down.
     /// </summary>
     [RequireComponent(typeof(PlayerController))]
     public class PlayerCombat : MonoBehaviour
@@ -95,7 +95,7 @@ namespace CakeDog
         }
 
         /// <summary>
-        /// True when something hittable is under Brownie's feet, within the auto-pogo box. An enemy
+        /// True when something hittable is under Creampup's feet, within the auto-pogo box. An enemy
         /// level with him (its top above his feet) does not count: that one gets a normal punch.
         /// </summary>
         bool EnemyBelow()
@@ -188,7 +188,7 @@ namespace CakeDog
             Vector2 feet = controller.FeetPosition;
             int facing = controller.Facing;
 
-            // The box starts at Brownie's front edge and reaches 20 px forward.
+            // The box starts at Creampup's front edge and reaches 20 px forward.
             Vector2 center = feet + new Vector2(facing * (0.34f + reach / 2f), 0.4f);
             var size = new Vector2(reach, height);
 
@@ -196,7 +196,7 @@ namespace CakeDog
             if (connected > 0 && !hitLanded)
             {
                 hitLanded = true;
-                // A light push back (once per swing), so Brownie can't stand inside an enemy and mash.
+                // A light push back (once per swing), so Creampup can't stand inside an enemy and mash.
                 if (tuning.recoilPx > 0f && tuning.recoilTime > 0f)
                 {
                     float speed = (tuning.recoilPx / Tuning.PixelsPerUnit) / tuning.recoilTime;
@@ -318,7 +318,7 @@ namespace CakeDog
         {
             if (!channeling) return;
 
-            // A hit (or anything else) took Brownie out of the Heal state: the flask is lost.
+            // A hit (or anything else) took Creampup out of the Heal state: the flask is lost.
             if (controller.State != PlayerState.Heal)
             {
                 channeling = false;
@@ -334,7 +334,7 @@ namespace CakeDog
             }
         }
 
-        /// <summary>Called by PlayerHealth when Brownie is hit: drops any swing or channel.</summary>
+        /// <summary>Called by PlayerHealth when Creampup is hit: drops any swing or channel.</summary>
         public void Interrupt()
         {
             swing = Swing.None;

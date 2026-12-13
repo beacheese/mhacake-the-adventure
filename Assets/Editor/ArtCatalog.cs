@@ -20,7 +20,8 @@ namespace CakeDog.EditorTools
 
     /// <summary>
     /// One character or object. The sprite strips are Assets/Art/Sprites/&lt;folder&gt;/&lt;id&gt;_&lt;anim&gt;.png,
-    /// each a horizontal strip of square frames (frame width = PNG height = frameSize, PPU 128).
+    /// each a horizontal strip of square frames (frame width = PNG height, PPU 128). frameSize is the
+    /// placeholder frame size; drawn strips from CharacterFrameImporter may use a bigger frame per animation.
     /// </summary>
     public class SpriteSetSpec
     {
@@ -66,7 +67,7 @@ namespace CakeDog.EditorTools
             // --- Characters ---
             new SpriteSetSpec
             {
-                id = "brownie", folder = "Brownie", frameSize = 128,
+                id = "creampup", folder = "Creampup", frameSize = 128,
                 body = C(107, 62, 38), accent = C(250, 236, 200), topMark = C(214, 40, 60),
                 anims = new[]
                 {

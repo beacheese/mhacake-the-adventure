@@ -2,7 +2,7 @@ using System;
 
 namespace CakeDog
 {
-    /// <summary>Every state Brownie can be in. Each one maps to an animation of the same name.</summary>
+    /// <summary>Every state Creampup can be in. Each one maps to an animation of the same name.</summary>
     public enum PlayerState
     {
         Idle,

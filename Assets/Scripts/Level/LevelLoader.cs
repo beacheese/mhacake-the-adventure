@@ -452,7 +452,7 @@ namespace CakeDog
 
         /// <summary>
         /// A ladder with a one-way platform directly above it reaches up through that platform, so
-        /// climbing to the top puts Brownie on the platform. The ladder is painted into that cell too:
+        /// climbing to the top puts Creampup on the platform. The ladder is painted into that cell too:
         /// its top piece (candy-cane hooks) shows over the wafer, and LevelRuntime's climb zone covers it.
         /// </summary>
         static void PaintLadderTops(bool[,] cells, bool[,] oneWayCells, int width, int height, Tilemap ladderMap, TileBase ladderTile)

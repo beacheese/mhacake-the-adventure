@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// The bottom of a pit. When Brownie's feet are inside the rectangle he loses a heart and is put
+    /// The bottom of a pit. When Creampup's feet are inside the rectangle he loses a heart and is put
     /// back on the last safe ground he stood on. Move it like any prefab and drag the red handles to
     /// resize it; it should cover the bottom of the hole, well below the floor beside it.
     /// </summary>

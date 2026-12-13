@@ -10,7 +10,9 @@ namespace CakeDog.EditorTools
     /// <summary>
     /// Sets the import settings of every PNG under Assets/Art by folder (spec §2a):
     /// <list type="bullet">
-    /// <item>Sprites/ (characters, placeholder objects): strips of square frames, frame size = PNG height, no gutter.
+    /// <item>Sprites/ (characters, placeholder objects): strips of square frames, no gutter. The frame size is
+    ///       read from each strip's own height, so it can differ per animation (a 192 px idle beside 128 px
+    ///       placeholders); PPU stays 128, so a bigger frame is only more empty canvas, not a bigger character.
     ///       Characters get a bottom-centre pivot, Sprites/Objects a centre pivot.</item>
     /// <item>Tiles/: sheets of 128x128 cells with the 4 px gutter (Offset 4, Padding 8), centre pivot.</item>
     /// <item>Objects/: strips with the gutter (ArtSpecs.ObjectStrips) or single images with the pivot from OBJECTS.md.</item>
@@ -107,8 +109,9 @@ namespace CakeDog.EditorTools
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) return false;
 
+            string baseName = Path.GetFileNameWithoutExtension(path);
             List<Rect> frames = rule.multiple ? FrameRects(path, rule, width, height) : null;
-            if (SettingsMatch(importer, rule) && (!rule.multiple || SlicesMatch(importer, frames, rule.pivot))) return false;
+            if (SettingsMatch(importer, rule) && (!rule.multiple || SlicesMatch(importer, frames, rule.pivot, baseName))) return false;
 
             // Phase 1: texture settings.
             importer.textureType = TextureImporterType.Sprite;
@@ -138,14 +141,17 @@ namespace CakeDog.EditorTools
             importer = AssetImporter.GetAtPath(path) as TextureImporter;
             ISpriteEditorDataProvider provider = GetProvider(importer);
             SpriteRect[] oldRects = provider.GetSpriteRects();
-            string baseName = Path.GetFileNameWithoutExtension(path);
 
             var rects = new SpriteRect[frames.Count];
             for (int i = 0; i < frames.Count; i++)
             {
                 string frameName = baseName + "_" + i;
                 SpriteRect rect = oldRects.FirstOrDefault(r => r.name == frameName);
-                if (rect == null) rect = new SpriteRect { name = frameName, spriteID = GUID.Generate() };
+
+                // A renamed file (old_idle.png -> new_idle.png) keeps the ids of its frames by index.
+                if (rect == null && i < oldRects.Length && !oldRects[i].name.StartsWith(baseName + "_")) rect = oldRects[i];
+                if (rect == null) rect = new SpriteRect { spriteID = GUID.Generate() };
+                rect.name = frameName;
                 rect.rect = frames[i];
                 rect.alignment = SpriteAlignment.Custom;
                 rect.pivot = rule.pivot;
@@ -225,7 +231,8 @@ namespace CakeDog.EditorTools
                    && (settings.spritePivot - rule.pivot).sqrMagnitude < 0.0001f;
         }
 
-        static bool SlicesMatch(TextureImporter importer, List<Rect> frames, Vector2 pivot)
+        /// <summary>Same frame rectangles, pivots and slice names (&lt;file&gt;_0, _1, ...; a renamed file gets its slices renamed).</summary>
+        static bool SlicesMatch(TextureImporter importer, List<Rect> frames, Vector2 pivot, string baseName)
         {
             SpriteRect[] rects = GetProvider(importer).GetSpriteRects();
             if (rects.Length != frames.Count) return false;
@@ -233,7 +240,7 @@ namespace CakeDog.EditorTools
             for (int i = 0; i < rects.Length; i++)
             {
                 SpriteRect rect = rects[i];
-                if (rect.rect != frames[i]) return false;
+                if (rect.rect != frames[i] || rect.name != baseName + "_" + i) return false;
                 if (rect.alignment != SpriteAlignment.Custom || (rect.pivot - pivot).sqrMagnitude > 0.0001f) return false;
             }
             return true;

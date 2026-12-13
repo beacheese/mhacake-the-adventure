@@ -12,7 +12,7 @@ namespace CakeDog
     ///
     /// Built as a prefab by the setup tool (Docs/Art/OBJECTS.md): the root sits at the candle's feet,
     /// the "Visual" child plays unlit / ignite (12 fps once) / lit (10 fps loop), the pink glow pulses
-    /// behind the flame while lit, and a world-space "E" prompt shows when Brownie can rest.
+    /// behind the flame while lit, and a world-space "E" prompt shows when Creampup can rest.
     /// Id and name are set per instance in the Inspector, or by the spawner from campfires.json.
     /// </summary>
     public class Campfire : MonoBehaviour
@@ -37,7 +37,7 @@ namespace CakeDog
         /// <summary>Where the candle stands (the root sits at its feet).</summary>
         public Vector2 FeetPosition => transform.position;
 
-        /// <summary>Where Brownie sits when he arrives here: just left of the candle, facing it.</summary>
+        /// <summary>Where Creampup sits when he arrives here: just left of the candle, facing it.</summary>
         public Vector2 RestPosition => FeetPosition + new Vector2(-1.1f, 0f);
 
         CombatTuning tuning;

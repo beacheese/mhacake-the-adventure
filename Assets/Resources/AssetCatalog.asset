@@ -26,14 +26,14 @@ MonoBehaviour:
     folder: BitterBeetle
     isObject: 0
     controller: {fileID: 9100000, guid: ea3da167c24855c48af60bbf4a51b1a1, type: 2}
-  - id: brownie
-    folder: Brownie
-    isObject: 0
-    controller: {fileID: 9100000, guid: 213748a45ae967249b0d65aab2c667a6, type: 2}
   - id: cheddar
     folder: KingCheddar
     isObject: 0
     controller: {fileID: 9100000, guid: af47ebbb4e6d31341b00cd0615ee0090, type: 2}
+  - id: creampup
+    folder: Creampup
+    isObject: 0
+    controller: {fileID: 9100000, guid: e7e1194ad3a54214d958583341127b14, type: 2}
   - id: gummy
     folder: GummyBear
     isObject: 0

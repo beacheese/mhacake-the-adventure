@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Bitter Beetle (spec §7): HP 3, a stationary turret. While Brownie is in range it turns to face
+    /// Bitter Beetle (spec §7): HP 3, a stationary turret. While Creampup is in range it turns to face
     /// him, glows (the telegraph), then fires a coffee bean straight at him, about every 2.6 s (a slow bean).
     /// Teaches dashing through bullets (the dash is invincible).
     /// </summary>
@@ -12,7 +12,7 @@ namespace CakeDog
         enum Mode { Idle, Telegraph, Recover }
 
         [Header("Bitter Beetle")]
-        [Tooltip("Brownie must be within this many tiles left/right...")]
+        [Tooltip("Creampup must be within this many tiles left/right...")]
         [SerializeField] float rangeX = 8f;
         [Tooltip("...and this many tiles up/down.")]
         [SerializeField] float rangeY = 4f;

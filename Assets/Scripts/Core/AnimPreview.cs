@@ -50,9 +50,9 @@ namespace CakeDog
                 return;
             }
 
-            // Start on Brownie if present.
-            int brownie = sets.FindIndex(s => s.id == "brownie");
-            setIndex = brownie >= 0 ? brownie : 0;
+            // Start on Creampup if present.
+            int creampup = sets.FindIndex(s => s.id == "creampup");
+            setIndex = creampup >= 0 ? creampup : 0;
             SelectSet(setIndex);
         }
 

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Smooth follow camera with level bounds. It looks a little ahead of the direction Brownie
+    /// Smooth follow camera with level bounds. It looks a little ahead of the direction Creampup
     /// faces and never shows anything outside <see cref="Bounds"/>. No pixel snapping: the art is
     /// HD and filtered, so the camera moves smoothly (spec §2).
     /// </summary>
@@ -92,7 +92,7 @@ namespace CakeDog
                 ClampAxis(position.y, bounds.yMin + halfHeight, bounds.yMax - halfHeight, bounds.center.y));
         }
 
-        /// <summary>Where the camera looks relative to Brownie's feet (before look-ahead).</summary>
+        /// <summary>Where the camera looks relative to Creampup's feet (before look-ahead).</summary>
         public static readonly Vector2 DefaultOffset = new Vector2(0f, 1f);
 
         // If the level is smaller than the view on this axis, centre on it instead.

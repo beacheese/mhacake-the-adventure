@@ -15,7 +15,7 @@ Camera: same as DECO.md — no Pixel Perfect Camera at 320×180; orthographic si
 ## Art rules
 - Every walkable top has an ~18 px frosting lip (highlight / zone colour / darker zone colour) with drips below.
 - Ground: no outline, only same-hue side/underside shading and rounded outer corners. Hazards (spikes, river surface) have a ~6 px dark outline (#1E1630).
-- Readability (checked): ≤ 1 % of opaque pixels within RGB distance 40 of Brownie (#EBAD5F, #E39A53, #FEEDB6, #FEFEFC, #C24343) or gold #F5C542. All ground sheets are at 0 %.
+- Readability (checked): ≤ 1 % of opaque pixels within RGB distance 40 of Creampup (#EBAD5F, #E39A53, #FEEDB6, #FEFEFC, #C24343) or gold #F5C542. All ground sheets are at 0 %.
 
 ## Zone sheets — `tiles_hd_meadow.png`, `tiles_hd_cave.png`, `tiles_hd_approach.png`, `tiles_hd_castle.png` (1088×408, 8×3 cells)
 The castle sheet is used for both the Castle Hall and the Boss Room.
@@ -92,5 +92,5 @@ Unity physics-shape units (PPU 128, pivot centre): `u = x/128 − 0.5`, `v = 0.5
 | Castle Approach | rock-candy stone #66709E | orchid icing #DDA3EC | periwinkle #93A6DC |
 | Castle Hall / Boss Room | graham-cracker bricks #93644A | blueberry glaze #A7B9FF | blueberry #7F78C8 |
 
-v2 fixes the v1 known issue (DECO.md): the Meadow ground is no longer close to Brownie's sponge colour, and the castle is no longer cheese yellow.
+v2 fixes the v1 known issue (DECO.md): the Meadow ground is no longer close to Creampup's sponge colour, and the castle is no longer cheese yellow.
 Backgrounds (BACKGROUNDS.md) are still pixel-art v1 at PPU 16 and were tuned against the v1 tile colours — they need an HD pass and a contrast recheck against these grounds.

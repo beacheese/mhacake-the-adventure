@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace CakeDog
 {
     /// <summary>
-    /// The small menu shown while Brownie rests at a campfire: Travel / Stand up. Up/Down choose,
+    /// The small menu shown while Creampup rests at a campfire: Travel / Stand up. Up/Down choose,
     /// E confirms. Sideways movement or Jump stands up as well (handled by PlayerController).
     /// Travel is a Milestone 6 feature, so it is greyed out until then.
     /// </summary>

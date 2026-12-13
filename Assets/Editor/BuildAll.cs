@@ -26,6 +26,7 @@ namespace CakeDog.EditorTools
                 ("Project setup", ProjectSetup.Run),
                 ("Layers", LayerSetup.Run),
                 ("Placeholder art", PlaceholderArt.Run),
+                ("Character frames", CharacterFrameImporter.Run),
                 ("Sprite import", SpriteImportSetup.Run),
                 ("Tiles", TileGenerator.Run),
                 ("Tile palette", PaletteGenerator.Run),
@@ -81,6 +82,9 @@ namespace CakeDog.EditorTools
         {
             PlaceholderArt.Run();
         }
+
+        [MenuItem(Menu + "Steps/Character Frames (ArtSource)", false, 22)]
+        static void StepFrames() => CharacterFrameImporter.Run();
 
         [MenuItem(Menu + "Steps/Sprite Import", false, 23)]
         static void StepImport() => SpriteImportSetup.Run();

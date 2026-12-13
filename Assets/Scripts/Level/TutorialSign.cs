@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// A wooden tutorial sign (spec §6). When Brownie stands next to it, its text shows in a box near
+    /// A wooden tutorial sign (spec §6). When Creampup stands next to it, its text shows in a box near
     /// the bottom of the screen. The board art has no text on it (OBJECTS.md); the text is set per
     /// instance in the Inspector, or by the spawner from signs.json.
     /// The root sits at the sign's feet.
@@ -13,7 +13,7 @@ namespace CakeDog
         [SerializeField] string signId = "";
         [SerializeField, TextArea(2, 5)] string text = "";
 
-        [Tooltip("Brownie reads the sign within this many tiles of its centre.")]
+        [Tooltip("Creampup reads the sign within this many tiles of its centre.")]
         [SerializeField] float readRange = 1.2f;
 
         public string Id => signId;

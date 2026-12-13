@@ -151,7 +151,7 @@ namespace CakeDog
             return frames.ToArray();
         }
 
-        /// <summary>Returns the sprite set with this id (for example "brownie"), or null.</summary>
+        /// <summary>Returns the sprite set with this id (for example "creampup"), or null.</summary>
         public SpriteSetEntry FindSpriteSet(string id)
         {
             foreach (SpriteSetEntry entry in spriteSets)

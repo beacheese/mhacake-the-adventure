@@ -4,7 +4,7 @@ namespace CakeDog
 {
     /// <summary>
     /// Jelly bounce pad (spec §3 'J', Docs/Art/TILESET.md). A solid jelly block on the Ground layer;
-    /// landing on it launches Brownie straight up (about 7 tiles) and gives back the double jump and
+    /// landing on it launches Creampup straight up (about 7 tiles) and gives back the double jump and
     /// the air dash. PlayerController does the launch when it finds itself standing on this collider
     /// (<see cref="LaunchHeight"/>); this component only plays the squash, stretch, idle frames.
     /// The root sits at the cell's bottom centre.
@@ -12,7 +12,7 @@ namespace CakeDog
     [RequireComponent(typeof(BoxCollider2D))]
     public class BouncePad : MonoBehaviour
     {
-        [Tooltip("How high a bounce throws Brownie, in tiles (a normal jump is about 3.25).")]
+        [Tooltip("How high a bounce throws Creampup, in tiles (a normal jump is about 3.25).")]
         [SerializeField] float bounceHeight = 7f;
 
         [Header("Art (set by the setup tool)")]

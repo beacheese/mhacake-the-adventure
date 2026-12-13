@@ -12,6 +12,8 @@ namespace CakeDog.EditorTools
     /// Assets/Art/Animations. Controllers contain states only (one per animation, named exactly like
     /// the animation) and no transitions: code calls animator.Play("idle") and so on.
     /// Fps and looping come from <see cref="ArtCatalog"/>; unknown names default to 8 fps, looping.
+    /// Frame size is per strip (its PNG height): one controller can mix 128 px and 192 px clips, and
+    /// since every frame has a bottom-centre pivot at PPU 128 the character stays put and the same size.
     /// </summary>
     public static class AnimatorGenerator
     {
@@ -87,6 +89,16 @@ namespace CakeDog.EditorTools
                 {
                     Debug.LogWarning("AnimatorGenerator: no sprites found in " + stripPath + " (run the sprite import step first).");
                     continue;
+                }
+
+                // The slices must be this strip's own frame size; stale slices (from a strip that changed
+                // size since the import step ran) would put the wrong part of the image in each frame. The clip
+                // is still built so the state stays.
+                if (EditorUtil.TryReadPngSize(stripPath, out _, out int frameSize) &&
+                    sprites.Any(s => Mathf.RoundToInt(s.rect.width) != frameSize || Mathf.RoundToInt(s.rect.height) != frameSize))
+                {
+                    Debug.LogWarning("AnimatorGenerator: the slices of " + stripPath + " are not its " + frameSize + " px frames; " +
+                                     "run the sprite import step, then Animators again.");
                 }
 
                 AnimSpec animSpec = ArtCatalog.FindAnim(group.id, animName);

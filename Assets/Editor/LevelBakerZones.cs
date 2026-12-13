@@ -104,7 +104,7 @@ namespace CakeDog.EditorTools
 
             solid.RefreshAllTiles();
             if (!LevelRuntime.RebuildGroundCollider(solid))
-                Debug.LogWarning("LevelBaker: the ground collider came out empty; Brownie would fall through it.");
+                Debug.LogWarning("LevelBaker: the ground collider came out empty; Creampup would fall through it.");
 
             if (old != null) Object.DestroyImmediate(old.gameObject);
             Transform container = Child(root.transform, "Zone_" + zoneId);

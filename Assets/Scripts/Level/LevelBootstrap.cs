@@ -8,13 +8,13 @@ namespace CakeDog
     /// <summary>
     /// The object every gameplay scene needs. The scene holds level content only (painted tilemaps,
     /// placed prefabs, background, PlayerStart, CameraBounds; spec §3). On Play this reads it through
-    /// <see cref="LevelRuntime"/> and creates the runtime objects: the camera with its follow, Brownie,
-    /// the HUD and the EventSystem, and puts Brownie at the PlayerStart (or resting at a campfire after
+    /// <see cref="LevelRuntime"/> and creates the runtime objects: the camera with its follow, Creampup,
+    /// the HUD and the EventSystem, and puts Creampup at the PlayerStart (or resting at a campfire after
     /// a retry, Continue or fast travel). It never builds a level from ASCII.
     ///
-    /// It never makes a second copy: if a camera, a Brownie or a HUD already exists, that one is used.
+    /// It never makes a second copy: if a camera, a Creampup or a HUD already exists, that one is used.
     /// Only one bootstrap per scene runs. One frame after starting it logs a short check
-    /// (Brownies, cameras, audio listeners, camera following Brownie).
+    /// (Creampups, cameras, audio listeners, camera following Creampup).
     /// </summary>
     public class LevelBootstrap : MonoBehaviour
     {
@@ -64,7 +64,7 @@ namespace CakeDog
             Player = FindAnyObjectByType<PlayerController>();
             if (Player != null)
             {
-                Debug.LogWarning("LevelBootstrap: a Brownie was already in the scene; using it instead of making another.");
+                Debug.LogWarning("LevelBootstrap: a Creampup was already in the scene; using it instead of making another.");
                 Player.TeleportTo(level.playerStart);
             }
             else
@@ -145,7 +145,7 @@ namespace CakeDog
             return live;
         }
 
-        /// <summary>After a retry the game asks for Brownie to be resting at a campfire. Put him there.</summary>
+        /// <summary>After a retry the game asks for Creampup to be resting at a campfire. Put him there.</summary>
         void ArriveAtCampfire(GameState state)
         {
             if (state == null || string.IsNullOrEmpty(state.PendingArrivalCampfire)) return;
@@ -165,19 +165,19 @@ namespace CakeDog
             Debug.LogWarning("LevelBootstrap: campfire '" + wanted + "' was not found in this level; starting at the player start.");
         }
 
-        /// <summary>Logs how many Brownies, cameras and listeners exist, and whether the camera follows Brownie.</summary>
+        /// <summary>Logs how many Creampups, cameras and listeners exist, and whether the camera follows Creampup.</summary>
         IEnumerator CheckNextFrame(CameraFollow follow)
         {
             yield return null;
 
-            int brownies = LiveInScenes<PlayerController>().Count;
+            int creampups = LiveInScenes<PlayerController>().Count;
             int cameras = LiveInScenes<Camera>().Count;
             int listeners = LiveInScenes<AudioListener>().Count;
             bool following = follow != null && Player != null && follow.Target == Player.transform && Camera.main == follow.GetComponent<Camera>();
 
-            string report = "LevelBootstrap check: " + brownies + " Brownie(s), " + cameras + " camera(s), " +
-                            listeners + " audio listener(s), camera follows Brownie: " + (following ? "yes" : "NO");
-            if (brownies == 1 && cameras == 1 && listeners == 1 && following) Debug.Log(report);
+            string report = "LevelBootstrap check: " + creampups + " Creampup(s), " + cameras + " camera(s), " +
+                            listeners + " audio listener(s), camera follows Creampup: " + (following ? "yes" : "NO");
+            if (creampups == 1 && cameras == 1 && listeners == 1 && following) Debug.Log(report);
             else Debug.LogError(report);
         }
     }

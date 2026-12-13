@@ -7,11 +7,11 @@ namespace CakeDog
     /// A licorice rope hanging from a ledge (spec §6: ropes, one-way shortcuts). Climbed like a
     /// ladder: the root carries a trigger box on the Climbable layer that PlayerController grabs. The
     /// root is the top anchor (put it in the empty column next to a ledge, at the ledge's surface
-    /// height); the rope hangs <see cref="length"/> tiles down. Climbing to the top hops Brownie onto
+    /// height); the rope hangs <see cref="length"/> tiles down. Climbing to the top hops Creampup onto
     /// the ledge beside it.
     ///
     /// <b>Shortcut:</b> with <see cref="startsClosed"/> on, the rope is coiled at the top and can't be
-    /// climbed until Brownie stands next to the anchor and presses E; it then drops and stays open for
+    /// climbed until Creampup stands next to the anchor and presses E; it then drops and stays open for
     /// the rest of the game (opened shortcuts are kept in the progress that survives retries).
     /// </summary>
     [RequireComponent(typeof(BoxCollider2D))]
@@ -19,11 +19,11 @@ namespace CakeDog
     {
         [Tooltip("Tiles from the anchor to the rope's end (at least 2).")]
         [SerializeField] int length = 6;
-        [Tooltip("Coiled at the top until Brownie drops it with E from up there (a one-way shortcut).")]
+        [Tooltip("Coiled at the top until Creampup drops it with E from up there (a one-way shortcut).")]
         [SerializeField] bool startsClosed;
         [Tooltip("Remembers that this shortcut was opened. Empty = made from the scene and position.")]
         [SerializeField] string shortcutId = "";
-        [Tooltip("Brownie can drop it within this many tiles of the anchor.")]
+        [Tooltip("Creampup can drop it within this many tiles of the anchor.")]
         [SerializeField] float interactRange = 1.4f;
         [SerializeField] float dropTime = 0.4f;
 

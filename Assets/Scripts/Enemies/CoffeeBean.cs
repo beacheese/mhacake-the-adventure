@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// The Bitter Beetle's shot. Flies straight, hurts Brownie on contact (the dash passes through it
+    /// The Bitter Beetle's shot. Flies straight, hurts Creampup on contact (the dash passes through it
     /// unharmed) and stops at walls or after its range. Moves in FixedUpdate and checks overlaps by
     /// hand, like the bark wave, so it needs no Rigidbody.
     /// </summary>
@@ -61,7 +61,7 @@ namespace CakeDog
                     Destroy(gameObject);
                     return;
                 }
-                // Brownie was invincible (dashing or flickering): the bean flies on through him.
+                // Creampup was invincible (dashing or flickering): the bean flies on through him.
             }
 
             if (travelled >= Range) Destroy(gameObject);

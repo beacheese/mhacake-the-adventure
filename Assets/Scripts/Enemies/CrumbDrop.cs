@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CakeDog
 {
-    /// <summary>One crumb flying from a defeated enemy to Brownie.</summary>
+    /// <summary>One crumb flying from a defeated enemy to Creampup.</summary>
     public class CrumbDrop : MonoBehaviour
     {
         const float PopTime = 0.25f;

@@ -13,7 +13,7 @@ namespace CakeDog
     /// <summary>
     /// A crumb, golden cherry or medicine bottle lying in the level. Walk into it to collect it.
     /// Its id (level + grid cell) is stored in GameState, so a collected pickup stays gone after
-    /// the campfire snapshot that includes it (and comes back if Brownie dies before resting).
+    /// the campfire snapshot that includes it (and comes back if Creampup dies before resting).
     ///
     /// Built as a prefab by the setup tool (Docs/Art/ITEMS.md): the root holds this component and a
     /// trigger circle on the Pickup layer; the "Visual" child holds the sprite and <see cref="PickupBob"/>

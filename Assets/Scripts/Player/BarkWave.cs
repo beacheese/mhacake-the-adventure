@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Brownie's shot. Flies straight, hits the first enemy (2 damage) or wall it meets, and fades
+    /// Creampup's shot. Flies straight, hits the first enemy (2 damage) or wall it meets, and fades
     /// out after its range. Moves in FixedUpdate and checks overlaps by hand, so it needs no Rigidbody.
     /// </summary>
     public class BarkWave : MonoBehaviour
