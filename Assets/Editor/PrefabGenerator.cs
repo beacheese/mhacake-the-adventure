@@ -465,6 +465,7 @@ namespace CakeDog.EditorTools
                 layer.wrapY = spec.wrapY;
                 layer.extendBottom = spec.extendBottom;
                 layer.screenOffset = spec.screenOffset;
+                layer.coverView = spec.speed <= 0f; // the sky or room back fills the whole view at any screen shape
                 added++;
             }
 

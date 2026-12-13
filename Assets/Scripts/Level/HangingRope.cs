@@ -137,8 +137,21 @@ namespace CakeDog
         void OnValidate()
         {
             length = Mathf.Max(2, length);
-            if (started) return;
-            // In the editor, show the rope as it will look when open, and keep the climb box in step.
+#if UNITY_EDITOR
+            // Setting SpriteRenderer.size (or its draw mode) inside OnValidate makes Unity warn "SendMessage
+            // cannot be called during Awake, CheckConsistency, or OnValidate", so the editor preview is
+            // laid out right after the Inspector change instead. At runtime Start does the layout.
+            if (Application.isPlaying) return;
+            UnityEditor.EditorApplication.delayCall -= LayoutInEditor;
+            UnityEditor.EditorApplication.delayCall += LayoutInEditor;
+#endif
+        }
+
+#if UNITY_EDITOR
+        /// <summary>In the editor, show the rope as it will look when open, and keep the climb box in step.</summary>
+        void LayoutInEditor()
+        {
+            if (this == null || Application.isPlaying || started) return;
             Layout(startsClosed ? 1f : Length);
             var box = GetComponent<BoxCollider2D>();
             if (box != null)
@@ -148,6 +161,7 @@ namespace CakeDog
                 box.offset = new Vector2(0f, -Length / 2f);
             }
         }
+#endif
 
 #if UNITY_EDITOR
         void OnDrawGizmos()

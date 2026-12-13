@@ -7,6 +7,11 @@ Edit code in VS Code (set it in Unity under Edit > Preferences > External Tools)
 
 After every pull or art change, run **Tools > Cake Dog > Build All**. It is safe to re-run.
 
+- **It skips steps whose files didn't change** since the last Build All (art, prefabs, data, scenes it writes, and all code: a code change re-runs everything). The Console line at the end says which steps ran and which were skipped, and how long it took. The memory of what was built is in `Library/CakeDog/BuildAllCache.txt`, on this computer only.
+- **Tools > Cake Dog > Build All (Full Rebuild)** ignores that memory and runs every step.
+- **Tools > Cake Dog > Bake Test Room Only** re-bakes `TestRoom.unity` from `testroom.txt` without the other steps (after editing the map, `campfires.json` or `signs.json`).
+- If the test room (or the animation preview or Defeat Screen) was the open scene, it is opened again from disk at the end, so you never look at the old version.
+
 | Step | What it does |
 |---|---|
 | Project setup | Product Name "MhaCake The Adventure", 1280x720 window, project folders, imports TextMeshPro essentials |
@@ -366,6 +371,13 @@ Rest at the Hazard Candle afterwards: the rat guards come back, the opened rope 
 
 Tunable on the prefabs: `BouncePad` bounce height; `MeltingPlatform` melt and return times; `RatGuard` turn delay, lunge range, extra telegraph, recover time; `HangingRope` length.
 
+## Cleanup before 4b: how to test
+
+1. Run **Build All** twice. The second run should end with "Skipped, unchanged:" listing nearly every step and take a few seconds.
+2. Edit `testroom.txt` (or touch nothing) and run **Bake Test Room Only** with the test room open: the scene reloads and shows the new map.
+3. Press Play and Stop a few times in the test room: no more "SendMessage cannot be called during Awake, CheckConsistency, or OnValidate" warnings. Select a HangingRope and change its Length: the rope redraws.
+4. Backgrounds: set the Game view to **Free Aspect** and make it very wide, then very tall. Walk the whole test room, climb the tower and the ledges. The sky always fills the view (no flat strips at the sides), and the hill layers never end at the bottom of the screen. The sky and far layers follow the camera up and down; nearer layers move up to 1.5 tiles (`Max Drift Y` on each ParallaxLayer).
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -376,5 +388,6 @@ Tunable on the prefabs: `BouncePad` bounce height; `MeltingPlatform` melt and re
 - 3b part 2a, level runtime, player start and camera bounds: done and tested.
 - 3b part 2b, zones (with F3 enemy difficulty values): done and committed.
 - 3b part 2c, zone baker, Outdoor scene and Cookie Meadow (candle lighting without rest, every pit costs 1 heart): done and tested.
-- **4a, new mechanics in the test room (river, spikes, jelly pad, melting platform, ropes, rat guard): coded, waiting for your test.**
+- 4a, new mechanics in the test room (river, spikes, jelly pad, melting platform, ropes, rat guard): done and tested.
+- **Cleanup before 4b (faster Build All, Bake Test Room Only, rope warning fix, backgrounds that always fill the view): coded, waiting for your test.**
 - 4b Chocolate Cave, 4c Castle Approach, 4d Castle Hall: not started.

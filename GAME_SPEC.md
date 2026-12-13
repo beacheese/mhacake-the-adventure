@@ -40,7 +40,7 @@ Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)
 ## 1. Story
 
 **Characters**
-- **Creampup** — the protagonist. A round chocolate-sponge cake puppy with floppy cream ears and a cherry on top. Goofy, Kirby-like: chases its own tail, easily distracted, brave when it counts.
+- **Creampup** — the protagonist. A round vanilla-orange sponge cake puppy with floppy cream ears and a cherry on top. Goofy, Kirby-like: chases its own tail, easily distracted, brave when it counts.
 - **Princess Mochi** — a cake cat princess, Creampup's best friend. Mischievous, loves stealing the cherry off Creampup's head.
 - **King Cheddar** — the boss. A pompous rat king living in the Cheesecake Castle who fences with a giant silver fork. Rats have been chased by cats all their lives, so he kidnaps the cat princess to serve her as the main dish at his coronation feast (the mouse wants to eat the cat).
 - **Uncle Scoop** — an ice-cream cart merchant who sets up shop right before the boss room.
@@ -111,7 +111,7 @@ Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)
 | +8 | fx (sparkles, puffs) |
 | +20 | world prompts (`E`, `!`) |
 
-- **Readability rules** (all art follows them; keep them for new art): no outlines except hazards (a **dark outline means hazard**); **candy-cane stripes / licorice mean climbable**, nothing else uses them; **gold is reserved for the golden cherry**; art stays ≥ 40 RGB away from Creampup's colours (sponge `#EBAD5F`, shade `#E39A53`, cream `#FEEDB6`, white `#FEFEFC`, cherry `#C24343`); "cream" elsewhere in the game is pink-lilac. Campfire flame is pink, not orange.
+- **Readability rules** (all art follows them; keep them for new art): no outlines except hazards (a **dark outline means hazard**); **candy-cane stripes / licorice mean climbable**, nothing else uses them; **gold is reserved for the golden cherry**; art stays ≥ 40 RGB away from Creampup's colours (sponge `#EBAD5F`, shade `#E39A53`, darker shade `#CF7A45`, cream `#FEEDB6`, white `#FEFEFC`, cherry `#C24343`); "cream" elsewhere in the game is pink-lilac. Campfire flame is pink, not orange.
 - **Scripts from the art work** (namespace `CakeDog`, written outside Unity and never compiled): `ParallaxLayer.cs`, `ParallaxGroup.cs` (backgrounds; zone triggers call `ParallaxGroup.ShowOnly`), `DecoSway.cs` (deco sway), `PickupBob.cs` (pickup bob + glow pulse). Review, fix and integrate them rather than writing new ones.
 - **Not drawn yet:** deco for Cave, Approach and the castle; characters/enemies/bosses; UI panels; cutscene panels. Creampup's real art is drawn as 512 px frames in `Assets/ArtSource/Creampup/<anim>/`; Build All's frame importer lines them up and scales them to the 128 px strips (README_SETUP.md). Nothing in `ArtSource` is used at runtime.
 - **Open art issue:** BACKGROUNDS.md was tuned against the old tile colours; recheck background vs. ground contrast once both are in the scene (the dark Chocolate Cave background vs. the chocolate gate is the one to watch).

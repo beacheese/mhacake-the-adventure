@@ -37,11 +37,9 @@ namespace CakeDog.EditorTools
         {
             EditorUtil.EnsureFolder(DevFolder);
 
+            // Cancelling the save prompt stops Build All, so this step isn't remembered as done.
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-            {
-                Debug.LogWarning("SceneGenerator: cancelled, the open scene has unsaved changes.");
-                return;
-            }
+                throw new System.OperationCanceledException("the scenes were not rebuilt because the open scene's save prompt was cancelled.");
 
             string previousScene = SceneManager.GetActiveScene().path;
 
@@ -64,6 +62,48 @@ namespace CakeDog.EditorTools
 
             SyncBuildSettings();
             Debug.Log("SceneGenerator: scenes are up to date (dev scenes in " + DevFolder + ", game scenes in " + GameFolder + ").");
+        }
+
+        /// <summary>
+        /// Tools > Cake Dog > Bake Test Room Only: re-bakes TestRoom.unity from testroom.txt (with the
+        /// current prefabs and tiles) without the rest of Build All. If the test room was the open scene,
+        /// it is opened again from disk afterwards, so the editor shows the new version.
+        /// </summary>
+        public static void BakeTestRoomOnly()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogWarning("SceneGenerator: stop Play mode first.");
+                return;
+            }
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            string previousScene = SceneManager.GetActiveScene().path;
+            EditorUtil.EnsureFolder(DevFolder);
+            AssetDatabase.Refresh(); // pick up edits to testroom.txt, campfires.json and signs.json
+            CreateScene(TestRoomScenePath, "LevelBootstrap", root =>
+            {
+                root.AddComponent<LevelBootstrap>();
+                LevelBaker.BakeTestRoom();
+            });
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            if (string.IsNullOrEmpty(previousScene) || previousScene == TestRoomScenePath) ReopenFromDisk(TestRoomScenePath);
+            else if (File.Exists(EditorUtil.FullPath(previousScene))) EditorSceneManager.OpenScene(previousScene);
+            Debug.Log("SceneGenerator: test room re-baked from testroom.txt.");
+        }
+
+        /// <summary>
+        /// Opens a scene the scenes step rebuilt (test room, animation preview, Defeat Screen) again from
+        /// disk, if it is the one the user had open. Other scenes are left as they are.
+        /// </summary>
+        public static void ReopenFromDisk(string scenePath)
+        {
+            bool rebuilt = scenePath == TestRoomScenePath || scenePath == PreviewScenePath || scenePath == DefeatScenePath;
+            if (!rebuilt || !File.Exists(EditorUtil.FullPath(scenePath))) return;
+            EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            SceneView.RepaintAll();
         }
 
         static void CreateScene(string path, string rootName, System.Action<GameObject> setup)

@@ -50,6 +50,9 @@ namespace CakeDog
                 layer.anchor = anchor;
         }
 
+        /// <summary>A layer made more copies of its picture (a wider view); give them this group's alpha and visibility.</summary>
+        public void RefreshRenderers() => Apply(true);
+
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
 

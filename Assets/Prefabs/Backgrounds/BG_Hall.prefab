@@ -113,6 +113,9 @@ MonoBehaviour:
   wrapY: 0
   extendBottom: 0
   extendBottomTiles: 30
+  coverView: 1
+  maxDriftY: 1.5
+  viewMargin: 0.5
   pixelsPerUnit: 16
   snapToPixels: 0
   cam: {fileID: 0}
@@ -229,6 +232,9 @@ MonoBehaviour:
   wrapY: 0
   extendBottom: 0
   extendBottomTiles: 30
+  coverView: 0
+  maxDriftY: 1.5
+  viewMargin: 0.5
   pixelsPerUnit: 16
   snapToPixels: 0
   cam: {fileID: 0}
@@ -394,6 +400,9 @@ MonoBehaviour:
   wrapY: 0
   extendBottom: 0
   extendBottomTiles: 30
+  coverView: 0
+  maxDriftY: 1.5
+  viewMargin: 0.5
   pixelsPerUnit: 16
   snapToPixels: 0
   cam: {fileID: 0}

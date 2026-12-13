@@ -1,52 +1,106 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CakeDog.EditorTools
 {
     /// <summary>
-    /// Menu items under Tools > Cake Dog. Build All runs every setup step in order and is safe to
+    /// Menu items under Tools > Cake Dog. Build All runs the setup steps in order and is safe to
     /// re-run after every pull or art change.
+    ///
+    /// <b>Skipping:</b> each step lists the folders it reads and writes (<see cref="Step.inputs"/>). If
+    /// none of those files changed since the last successful Build All (<see cref="BuildCache"/>), the
+    /// step is skipped. All code (Scripts, Editor, Shaders) is an input of every step, so after a code
+    /// change everything runs again. Steps with no inputs are cheap and always run.
+    /// "Build All (Full Rebuild)" ignores the cache.
     /// </summary>
     public static class BuildAll
     {
         const string Menu = "Tools/Cake Dog/";
 
+        class Step
+        {
+            public string name;
+            public Action run;
+            /// <summary>Project-relative folders or files. Null = always run.</summary>
+            public string[] inputs;
+        }
+
+        static readonly string[] Code = { "Assets/Scripts", "Assets/Editor", "Assets/Shaders", "Packages/manifest.json" };
+
+        static string[] With(params string[] more) => Code.Concat(more).ToArray();
+
+        static Step[] Steps => new[]
+        {
+            new Step { name = "Project setup", run = ProjectSetup.Run },
+            new Step { name = "Layers", run = LayerSetup.Run },
+            new Step { name = "Placeholder art", run = PlaceholderArt.Run, inputs = With("Assets/Art/Sprites") },
+            new Step { name = "Character frames", run = CharacterFrameImporter.Run, inputs = With("Assets/ArtSource", "Assets/Art/Sprites") },
+            new Step { name = "Sprite import", run = SpriteImportSetup.Run, inputs = With("Assets/Art") },
+            new Step { name = "Tiles", run = TileGenerator.Run, inputs = With("Assets/Art/Tiles") },
+            new Step { name = "Tile palette", run = PaletteGenerator.Run, inputs = With("Assets/Art/Tiles") },
+            new Step { name = "Animators", run = AnimatorGenerator.Run, inputs = With("Assets/Art/Sprites", "Assets/Art/Animations") },
+            new Step { name = "Prefabs", run = PrefabGenerator.Run, inputs = With("Assets/Art", "Assets/Prefabs") },
+            new Step
+            {
+                name = "Asset catalog", run = CatalogGenerator.Run,
+                inputs = With("Assets/Art", "Assets/Prefabs", "Assets/Audio", "Assets/Resources/AssetCatalog.asset")
+            },
+            new Step
+            {
+                name = "Scenes", run = SceneGenerator.Run,
+                inputs = With("Assets/Art", "Assets/Prefabs", "Assets/Resources", "Assets/Scenes/Dev",
+                              SceneGenerator.DefeatScenePath, "ProjectSettings/TagManager.asset")
+            },
+            new Step { name = "Font metadata", run = ProjectSetup.FixLegacyFontMetas },
+        };
+
         [MenuItem(Menu + "Build All", false, 0)]
-        public static void Run()
+        public static void Run() => Run(false);
+
+        [MenuItem(Menu + "Build All (Full Rebuild)", false, 0)]
+        static void RunFull() => Run(true);
+
+        static void Run(bool force)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
                 Debug.LogWarning("Build All: stop Play mode first.");
                 return;
             }
+            if (force) BuildCache.Clear();
 
-            var steps = new (string name, Action run)[]
-            {
-                ("Project setup", ProjectSetup.Run),
-                ("Layers", LayerSetup.Run),
-                ("Placeholder art", PlaceholderArt.Run),
-                ("Character frames", CharacterFrameImporter.Run),
-                ("Sprite import", SpriteImportSetup.Run),
-                ("Tiles", TileGenerator.Run),
-                ("Tile palette", PaletteGenerator.Run),
-                ("Animators", AnimatorGenerator.Run),
-                ("Prefabs", PrefabGenerator.Run),
-                ("Asset catalog", CatalogGenerator.Run),
-                ("Scenes", SceneGenerator.Run),
-                ("Font metadata", ProjectSetup.FixLegacyFontMetas),
-            };
+            // The scenes step closes the open scene; whichever one it was is opened again at the very
+            // end, from disk, so a re-baked test room never shows a stale copy.
+            string openScene = SceneManager.GetActiveScene().path;
 
+            Step[] steps = Steps;
+            var ran = new List<string>();
+            var skipped = new List<string>();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            bool finished = false;
             try
             {
                 for (int i = 0; i < steps.Length; i++)
                 {
-                    EditorUtility.DisplayProgressBar("Cake Dog: Build All", steps[i].name, (float)i / steps.Length);
-                    steps[i].run();
+                    Step step = steps[i];
+                    EditorUtility.DisplayProgressBar("Cake Dog: Build All", step.name, (float)i / steps.Length);
+
+                    if (step.inputs != null && BuildCache.IsUpToDate(step.name, BuildCache.Fingerprint(step.inputs)))
+                    {
+                        skipped.Add(step.name);
+                        continue;
+                    }
+
+                    step.run();
                     AssetDatabase.SaveAssets();
                     AssetDatabase.Refresh();
+                    ran.Add(step.name);
                 }
-                Debug.Log("Build All finished.");
+                finished = true;
             }
             catch (Exception exception)
             {
@@ -57,7 +111,26 @@ namespace CakeDog.EditorTools
             {
                 EditorUtility.ClearProgressBar();
             }
+
+            if (!finished) return;
+
+            // Remember the files as they are now that every step is satisfied (a later step may touch an
+            // earlier step's files, for example the slope outlines the tile step writes into tile .meta files).
+            foreach (Step step in steps)
+            {
+                if (step.inputs != null) BuildCache.Store(step.name, BuildCache.Fingerprint(step.inputs));
+            }
+            BuildCache.Save();
+
+            if (skipped.Contains("Scenes")) SceneGenerator.SyncBuildSettings();
+            else SceneGenerator.ReopenFromDisk(openScene);
+
+            Debug.Log("Build All finished in " + watch.Elapsed.TotalSeconds.ToString("0.0") + " s. Ran: " +
+                      string.Join(", ", ran) + (skipped.Count > 0 ? ". Skipped, unchanged: " + string.Join(", ", skipped) : "") + ".");
         }
+
+        [MenuItem(Menu + "Bake Test Room Only", false, 4)]
+        static void BakeTestRoom() => SceneGenerator.BakeTestRoomOnly();
 
         [MenuItem(Menu + "Open Animation Preview", false, 1)]
         static void OpenPreview() => SceneGenerator.OpenPreview();
