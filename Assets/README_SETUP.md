@@ -378,6 +378,15 @@ Tunable on the prefabs: `BouncePad` bounce height; `MeltingPlatform` melt and re
 3. Press Play and Stop a few times in the test room: no more "SendMessage cannot be called during Awake, CheckConsistency, or OnValidate" warnings. Select a HangingRope and change its Length: the rope redraws.
 4. Backgrounds: set the Game view to **Free Aspect** and make it very wide, then very tall. Walk the whole test room, climb the tower and the ledges. The sky always fills the view (no flat strips at the sides), and the hill layers never end at the bottom of the screen. The sky and far layers follow the camera up and down; nearer layers move up to 1.5 tiles (`Max Drift Y` on each ParallaxLayer).
 
+## Baked scenes open clean (rope fix): how to test
+
+The baker now draws each HangingRope (pieces, tiled middle, climb box) before the scene is saved, instead of leaving it to the delayed editor redraw that ran after the save. The rope only changes something when a value really differs, so reopening a baked scene changes nothing.
+
+1. Commit (or note `git status`), then run **Bake Test Room Only**.
+2. Open another scene, then open `TestRoom.unity` again and wait a moment: the scene tab shows no `*` (not modified). The ropes still carry the overrides the baker gave them (Length, Starts Closed, Shortcut Id, piece positions, middle size, climb box); those are saved, not new.
+3. In GitHub Desktop, the only change in `TestRoom.unity` after the bake should be the bake itself; opening the scene adds nothing. A `m_AllTileFlags` 0 → 1 line is Unity re-saving tilemaps and can be ignored.
+4. Change a rope's Length in the Inspector: it still redraws.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -389,5 +398,6 @@ Tunable on the prefabs: `BouncePad` bounce height; `MeltingPlatform` melt and re
 - 3b part 2b, zones (with F3 enemy difficulty values): done and committed.
 - 3b part 2c, zone baker, Outdoor scene and Cookie Meadow (candle lighting without rest, every pit costs 1 heart): done and tested.
 - 4a, new mechanics in the test room (river, spikes, jelly pad, melting platform, ropes, rat guard): done and tested.
-- **Cleanup before 4b (faster Build All, Bake Test Room Only, rope warning fix, backgrounds that always fill the view): coded, waiting for your test.**
+- Cleanup before 4b (faster Build All, Bake Test Room Only, rope warning fix, backgrounds that always fill the view): done.
+- **Baked scenes open clean (ropes drawn before saving): coded, waiting for your test.**
 - 4b Chocolate Cave, 4c Castle Approach, 4d Castle Hall: not started.

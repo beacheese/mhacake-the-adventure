@@ -112,26 +112,44 @@ namespace CakeDog
         void ApplyZone()
         {
             if (zone == null) zone = GetComponent<BoxCollider2D>();
-            zone.size = new Vector2(LevelRuntime.LadderWidth, Length);
-            zone.offset = new Vector2(0f, -Length / 2f);
-            zone.enabled = open;
+            SizeClimbBox(zone, Length);
+            if (zone.enabled != open) zone.enabled = open;
+        }
+
+        // The setters below only assign when the value changes. In the editor a redraw that changes
+        // nothing then leaves a saved scene clean (no new prefab overrides, no "modified" mark).
+
+        static void SizeClimbBox(BoxCollider2D box, int length)
+        {
+            var size = new Vector2(LevelRuntime.LadderWidth, length);
+            var offset = new Vector2(0f, -length / 2f);
+            if (box.size != size) box.size = size;
+            if (box.offset != offset) box.offset = offset;
+        }
+
+        static void SetLocalY(Transform t, float y)
+        {
+            var p = new Vector3(0f, y, 0f);
+            if (t.localPosition != p) t.localPosition = p;
         }
 
         /// <summary>Top piece in the first cell, the end piece in the last, the middle tiled between.</summary>
         void Layout(float tiles)
         {
             tiles = Mathf.Max(1f, tiles);
-            if (top != null) top.transform.localPosition = new Vector3(0f, -0.5f, 0f);
+            if (top != null) SetLocalY(top.transform, -0.5f);
 
             float middleTiles = Mathf.Max(0f, tiles - 2f);
             if (middle != null)
             {
-                middle.enabled = middleTiles > 0.01f;
-                middle.drawMode = SpriteDrawMode.Tiled;
-                middle.size = new Vector2(1f, Mathf.Max(0.01f, middleTiles));
-                middle.transform.localPosition = new Vector3(0f, -1f - middleTiles / 2f, 0f);
+                bool visible = middleTiles > 0.01f;
+                if (middle.enabled != visible) middle.enabled = visible;
+                if (middle.drawMode != SpriteDrawMode.Tiled) middle.drawMode = SpriteDrawMode.Tiled;
+                var size = new Vector2(1f, Mathf.Max(0.01f, middleTiles));
+                if (middle.size != size) middle.size = size;
+                SetLocalY(middle.transform, -1f - middleTiles / 2f);
             }
-            if (end != null) end.transform.localPosition = new Vector3(0f, -Mathf.Max(1.5f, tiles - 0.5f), 0f);
+            if (end != null) SetLocalY(end.transform, -Mathf.Max(1.5f, tiles - 0.5f));
         }
 
         void OnValidate()
@@ -148,19 +166,25 @@ namespace CakeDog
         }
 
 #if UNITY_EDITOR
-        /// <summary>In the editor, show the rope as it will look when open, and keep the climb box in step.</summary>
-        void LayoutInEditor()
+        /// <summary>
+        /// Draws the rope in the editor as it starts on Play (coiled if closed) and keeps the climb box in
+        /// step. The level baker calls this right after setting the length, before the scene is saved,
+        /// so the saved scene already holds the final layout and the delayed OnValidate redraw that
+        /// follows changes nothing.
+        /// </summary>
+        public void RedrawInEditor()
         {
             if (this == null || Application.isPlaying || started) return;
             Layout(startsClosed ? 1f : Length);
             var box = GetComponent<BoxCollider2D>();
             if (box != null)
             {
-                box.isTrigger = true;
-                box.size = new Vector2(LevelRuntime.LadderWidth, Length);
-                box.offset = new Vector2(0f, -Length / 2f);
+                if (!box.isTrigger) box.isTrigger = true;
+                SizeClimbBox(box, Length);
             }
         }
+
+        void LayoutInEditor() => RedrawInEditor();
 #endif
 
 #if UNITY_EDITOR

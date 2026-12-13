@@ -165,7 +165,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
 | 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Creampup and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a, 2b and 2c done and tested (Dec 7)**; 3b is complete (see "Done in 3b part 2c") |
-| 4 Outdoor part 2 + Castle Hall | Plan approved (Dec 9). **4a done and tested (Dec 13)**, also after the Creampup rename. **Cleanup pass before 4b coded (Dec 13), waiting for your test** (see "Cleanup before 4b" at the end). 4b to 4d not started; 4b waits for your go |
+| 4 Outdoor part 2 + Castle Hall | Plan approved (Dec 9). **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass before 4b done (Dec 13). **Rope fix for clean baked scenes coded (Dec 13), waiting for your test** (see "Baked scenes open clean" at the end). 4b planned (layout given in chat), not started; it waits for your go |
 | 5 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -577,3 +577,9 @@ Four steps, **with a stop for your test after each**. All numbers are starting v
    - limits vertical parallax of layers that don't wrap vertically to `maxDriftY` (1.5 tiles) from where they were drawn; the sky follows the camera exactly. Cave layers still tile vertically with full parallax;
    - stretches the bottom pixel row down to the bottom of the view (no fixed 30-tile limit any more).
    Works for any sprite size and pixels-per-unit, so the Dessert Forest layers (2304 x 1296, opaque gradient sky, transparent-top layers) fit the same scheme when they are wired in. New copies tell their `ParallaxGroup` so crossfades include them.
+
+### Baked scenes open clean (your fix, Dec 13; compiled outside Unity, waiting for your test)
+- **Problem:** after a bake, opening `TestRoom.unity` marked it modified. The baker set each `HangingRope`'s length, and its `OnValidate` scheduled the redraw with `delayCall`, which ran **after** the scene was saved. So on the next open the redraw gave new overrides (child `localPosition.y`, middle `SpriteRenderer` size and enabled, climb box size and offset).
+- **Fix:** `LevelBaker.PlaceRopes` calls `HangingRope.RedrawInEditor()` right after setting the fields and records the prefab overrides of the rope and its children before the save. The Outdoor zone bake uses the same `PlaceRopes`, so the 4b ropes are covered.
+- **Also:** the rope's layout setters (transforms, middle sprite, climb box) only assign when a value really changes, so the delayed redraw on open is a no-op and leaves the scene clean.
+- `m_AllTileFlags` 0 → 1 is Unity's own tilemap re-serialization; left alone.

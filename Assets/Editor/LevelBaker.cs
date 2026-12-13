@@ -144,7 +144,13 @@ namespace CakeDog.EditorTools
                 so.FindProperty("startsClosed").boolValue = spec.closed;
                 so.FindProperty("shortcutId").stringValue = levelName + ":rope:" + spec.x + "," + Mathf.RoundToInt(spec.top);
                 so.ApplyModifiedPropertiesWithoutUndo();
-                PrefabUtility.RecordPrefabInstancePropertyModifications(rope);
+
+                // Redraw now rather than in OnValidate's delayed call, which would run after the scene
+                // is saved and leave it "modified" the next time it is opened. The redraw touches the
+                // child pieces and the climb box, so their overrides are recorded too.
+                rope.RedrawInEditor();
+                foreach (Component part in go.GetComponentsInChildren<Component>(true))
+                    if (part != null) PrefabUtility.RecordPrefabInstancePropertyModifications(part);
             }
         }
 
