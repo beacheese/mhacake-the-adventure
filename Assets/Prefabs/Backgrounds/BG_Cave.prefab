@@ -108,6 +108,7 @@ MonoBehaviour:
   speed: 0.45
   speedY: -1
   anchor: {x: 0, y: 0}
+  anchorFromZone: 0
   screenOffset: {x: 0, y: 0}
   wrapX: 1
   wrapY: 1
@@ -228,6 +229,7 @@ MonoBehaviour:
   speed: 0
   speedY: -1
   anchor: {x: 0, y: 0}
+  anchorFromZone: 0
   screenOffset: {x: 0, y: 0}
   wrapX: 0
   wrapY: 0
@@ -348,6 +350,7 @@ MonoBehaviour:
   speed: 0.25
   speedY: -1
   anchor: {x: 0, y: 0}
+  anchorFromZone: 0
   screenOffset: {x: 0, y: 0}
   wrapX: 1
   wrapY: 1
@@ -468,6 +471,7 @@ MonoBehaviour:
   speed: 0.1
   speedY: -1
   anchor: {x: 0, y: 0}
+  anchorFromZone: 0
   screenOffset: {x: 0, y: 0}
   wrapX: 1
   wrapY: 1

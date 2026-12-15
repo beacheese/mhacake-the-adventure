@@ -40,6 +40,8 @@ namespace CakeDog
         // Body (collider) size in pixels
         public float bodyWidthPx = 11f;
         public float bodyHeightPx = 11f;
+        // Rounded corners of the body (edge radius), so tiny steps and seams in the ground don't catch it. 0 = sharp box.
+        public float bodyCornerRadiusPx = 2f;
     }
 
     /// <summary>Combat values (Milestone 2). Distances in pixels, times in seconds.</summary>

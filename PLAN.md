@@ -165,7 +165,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
 | 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Creampup and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a, 2b and 2c done and tested (Dec 7)**; 3b is complete (see "Done in 3b part 2c") |
-| 4 Outdoor part 2 + Castle | **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass and rope clean-bake fix done (committed Dec 13 as "Fix before 4b"). Art and enemy changes before 4b (Soldier Snail, HP rebalance, cherry shot, green medicine, die animations) coded and committed (Dec 15). **Re-planned for the new world (Dec 15): Dessert Forest + Town outdoors, a 3-floor Castle** (see "Milestone 4"). Plan approved Dec 15 (river, ropes and jelly pads go to the Town). **4b part 1 (Dessert Forest re-dress) done and tested (Dec 15)** (see "Done in 4b part 1"). You moved `BG_Meadow` in the scene by hand (still plays correctly). 4b part 2: the first Town (drafted above the Forest) was baked and playtested Dec 15, then **re-planned the same day: the Town is built by hand to the right of the Forest**. Tools coded (see "4b part 2, re-planned"); **waiting for you to clear the old Town, set up the new zone and build it**. 4c, 4d not started. The old Chocolate Cave / Castle Approach plan is dropped |
+| 4 Outdoor part 2 + Castle | **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass and rope clean-bake fix done (committed Dec 13 as "Fix before 4b"). Art and enemy changes before 4b (Soldier Snail, HP rebalance, cherry shot, green medicine, die animations) coded and committed (Dec 15). **Re-planned for the new world (Dec 15): Dessert Forest + Town outdoors, a 3-floor Castle** (see "Milestone 4"). Plan approved Dec 15 (river, ropes and jelly pads go to the Town). **4b part 1 (Dessert Forest re-dress) done and tested (Dec 15)** (see "Done in 4b part 1"). You moved `BG_Meadow` in the scene by hand (still plays correctly). 4b part 2: the first Town (drafted above the Forest) was baked and playtested Dec 15, then **re-planned the same day: the Town is built by hand to the right of the Forest**. Tools coded (see "4b part 2, re-planned"); **you built the Town by hand; 4b part 2 done and playtested (Dec 16)**: 4:08 for the whole Outdoor, 205 crumbs, 4/4 golden cherries, 0 deaths (see "Done in 4b part 2: the hand-built Town"). **Next: 4c (Castle floors 1-2), plan proposed, waiting for your OK.** 4c, 4d not started. The old Chocolate Cave / Castle Approach plan is dropped |
 | 5 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -479,7 +479,7 @@ Steps **with a stop for your test after each**. All numbers are starting values,
 |---|---|---|
 | **4a** (done) | River, spikes, jelly pad, melting platform, ropes, rat guard, all in the test room | Tested Dec 13 |
 | **4b part 1** (done) | **Dessert Forest re-dress**, no bake: hand-drawn background import, `BG_Meadow` rebuilt from the Dessert Forest layers, the drawn ladder, new names in the data files | Tested Dec 15 |
-| **4b part 2** | **Town built by hand to the right** of the Forest (re-planned Dec 15): Clear Zone and Set Up tools, the hand-built zone flag, campfire and sign helpers; then you paint it | Walk Forest → Town gate, time it, count crumbs |
+| **4b part 2** | **Town built by hand to the right** of the Forest (re-planned Dec 15): Clear Zone and Set Up tools, the hand-built zone flag, campfire and sign helpers; then you paint it | **Done (Dec 16):** 4:08 for the whole Outdoor, 205 crumbs, 4/4 cherries |
 | **4c** | **Castle** scene, floors 1 and 2: rooms with their own camera bounds, floor doors, the floor 2 → 1 shortcut door; the castle gate now loads the Castle | Gate → floor 1 → floor 2; doors, camera per room, shortcut |
 | **4d** | Castle floor 3: the Gummy Bear arena, then Mr. Maneki's spot, *Throne Stairs* and the throne-room doors (message only) | The fight and the one-button test |
 
@@ -723,3 +723,39 @@ After the first Town playtest you changed the plan: the Outdoor map goes **right
 - **Spec:** §1 (through the Town), §3 (hand-built zones), §5 and §6 (Bakery Corner; 400 × 34 map with the Town to the right; route, climbing, optional shortcut; "the main path always leads right, toward the castle"; new diagram).
 - **README:** "Milestone 4b part 2: the Town, built by hand": clear the old Town, set up, open the Forest's right end (erase the wall x 198–199, y 21–33; Town ground surface at y 21), and the hand-building checklist (tilemaps and palette tiles, prefabs, ids, content budget, "one threat at a time").
 - **Kept from the drafted Town:** `BG_Town`, `SceneDoor`, the `town` theme and background mapping, and the playtest fixes (hazards after a hit, knockback 70, bee, snail).
+
+### Town deco, crate platform, fall animation (your list, Dec 15; compiled outside Unity, waiting for your Build All)
+- **Import:** `SpriteImportSetup` gives every subfolder of `Art/Deco` the deco rule (PPU 128, single, bottom-centre); files in `ArtSpecs.TiledDecoFiles` (the fence) also get a Full Rect mesh.
+- **`ArtSpecs.TownDeco`** → `Prefabs/Deco/Deco_town_*`: lamp, banner, barrel, bench, fence at -10; bush, gumdrops at +5 with `DecoSway` (2.5°, 2.0 s, like the grass). `DecoSpec` gained `tiled` (fence: Tiled draw mode, Continuous, stretch with Size) and a glow (`glowSize`, `glowOffset`, `glowColor`): the lamp gets the campfire glow sprite, pink, 1.6 tiles, centred on the bulb (2.58 tiles up), one order behind it, with the new `GlowPulse` (scale ±5 %, alpha −15 %, random phase).
+- **`Prefabs/Level/Crate`** (`BuildCrate`): the crate art at the wafer order (-1) and a 0.9-tile one-way trigger strip on the OneWay layer at the lid, like the melting platform's. Root at the bottom centre.
+- **Fall:** no code change. `CharacterFrameImporter` picks up `ArtSource/Creampup/fall/` (the `fall` anim is already 2 frames, 8 fps, looping), and the controller already plays `fall` in the Fall state (airborne, vertical speed ≤ 0.05) and `jump` while rising. Spec §2a "Drawn so far" updated (fall and the Town deco drawn).
+
+### Ground seam fix (your report, Dec 15; compiled outside Unity, waiting for your test)
+- **Cause:** your hand-made tiles (`ArtSource/Tiles`, plain `Tile` assets) used Collider Type Sprite; the Forest tops sit a few px below the cell top, the Town tops at the cell top: a ~0.05-tile step at the seam in the merged collider.
+- **`HandTileSetup`** (new Build All step after Tiles, and a Steps menu item): plain tiles under `Assets/ArtSource/Tiles` get Collider Type by name: contains "slope" → Sprite (slopes and slope feet, as you asked), otherwise Grid. The Solid tilemap already has the merged `CompositeCollider2D`.
+- **`LevelRuntime.RebuildGroundCollider`** refreshes all tiles before processing, so painted cells pick up a changed collider type on Play.
+- **Rounded body:** `PlayerController` sets the box's `edgeRadius` from the new `bodyCornerRadiusPx` (2 px) and shrinks the box by 2 × radius, so the outer size (11 × 11 px) and the feet position are unchanged. Kept a BoxCollider2D (not a capsule) because the ground checks use `box.Cast` and `box.bounds`; the slope sprite offset is measured by a raycast, so it adapts. The safe-ground width check now uses `box.bounds`.
+- **To watch in the test:** at a ledge's edge the rounded corner gives a tilted contact normal for about 2 px of walking; that reads as a tiny slope (he may ease down off the edge instead of stepping off). If it looks wrong, lower the radius to 1.
+
+### Ladders that hurt (your report, Dec 15; compiled outside Unity)
+- **Cause:** `ladder_old` / `ladder_top_old` tiles painted on the scene's Hazard tilemap (found by reading which tiles each tilemap of `Outdoor.unity` references). `LevelRuntime.BuildHazardStrips` turns every painted Hazard cell into a hazard box.
+- **Runtime guard:** `BuildHazardStrips` skips climbable tiles (`LevelRuntime.IsClimbableTile`: name contains "ladder" or "rope") and warns with the first cell.
+- **Editor fix:** new `MisplacedTileTool` (Tools > Cake Dog > Move Misplaced Ladder Tiles) moves ladder/rope tiles from Hazard, Solid or OneWay to the level's Ladder tilemap (keeping rotation), asks first, one Undo step, no save.
+
+### Done in 4b part 2: the hand-built Town (Dec 16)
+Your playtest: **4:08 for the whole Outdoor**, 205 crumbs, 4/4 golden cherries, 0 deaths.
+
+**What's in the Town** (read from the saved `Outdoor.unity`, Dec 16 02:39): x 200–399, y 0–33, your drawn `town_*` tiles and `cave_oneway` wafers. The Forest's right end now steps down into the Town at street level (the old y 21 exit ledge and its wall are gone). 3 candles (x 210, 300, 388), 4 signs, 5 rat guards, 4 bees, no snails or beetles, 2 jelly pads, 3 chocolate pools (x 256–260, 310–314, 368–375), a tall tower ladder at x 279 with a rope (open, not a shortcut) back down from its top, a ladder at x 357, 25 crumb pickups, 2 golden cherries (277.5, 12.75 and 346, 17), 2 medicine (280.75, 20.5 and 358.75, 3.5), the castle gate `SceneDoor` at x 392, 43 deco pieces.
+
+**Check results** (scene read-only, nothing changed by me):
+| Check | Result |
+|---|---|
+| Campfire ids | **Problem:** the 3 Town candles have no Campfire Id, so they show as "Campfire" (rest prompt, later the travel list) and save under automatic position ids. Set them to `outdoor_bakery` (x 210), `outdoor_fountain` (x 300), `outdoor_clocktower` (x 388); the names fill in from `campfires.json` |
+| Sign ids | Work (texts typed on the instances), but they're not in `signs.json` (spec §2: display text lives in data files), and the six `town_*` entries are unused. Typo: "Chessecake Castle Entrance" → "Cheesecake" |
+| Pickup ids | OK: no two pickups share a cell, so all ids (scene + cell) are unique |
+| Pools / holes | OK: every column with no ground at the bottom has river tiles at y 0–1, surface on top; no bottomless column, so no Pit needed |
+| Zone and camera | Zone covers all painted Town cells. **Minor:** `CameraBounds` is x 0–400 but **y 0–70** (the old Town height); the map is 34 tall. It rarely shows (the highest Town spot is y 20) but set Size y 34, position y 17 |
+| Castle door | OK: on solid ground (y 2), 2 × 3 cells clear; E shows the "gate is shut (4c)" message until the Castle exists |
+| Grounding | OK: no enemy, candle, sign, pad or door floating or inside a tile; no pickup inside a tile (whole map) |
+
+**Notes for balance:** the Town gives about 100 crumbs (25 pickups × 2, rat guards 35, bees 16), so the Outdoor tops out near 250, below the spec §8 anchor of about 350 (your run: 205). Beetles, spikes, melting platforms and ropes over pools aren't used outdoors, so the Castle has to teach them.

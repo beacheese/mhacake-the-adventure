@@ -11,13 +11,22 @@ namespace CakeDog.EditorTools
         public Vector2 pivot;
     }
 
-    /// <summary>One Meadow deco piece (Docs/Art/DECO.md).</summary>
+    /// <summary>
+    /// One deco piece (Docs/Art/DECO.md). <see cref="file"/> is relative to Art/Deco, without ".png"
+    /// ("deco_meadow_flower_pink", "Town/deco_town_lamp"); the prefab is Deco_ + the name after "deco_".
+    /// </summary>
     public class DecoSpec
     {
         public string file;
         public int sortingOrder;
         public float swayDegrees;   // 0 = no sway
         public float swayPeriod;
+        /// <summary>Drawn in Tiled mode, so its width can be stretched (Sprite Renderer Size, or the Rect tool).</summary>
+        public bool tiled;
+        /// <summary>A pulsing glow behind it (the campfire glow sprite): size in tiles (0 = none), centre and colour.</summary>
+        public float glowSize;
+        public Vector2 glowOffset;
+        public Color glowColor = Color.white;
     }
 
     /// <summary>
@@ -113,6 +122,33 @@ namespace CakeDog.EditorTools
             new DecoSpec { file = "deco_meadow_pretzel_fence_end_r", sortingOrder = SortOrder.BackDeco },
             new DecoSpec { file = "deco_meadow_picnic_set", sortingOrder = SortOrder.BackDeco },
         };
+
+        /// <summary>
+        /// Town deco (Art/Deco/Town, final size, PPU 128, bottom-centre pivot). Back pieces at -10;
+        /// bush and gumdrops in front of Creampup (+5) and swaying like the Meadow grass. The fence is
+        /// tiled sideways. The crate is not deco: it is the Crate one-way platform prefab.
+        /// </summary>
+        public static readonly DecoSpec[] TownDeco =
+        {
+            new DecoSpec
+            {
+                file = "Town/deco_town_lamp", sortingOrder = SortOrder.BackDeco,
+                // The pink bulb's centre is about 54 px below the top of the 384 px picture.
+                glowSize = 1.6f, glowOffset = new Vector2(0f, 2.58f), glowColor = new Color(1f, 0.56f, 0.8f, 0.5f)
+            },
+            new DecoSpec { file = "Town/deco_town_banner", sortingOrder = SortOrder.BackDeco },
+            new DecoSpec { file = "Town/deco_town_barrel", sortingOrder = SortOrder.BackDeco },
+            new DecoSpec { file = "Town/deco_town_bench", sortingOrder = SortOrder.BackDeco },
+            new DecoSpec { file = "Town/deco_town_fence", sortingOrder = SortOrder.BackDeco, tiled = true },
+            new DecoSpec { file = "Town/deco_town_bush", sortingOrder = SortOrder.ForegroundGrass, swayDegrees = 2.5f, swayPeriod = 2.0f },
+            new DecoSpec { file = "Town/deco_town_gumdrops", sortingOrder = SortOrder.ForegroundGrass, swayDegrees = 2.5f, swayPeriod = 2.0f },
+        };
+
+        /// <summary>Deco files drawn in Tiled mode (imported with a Full Rect mesh, which tiling needs).</summary>
+        public static readonly HashSet<string> TiledDecoFiles = new HashSet<string> { "deco_town_fence" };
+
+        /// <summary>The crate, a one-way platform prefab (Level/Crate), not deco.</summary>
+        public const string CrateFile = "Town/deco_town_crate";
 
         static LayerSpec L(string file, float speed, bool wrapX, bool extendBottom, int order, float ox = 0f, float oy = 0f,
                            bool wrapY = false, string alternate = null, Color? tint = null)

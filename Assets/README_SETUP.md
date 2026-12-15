@@ -486,6 +486,9 @@ At the Forest's right end (from the draft; check your scene): a solid block at x
 | `Level/Pit` | Under every hole whose bottom isn't the level's bottom (falling below y 0 already counts as a pit) |
 | `Enemies/SoldierSnail`, `MercenaryBee`, `BitterBeetle`, `RatGuard` | Difficulty comes from the zone they stand in on Play (town: x0.9 speed, 0.45 s telegraph). Leave their Difficulty Key empty |
 | `Pickups/Pickup_Crumb`, `Pickup_GoldenCherry`, `Pickup_Medicine` | Ids come from their position, so nothing to set |
+| `Level/Crate` | A one-way platform: stand on its lid, jump up through it, drop down with S. Stands on the floor (bottom pivot) |
+| `Deco/Deco_town_*` (lamp, banner, barrel, bench, fence) | Back deco, behind Creampup. The lamp glows and pulses. The **fence** stretches sideways: change its Sprite Renderer **Size** x (or use the Rect tool, T); a width in steps of 2 tiles repeats the picture whole |
+| `Deco/Deco_town_bush`, `Deco_town_gumdrops` | In front of Creampup (covers his feet), swaying like the Forest grass |
 
 **Content budget** (Town, about 5 min for a first-time player):
 - **About 200 crumbs:** enemies give about half (snail 3, bee 4, beetle 6, rat guard 7; for example 5 snails, 4 bees, 5 beetles, 5 rat guards = 96), crumb pickups the rest (2 each, so about 50).
@@ -508,6 +511,43 @@ At the Forest's right end (from the draft; check your scene): a solid block at x
 ### Also in this round
 - **Invincibility after a hit:** 1.4 s (was 1.0, `invincibleTime` in `tuning.json`). Every enemy hit (touch, headbutt, spear, coffee bean) goes through the same check, so none lands during it.
 - **From the first Town playtest** (still in): no second heart for a hazard while flickering from a hit; knockback 70; slower bee (100 px/s, 3.5 s between swoops, 0.5 s pause after each swoop); slower snail (20 px/s, 0.35 s headbutt).
+## Town deco, the crate platform and the fall animation (Dec 15)
+
+- **Import:** files in any subfolder of `Art/Deco` (now `Art/Deco/Town`) get the deco rule: PPU 128, single sprite, bottom-centre pivot. The fence also gets a Full Rect mesh, which tiling needs. (Unity had imported them with its defaults: PPU 100, centre pivot, auto-sliced; Build All fixes that.)
+- **Deco prefabs** (`Prefabs/Deco`, like the Meadow ones):
+  - back deco at -10: `Deco_town_lamp` (with a pink glow behind the bulb that pulses like the campfire glow), `Deco_town_banner`, `Deco_town_barrel`, `Deco_town_bench`, `Deco_town_fence` (Tiled draw mode: stretch it sideways with the Sprite Renderer's **Size**);
+  - in front of Creampup at +5, swaying like the grass: `Deco_town_bush`, `Deco_town_gumdrops`.
+- **`Prefabs/Level/Crate`:** a one-way platform, sorted like the wafers (-1). Creampup walks in front of it, lands on the frosted lid, jumps up through it from below and drops down with S. Root at the bottom centre: put it on the floor.
+- **Fall animation:** `ArtSource/Creampup/fall/Fall01-02` (512 canvas, same baseline as idle) is turned into `creampup_fall.png` by Build All's frame importer, like the other drawn animations. Nothing changes in code: Creampup already plays `fall` (2 frames, 8 fps, looping) whenever he is in the air and not rising (vertical speed 0.05 or less), `jump` while rising, and idle or walk on landing.
+
+Test:
+1. Run **Build All**. The Console has no errors; `Prefabs/Deco` has the seven `Deco_town_*` prefabs and `Prefabs/Level` has `Crate`.
+2. Drag each into the Town: the bottoms stand on the ground; the lamp glow breathes; the bush and gumdrops sway and cover Creampup's feet; stretch a fence to 6 tiles and the posts repeat cleanly.
+3. Crate: jump onto the lid, jump up into it from below and land on top, press S on it to drop through.
+4. Jump and walk off ledges: rising shows the jump frames, falling loops the new fall frames, landing goes back to idle or walk. Same after a double jump, a pogo bounce and a jelly pad.
+## Ground seam fix: Forest → Town (Dec 15)
+
+Creampup got stuck where the Forest ground meets the Town ground. Your hand-made tiles (plain Tile assets in `ArtSource/Tiles/DessertForest` and `ArtSource/Tiles/Town`) were all on Collider Type **Sprite**, which follows each picture's outline: the Forest tiles' jagged mint top sits a few pixels below the cell top, the Town tiles are flat to the top, so the merged collider had a small step (about 0.05 tile) at the seam.
+
+- **Hand-made tile colliders** (new Build All step, also **Tools > Cake Dog > Steps > Hand-Made Tile Colliders**): every plain tile under `Assets/ArtSource/Tiles` gets its Collider Type **by name**: a name containing `slope` (slopes and slope feet) keeps **Sprite**; every other tile (tops and fills) gets **Grid**, the full cell. So every flat top is level, and the Solid tilemap's composite collider (already there) merges them into one smooth line. **Name new tiles the same way** (`..._slope_...` for slopes and their feet).
+- On Play the ground collider is rebuilt after refreshing all tiles, so tiles painted before the change get their new shape without repainting.
+- **Rounded body:** Creampup's box has rounded corners (`bodyCornerRadiusPx` 2 in `tuning.json`; 0 = the old sharp box). The outer size stays 11 x 11 px and his feet stay at the same place, so jumps, ladders and hitboxes are unchanged. Small steps and seams elsewhere can't catch the corner any more. The sprite on slopes is still lowered by a measured gap, so it stays on the surface.
+
+Test:
+1. Run **Build All**. The Console says how many hand-made tiles changed (all `df_tile*` and `town_tile*` to Grid; the slopes and feet stay Sprite).
+2. Walk and dash across the Forest → Town seam both ways, also jumping onto it and landing right on the seam: no stop, no hop.
+3. Walk and dash up and down the slopes next to it; stand still on them (no sliding); run down them (no bouncing off); walk off a ledge's edge (he steps off cleanly).
+4. Also quickly in the Forest: ladders, pink platforms, the crate lid, jelly pad.
+
+## Ladders that hurt (Dec 15)
+
+Some ladders in `Outdoor.unity` (`ladder_old` / `ladder_top_old` tiles) were painted on the **Hazard** tilemap, not the Ladder tilemap. Every painted Hazard cell becomes a "1 heart, back to safe ground" area on Play, so those ladders hurt like spikes. (Easy to do: the Tile Palette paints on whatever **Active Tilemap** it was last set to.)
+
+- On Play, ladder and rope tiles (names with `ladder` or `rope`) on the Hazard tilemap no longer hurt; the Console warns where they are.
+- **Tools > Cake Dog > Move Misplaced Ladder Tiles** moves every ladder/rope tile found on Hazard, Solid or OneWay to the Ladder tilemap (or just erases it if the Ladder tilemap already has one there). It lists what it found and asks first; undoable; doesn't save.
+
+Test: open `Outdoor.unity`, run the tool (it should report the Hazard cells), save; on Play those ladders climb normally and touching them costs nothing. Before painting, check the Tile Palette's Active Tilemap: Ladder for ladders and ropes, Hazard only for spikes and the river.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -525,5 +565,6 @@ At the Forest's right end (from the draft; check your scene): a solid block at x
 - Milestone 4 re-planned for the new world (Dessert Forest + Town outdoors, a 3-floor Castle).
 - 4b part 1, Dessert Forest re-dress (backgrounds, drawn ladder, names): done and tested.
 - 4b part 2, first Town (drafted above the Forest): baked and playtested, then dropped for the new plan.
-- **4b part 2, the Town built by hand to the right: tools coded (Clear Zone, Set Up, helpers); waiting for you to clear, set up and build it.**
-- 4c Castle floors 1-2, 4d floor 3 and the Gummy Bear: not started.
+- 4b part 2, the Town built by hand to the right: done and playtested (Dec 16: 4:08 for the whole Outdoor).
+- **Next: 4c, Castle floors 1-2: plan proposed, waiting for your OK.**
+- 4d floor 3 and the Gummy Bear: not started.

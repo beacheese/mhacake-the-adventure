@@ -12,9 +12,9 @@ namespace CakeDog.EditorTools
     /// <item>Level/PlayerStart, Level/CameraBounds, Level/Zone, Level/Pit</item>
     /// <item>Pickups/Pickup_Crumb, Pickup_GoldenCherry, Pickup_Medicine</item>
     /// <item>Enemies/SoldierSnail, MercenaryBee, BitterBeetle, RatGuard (with a placeholder shield child)</item>
-    /// <item>Level/JellyPad, Level/MeltingPlatform, Level/HangingRope (Milestone 4 mechanics)</item>
+    /// <item>Level/JellyPad, Level/MeltingPlatform, Level/HangingRope (Milestone 4 mechanics), Level/Crate (Town one-way crate)</item>
     /// <item>Dev/TrainingDummy, Dev/SpikyDummy (test room only)</item>
-    /// <item>Deco/Deco_meadow_* (all 14 Meadow deco pieces)</item>
+    /// <item>Deco/Deco_meadow_* (all 14 Meadow deco pieces), Deco/Deco_town_* (7 Town pieces; the lamp has a pulsing glow)</item>
     /// <item>Backgrounds/BG_Meadow, BG_Town, BG_Cave, BG_Approach, BG_Hall, BG_Boss (parallax groups)</item>
     /// </list>
     /// Re-running replaces each prefab's contents at the same path (same GUID), so instances already
@@ -49,10 +49,12 @@ namespace CakeDog.EditorTools
             BuildEnemy(EnemyKind.RatGuard, "RatGuard", "ratguard_walk", 5, 7, AddRatShield);
             BuildJellyPad();
             BuildMeltingPlatform();
+            BuildCrate();
             BuildHangingRope();
             BuildDummy("TrainingDummy", false, new Color(0.8f, 0.65f, 0.4f));
             BuildDummy("SpikyDummy", true, new Color(0.85f, 0.25f, 0.3f));
             foreach (DecoSpec deco in ArtSpecs.MeadowDeco) BuildDeco(deco);
+            foreach (DecoSpec deco in ArtSpecs.TownDeco) BuildDeco(deco);
             foreach (var group in ArtSpecs.BackgroundGroups) BuildBackground(group.name, group.startVisible, group.layers);
 
             AssetDatabase.SaveAssets();
@@ -346,6 +348,36 @@ namespace CakeDog.EditorTools
             Save(root, "Level");
         }
 
+        /// <summary>
+        /// The Town crate (Art/Deco/Town/deco_town_crate, 1 x 1 tile, bottom pivot): a one-way platform.
+        /// Creampup walks in front of the crate, lands on its frosted lid, jumps up through it and drops
+        /// down with S, like a pink wafer (a thin trigger strip on the OneWay layer at the lid).
+        /// The root sits at the crate's bottom centre, on the ground.
+        /// </summary>
+        static void BuildCrate()
+        {
+            Sprite sprite = LoadSprite(ArtSpecs.DecoFolder + "/" + ArtSpecs.CrateFile + ".png");
+            if (sprite == null)
+            {
+                Skip("Crate", ArtSpecs.CrateFile);
+                return;
+            }
+
+            var root = new GameObject("Crate");
+            AddSprite(root.transform, "Visual", sprite, SortOrder.OneWay, Vector2.zero);
+
+            float top = sprite.bounds.max.y; // the lid (bottom pivot: the picture's height)
+            var strip = new GameObject("Strip");
+            strip.transform.SetParent(root.transform, false);
+            strip.transform.localPosition = new Vector3(0f, top - LevelRuntime.OneWayThickness / 2f, 0f);
+            strip.layer = LayerMask.NameToLayer(Layers.OneWayName);
+            var box = strip.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+            box.size = new Vector2(sprite.bounds.size.x * 0.9f, LevelRuntime.OneWayThickness);
+
+            Save(root, "Level");
+        }
+
         /// <summary>A licorice rope hanging from its root (top anchor): top piece, tiled middle, frayed end.</summary>
         static void BuildHangingRope()
         {
@@ -447,7 +479,8 @@ namespace CakeDog.EditorTools
         static void BuildDeco(DecoSpec spec)
         {
             Sprite sprite = LoadSprite(ArtSpecs.DecoFolder + "/" + spec.file + ".png");
-            string prefabName = "Deco_" + spec.file.Substring("deco_".Length);
+            string fileName = System.IO.Path.GetFileName(spec.file);   // "Town/deco_town_lamp" -> "deco_town_lamp"
+            string prefabName = "Deco_" + fileName.Substring("deco_".Length);
             if (sprite == null)
             {
                 Skip(prefabName, spec.file);
@@ -459,6 +492,29 @@ namespace CakeDog.EditorTools
             var renderer = root.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.sortingOrder = spec.sortingOrder;
+
+            if (spec.tiled)
+            {
+                // Stretch sideways with the Sprite Renderer's Size (or the Rect tool); the picture repeats.
+                renderer.drawMode = SpriteDrawMode.Tiled;
+                renderer.tileMode = SpriteTileMode.Continuous;
+                renderer.size = sprite.bounds.size;
+            }
+
+            if (spec.glowSize > 0f)
+            {
+                Sprite glowSprite = LoadSprite(ArtSpecs.ObjectsFolder + "/obj_campfire_glow.png");
+                if (glowSprite != null)
+                {
+                    // Just behind the deco piece, centred on its light.
+                    SpriteRenderer glow = AddSprite(root.transform, "Glow", glowSprite, spec.sortingOrder - 1, spec.glowOffset);
+                    glow.color = spec.glowColor;
+                    float scale = spec.glowSize / Mathf.Max(0.01f, glowSprite.bounds.size.x);
+                    glow.transform.localScale = new Vector3(scale, scale, 1f);
+                    glow.gameObject.AddComponent<GlowPulse>();
+                }
+                else Debug.LogWarning("PrefabGenerator: " + prefabName + " is built without its glow (obj_campfire_glow is missing).");
+            }
 
             if (spec.swayDegrees > 0f)
             {

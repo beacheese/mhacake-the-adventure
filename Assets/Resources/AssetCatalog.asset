@@ -153,6 +153,10 @@ MonoBehaviour:
     tile: {fileID: 11400000, guid: 75ce336b374bbe244a7f2f941b22da6f, type: 2}
   - name: ladder
     tile: {fileID: 11400000, guid: 4d788ae7303892d4c9688fe6efdf6e46, type: 2}
+  - name: ladder_old_0
+    tile: {fileID: 11400000, guid: a55fa3fde1dc09e46841adae14339d75, type: 2}
+  - name: ladder_top_old_0
+    tile: {fileID: 11400000, guid: d750aaaa0c2a3a84c92ecbe340b69a98, type: 2}
   - name: meadow_foot22_l
     tile: {fileID: 11400000, guid: ed58d1bcf6bc81b4386b55c8c38542e9, type: 2}
   - name: meadow_foot22_r
@@ -204,6 +208,8 @@ MonoBehaviour:
     prefab: {fileID: 7321937224945123966, guid: b612aeed1d8d65347b646ece98e4f297, type: 3}
   - name: Campfire
     prefab: {fileID: 5600517569312751875, guid: 1a955390950cd6b48ba6f8f428b3c9cf, type: 3}
+  - name: Crate
+    prefab: {fileID: 7923016073592312673, guid: b09c02dc61643d546ad21b33d2b3280d, type: 3}
   - name: Deco_meadow_cotton_candy_bush
     prefab: {fileID: 3412050347964680644, guid: c01f044c006a2e84f9e3f6fa4c9e721f, type: 3}
   - name: Deco_meadow_flower_blue
@@ -232,6 +238,20 @@ MonoBehaviour:
     prefab: {fileID: 7119441385441065966, guid: deff10ba5f64fbc4f90c87a1f140471d, type: 3}
   - name: Deco_meadow_wafer_leaves
     prefab: {fileID: 3619930193255406807, guid: 0fc3be67f6dc36743b2e7fa036bfde80, type: 3}
+  - name: Deco_town_banner
+    prefab: {fileID: 4789484338802738635, guid: a9a78188de2e59e48a5cffd8f195fcb1, type: 3}
+  - name: Deco_town_barrel
+    prefab: {fileID: 2267730578488766881, guid: 1cbbd86383bdd8a4c87dca605f44a5d8, type: 3}
+  - name: Deco_town_bench
+    prefab: {fileID: 3243579856884910867, guid: 6ba454ff3814f4b48ac6a7cd688fdd97, type: 3}
+  - name: Deco_town_bush
+    prefab: {fileID: 8870820330075267551, guid: 3c9c1f757a1efe6478ffa198bb306967, type: 3}
+  - name: Deco_town_fence
+    prefab: {fileID: 2773350944891775897, guid: 41d0690ad85d1254eb743f7dc6267842, type: 3}
+  - name: Deco_town_gumdrops
+    prefab: {fileID: 7833698273912107347, guid: df4e26a0620d5e94383175e2644d5335, type: 3}
+  - name: Deco_town_lamp
+    prefab: {fileID: 3494226822003163879, guid: d2cfcd9ca37bdd9428aa96a33f6dff75, type: 3}
   - name: HangingRope
     prefab: {fileID: 7432848483209145311, guid: f20e2de9181b931479514036cd15a6c0, type: 3}
   - name: JellyPad

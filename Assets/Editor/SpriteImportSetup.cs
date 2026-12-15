@@ -92,7 +92,9 @@ namespace CakeDog.EditorTools
                 return new Rule { pivot = ArtSpecs.CenterPivotObjects.Contains(file) ? ArtSpecs.Center : ArtSpecs.Bottom };
             }
 
-            if (folder == ArtSpecs.DecoFolder) return new Rule { pivot = ArtSpecs.Bottom };
+            // Deco and its set folders (Deco/Town): bottom-centre pivot. Tiled pieces need Full Rect.
+            if (folder == ArtSpecs.DecoFolder || folder.StartsWith(ArtSpecs.DecoFolder + "/"))
+                return new Rule { pivot = ArtSpecs.Bottom, fullRect = ArtSpecs.TiledDecoFiles.Contains(file) };
             if (folder == ArtSpecs.ItemsFolder || folder.StartsWith(ArtSpecs.UIFolder)) return new Rule();
 
             if (folder == ArtSpecs.BackgroundsFolder)

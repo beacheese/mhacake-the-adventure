@@ -119,12 +119,15 @@ namespace CakeDog
         /// Makes the ground tilemap's collider match its tiles right away: the tilemap collider applies
         /// pending tile changes and the composite collider regenerates its merged shapes. Unity
         /// normally does this a frame later, which is too late for a bake that saves the scene at once
-        /// (it saved an empty collider). Returns false when the result has no shapes.
+        /// (it saved an empty collider). The tiles are refreshed first, so a tile asset whose Collider
+        /// Type changed after it was painted (HandTileSetup) gives its new shape.
+        /// Returns false when the result has no shapes.
         /// </summary>
         public static bool RebuildGroundCollider(Tilemap solid)
         {
             var tileCollider = solid.GetComponent<TilemapCollider2D>();
             if (tileCollider == null) return false;
+            solid.RefreshAllTiles();
             tileCollider.ProcessTilemapChanges();
 
             var composite = solid.GetComponent<CompositeCollider2D>();
@@ -246,6 +249,7 @@ namespace CakeDog
             int layer = Layers.Hazard;
             map.CompressBounds();
             BoundsInt b = map.cellBounds;
+            var misplaced = new List<Vector3Int>();
             for (int y = b.yMin; y < b.yMax; y++)
             {
                 bool open = false;
@@ -254,6 +258,12 @@ namespace CakeDog
                 {
                     var cell = new Vector3Int(x, y, 0);
                     bool has = x < b.xMax && map.HasTile(cell);
+                    // A ladder or rope painted on the Hazard tilemap by mistake must not hurt.
+                    if (has && IsClimbableTile(map.GetTile(cell)))
+                    {
+                        misplaced.Add(cell);
+                        has = false;
+                    }
                     Rect rect = default;
                     if (has)
                     {
@@ -279,6 +289,19 @@ namespace CakeDog
                     run = rect;
                 }
             }
+
+            if (misplaced.Count > 0)
+                Debug.LogWarning("LevelRuntime: " + misplaced.Count + " ladder/rope tile(s) are painted on the Hazard tilemap '" + map.name +
+                                 "' (first at " + misplaced[0].x + "," + misplaced[0].y + "). They don't hurt, but they can't be climbed either. " +
+                                 "Run Tools > Cake Dog > Move Misplaced Ladder Tiles to put them on the Ladder tilemap.", map);
+        }
+
+        /// <summary>A ladder or rope tile (by name: "ladder" or "rope"), wherever it was painted.</summary>
+        public static bool IsClimbableTile(TileBase tile)
+        {
+            if (tile == null) return false;
+            string n = tile.name.ToLowerInvariant();
+            return n.Contains("ladder") || n.Contains("rope");
         }
 
         static void AddHazardBox(Rect rect, int layer, Transform parent)

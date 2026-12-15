@@ -23,7 +23,8 @@
     "climbJumpMultiplier": 0.8,
 
     "bodyWidthPx": 11,
-    "bodyHeightPx": 11
+    "bodyHeightPx": 11,
+    "bodyCornerRadiusPx": 2
   },
 
   "combat": {

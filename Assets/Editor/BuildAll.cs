@@ -41,6 +41,7 @@ namespace CakeDog.EditorTools
             new Step { name = "Character frames", run = CharacterFrameImporter.Run, inputs = With("Assets/ArtSource", "Assets/Art/Sprites", "Assets/Art/Items") },
             new Step { name = "Sprite import", run = SpriteImportSetup.Run, inputs = With("Assets/Art") },
             new Step { name = "Tiles", run = TileGenerator.Run, inputs = With("Assets/Art/Tiles") },
+            new Step { name = "Hand-made tile colliders", run = HandTileSetup.Run, inputs = With(HandTileSetup.Folder) },
             new Step { name = "Tile palette", run = PaletteGenerator.Run, inputs = With("Assets/Art/Tiles") },
             new Step { name = "Animators", run = AnimatorGenerator.Run, inputs = With("Assets/Art/Sprites", "Assets/Art/Animations") },
             new Step { name = "Prefabs", run = PrefabGenerator.Run, inputs = With("Assets/Art", "Assets/Prefabs") },
@@ -168,6 +169,9 @@ namespace CakeDog.EditorTools
 
         [MenuItem(Menu + "Steps/Tiles", false, 24)]
         static void StepTiles() => TileGenerator.Run();
+
+        [MenuItem(Menu + "Steps/Hand-Made Tile Colliders", false, 24)]
+        static void StepHandTiles() => HandTileSetup.Run();
 
         [MenuItem(Menu + "Steps/Animators", false, 25)]
         static void StepAnimators() => AnimatorGenerator.Run();

@@ -236,8 +236,14 @@ namespace CakeDog
             jumpVelocity = Mathf.Sqrt(2f * gravity * (tuning.jumpHeightPx / px));
             airJumpVelocity = Mathf.Sqrt(2f * gravity * (tuning.airJumpHeightPx / px));
 
-            box.size = new Vector2(tuning.bodyWidthPx / px, tuning.bodyHeightPx / px);
-            box.offset = new Vector2(0f, box.size.y / 2f);
+            // Rounded corners (edge radius) so a tiny step or seam in the ground can't catch the box.
+            // The radius grows the shape on every side, so the box is made smaller by the same amount:
+            // the outer size stays bodyWidthPx x bodyHeightPx and the feet stay at the root.
+            var outer = new Vector2(tuning.bodyWidthPx / px, tuning.bodyHeightPx / px);
+            float radius = Mathf.Clamp(tuning.bodyCornerRadiusPx / px, 0f, Mathf.Min(outer.x, outer.y) * 0.4f);
+            box.edgeRadius = radius;
+            box.size = outer - 2f * radius * Vector2.one;
+            box.offset = new Vector2(0f, outer.y / 2f);
         }
 
         void CacheClipLengths()
@@ -387,7 +393,7 @@ namespace CakeDog
 
             overlapBuffer.Clear();
             var center = rb.position + new Vector2(0f, 0.5f);
-            var size = new Vector2(SafeHazardDistance * 2f + box.size.x, 1.8f);
+            var size = new Vector2(SafeHazardDistance * 2f + box.bounds.size.x, 1.8f);
             return Physics2D.OverlapBox(center, size, 0f, hazardFilter, overlapBuffer) == 0;
         }
 
