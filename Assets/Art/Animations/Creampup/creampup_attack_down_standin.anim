@@ -6,7 +6,7 @@ AnimationClip:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: creampup_attack_down
+  m_Name: creampup_attack_down_standin
   serializedVersion: 8
   m_Legacy: 0
   m_Compressed: 0
@@ -21,15 +21,15 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: 2684819955641775207, guid: 9c020d5224247f045ab22c62524c85f4, type: 3}
+      value: {fileID: 2742691242503462163, guid: ac1dab1b8148ed043a65971a69e9ba6b, type: 3}
     - time: 0.0625
-      value: {fileID: 774188416007751974, guid: 9c020d5224247f045ab22c62524c85f4, type: 3}
+      value: {fileID: 5642857112627711074, guid: ac1dab1b8148ed043a65971a69e9ba6b, type: 3}
     - time: 0.125
-      value: {fileID: -2846995192915327619, guid: 9c020d5224247f045ab22c62524c85f4, type: 3}
+      value: {fileID: -1318080441, guid: ac1dab1b8148ed043a65971a69e9ba6b, type: 3}
     - time: 0.1875
-      value: {fileID: -2912000726624851035, guid: 9c020d5224247f045ab22c62524c85f4, type: 3}
+      value: {fileID: -1783520680, guid: ac1dab1b8148ed043a65971a69e9ba6b, type: 3}
     - time: 0.25
-      value: {fileID: -2912000726624851035, guid: 9c020d5224247f045ab22c62524c85f4, type: 3}
+      value: {fileID: -1783520680, guid: ac1dab1b8148ed043a65971a69e9ba6b, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -53,11 +53,11 @@ AnimationClip:
       isSerializeReferenceCurve: 0
       metaData: 0
     pptrCurveMapping:
-    - {fileID: 2684819955641775207, guid: 9c020d5224247f045ab22c62524c85f4, type: 3}
-    - {fileID: 774188416007751974, guid: 9c020d5224247f045ab22c62524c85f4, type: 3}
-    - {fileID: -2846995192915327619, guid: 9c020d5224247f045ab22c62524c85f4, type: 3}
-    - {fileID: -2912000726624851035, guid: 9c020d5224247f045ab22c62524c85f4, type: 3}
-    - {fileID: -2912000726624851035, guid: 9c020d5224247f045ab22c62524c85f4, type: 3}
+    - {fileID: 2742691242503462163, guid: ac1dab1b8148ed043a65971a69e9ba6b, type: 3}
+    - {fileID: 5642857112627711074, guid: ac1dab1b8148ed043a65971a69e9ba6b, type: 3}
+    - {fileID: -1318080441, guid: ac1dab1b8148ed043a65971a69e9ba6b, type: 3}
+    - {fileID: -1783520680, guid: ac1dab1b8148ed043a65971a69e9ba6b, type: 3}
+    - {fileID: -1783520680, guid: ac1dab1b8148ed043a65971a69e9ba6b, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}

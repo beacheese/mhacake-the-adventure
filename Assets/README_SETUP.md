@@ -75,6 +75,7 @@ Assets/ArtSource/Creampup/walk/Walk01.png, ...
 - The baseline offset is set per character in `Assets/Editor/CharacterFrameImporter.cs` (`Sources`). Creampup 29, Soldier Snail 51. A character drawn facing left gets `flipX = true` there (the snail does): the game's strips face right. The Console warns when a frame loses more than one output pixel of visible art below the baseline.
 - Frame size is per animation. The strip stays PPU 128 with a bottom-centre pivot, so a 192 px frame is just more room around the same-size Creampup; the sprite import step slices each strip by its own height and the animator uses those slices (one controller can mix 128 and 192 px clips).
 - **Single item images:** `Assets/ArtSource/Items/<name>.png` (drawn at 512 px) becomes `Art/Items/<name>.png` at 1/4 size (128 px = 1 tile), with the same filter and edge bleed and no shift. `bullet.png` is the bark shot and `medicine.png` the medicine pickup and HUD flask.
+- **Stand-ins until the art is drawn** (`ArtCatalog.StandIns`): while `ArtSource/Creampup/attack_down/` or `rest/` is missing, the Animators step builds a stand-in from frames he already has instead of the placeholder: the pogo (`attack_down_standin`) is attack frames 3-6 at 16 fps, drawn tilted 45° down toward the way he faces; the rest (`rest_standin`, then `rest_standin_loop`) is the whole heal clip once when he sits, then heal frames 4-5 at 2 fps until he gets up. Drop the real frames into `ArtSource/Creampup/attack_down/` or `rest/` and run Build All: the real strip is imported, the stand-in states and clips are removed, and the real clip plays upright. More stand-ins can be added to that list (frames, fps, loop); a `<anim>_loop` state always plays after `<anim>` has run once.
 - `ArtSource` is editor input only; nothing in it is used at runtime.
 
 ## Audio names
@@ -548,6 +549,13 @@ Some ladders in `Outdoor.unity` (`ladder_old` / `ladder_top_old` tiles) were pai
 
 Test: open `Outdoor.unity`, run the tool (it should report the Hazard cells), save; on Play those ladders climb normally and touching them costs nothing. Before painting, check the Tile Palette's Active Tilemap: Ladder for ladders and ropes, Hazard only for spikes and the river.
 
+## Creampup stand-ins: pogo and rest (Dec 16)
+
+1. Run **Build All**. In the Animator of `Art/Animations/Creampup/creampup.controller` there are states `attack_down_standin`, `rest_standin` and `rest_standin_loop`, and no `attack_down` or `rest`.
+2. **Pogo:** jump over an enemy and punch on the way down (or hold Down + Punch in the air). Creampup shows the punch's reach and follow-through quickly, tilted 45° down toward the side he faces (right: clockwise, left: anticlockwise). He turns around his middle, so he doesn't swing out from under his feet. Chain a few pogos: each one replays it. After the pogo he stands upright again; walking on a slope still lowers him onto it.
+3. **Rest:** rest at a candle. He drinks the whole heal animation once as he sits, then slowly alternates heal frames 4 and 5 until you get up (sideways or jump).
+4. **The swap** (optional): copy the `attack` folder in `ArtSource/Creampup` to `attack_down`, run Build All: the pogo now plays those frames upright. Delete the copy and run Build All again to get the stand-in back.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -566,5 +574,6 @@ Test: open `Outdoor.unity`, run the tool (it should report the Hazard cells), sa
 - 4b part 1, Dessert Forest re-dress (backgrounds, drawn ladder, names): done and tested.
 - 4b part 2, first Town (drafted above the Forest): baked and playtested, then dropped for the new plan.
 - 4b part 2, the Town built by hand to the right: done and playtested (Dec 16: 4:08 for the whole Outdoor).
+- Creampup stand-ins for the pogo and rest animations (Dec 16): coded, waiting for your Build All and test.
 - **Next: 4c, Castle floors 1-2: plan proposed, waiting for your OK.**
 - 4d floor 3 and the Gummy Bear: not started.

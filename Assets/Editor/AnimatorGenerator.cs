@@ -14,6 +14,7 @@ namespace CakeDog.EditorTools
     /// Fps and looping come from <see cref="ArtCatalog"/>; unknown names default to 8 fps, looping.
     /// Frame size is per strip (its PNG height): one controller can mix 128 px and 192 px clips, and
     /// since every frame has a bottom-centre pivot at PPU 128 the character stays put and the same size.
+    /// Stand-in states (ArtCatalog.StandIns) borrow frames from another strip until the real art is drawn.
     /// </summary>
     public static class AnimatorGenerator
     {
@@ -77,6 +78,21 @@ namespace CakeDog.EditorTools
             foreach (string anim in group.strips.Keys.OrderBy(k => k))
                 if (!ordered.Contains(anim)) ordered.Add(anim);
 
+            // Stand-ins (ArtCatalog.StandIns): while the real art's ArtSource folder is missing, the
+            // placeholder strip it replaces gets no state and the stand-in is built from borrowed frames.
+            var standIns = new List<StandInSpec>();
+            foreach (StandInSpec standIn in ArtCatalog.StandIns)
+            {
+                if (standIn.setId != group.id) continue;
+                bool active = !HasSourceFolder(group.id, standIn.replaces);
+                if (active) standIns.Add(standIn);
+                else DeleteClip(folderPath, group.id, standIn.state); // the real art took over
+            }
+            foreach (StandInSpec standIn in standIns)
+            {
+                if (ordered.Remove(standIn.replaces)) DeleteClip(folderPath, group.id, standIn.replaces);
+            }
+
             var kept = new HashSet<string>();
             AnimatorState firstState = null;
             AnimatorState idleState = null;
@@ -105,26 +121,31 @@ namespace CakeDog.EditorTools
                 float fps = animSpec != null ? animSpec.fps : ArtCatalog.DefaultFps;
                 bool loop = animSpec == null || animSpec.loop;
 
-                string clipPath = folderPath + "/" + group.id + "_" + animName + ".anim";
-                var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
-                if (clip == null)
-                {
-                    clip = new AnimationClip();
-                    AssetDatabase.CreateAsset(clip, clipPath);
-                }
-                FillClip(clip, sprites, fps, loop);
-
-                AnimatorState state = null;
-                foreach (ChildAnimatorState child in machine.states)
-                {
-                    if (child.state.name == animName) state = child.state;
-                }
-                if (state == null) state = machine.AddState(animName);
-                state.motion = clip;
-
+                AnimatorState state = AddClipState(machine, folderPath, group.id, animName, sprites, fps, loop);
                 kept.Add(animName);
                 if (firstState == null) firstState = state;
                 if (animName == "idle") idleState = state;
+            }
+
+            foreach (StandInSpec standIn in standIns)
+            {
+                if (!group.strips.TryGetValue(standIn.from, out string fromPath))
+                {
+                    Debug.LogWarning("AnimatorGenerator: stand-in " + group.id + " " + standIn.state + " borrows '" + standIn.from +
+                                     "', which has no strip; skipped.");
+                    continue;
+                }
+                Sprite[] all = LoadSprites(fromPath);
+                int first = Mathf.Clamp(standIn.firstFrame, 0, Mathf.Max(0, all.Length - 1));
+                int last = standIn.lastFrame < 0 ? all.Length - 1 : Mathf.Min(standIn.lastFrame, all.Length - 1);
+                if (all.Length == 0 || last < first)
+                {
+                    Debug.LogWarning("AnimatorGenerator: stand-in " + group.id + " " + standIn.state + " found no frames in " + fromPath + "; skipped.");
+                    continue;
+                }
+                Sprite[] sprites = all.Skip(first).Take(last - first + 1).ToArray();
+                AddClipState(machine, folderPath, group.id, standIn.state, sprites, standIn.fps, standIn.loop);
+                kept.Add(standIn.state);
             }
 
             // Remove states whose strip no longer exists.
@@ -137,6 +158,45 @@ namespace CakeDog.EditorTools
             if (defaultState != null) machine.defaultState = defaultState;
 
             EditorUtility.SetDirty(controller);
+        }
+
+        /// <summary>One state named <paramref name="stateName"/> playing its own clip &lt;id&gt;_&lt;stateName&gt;.anim.</summary>
+        static AnimatorState AddClipState(AnimatorStateMachine machine, string folderPath, string id, string stateName,
+                                          Sprite[] sprites, float fps, bool loop)
+        {
+            string clipPath = folderPath + "/" + id + "_" + stateName + ".anim";
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
+            if (clip == null)
+            {
+                clip = new AnimationClip();
+                AssetDatabase.CreateAsset(clip, clipPath);
+            }
+            FillClip(clip, sprites, fps, loop);
+
+            AnimatorState state = null;
+            foreach (ChildAnimatorState child in machine.states)
+            {
+                if (child.state.name == stateName) state = child.state;
+            }
+            if (state == null) state = machine.AddState(stateName);
+            state.motion = clip;
+            return state;
+        }
+
+        static void DeleteClip(string folderPath, string id, string stateName)
+        {
+            string clipPath = folderPath + "/" + id + "_" + stateName + ".anim";
+            if (AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath) != null) AssetDatabase.DeleteAsset(clipPath);
+        }
+
+        /// <summary>True if the character's drawn frames for this animation exist (Assets/ArtSource/&lt;Character&gt;/&lt;anim&gt;/).</summary>
+        static bool HasSourceFolder(string setId, string anim)
+        {
+            FrameSourceSpec source = CharacterFrameImporter.Sources.FirstOrDefault(s => s.setId == setId);
+            if (source == null) return false;
+            string full = EditorUtil.FullPath(source.sourceFolder);
+            return Directory.Exists(full) &&
+                   Directory.GetDirectories(full).Any(d => string.Equals(Path.GetFileName(d), anim, System.StringComparison.OrdinalIgnoreCase));
         }
 
         static Sprite[] LoadSprites(string stripPath)

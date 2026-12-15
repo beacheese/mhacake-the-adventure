@@ -43,7 +43,7 @@ namespace CakeDog.EditorTools
             new Step { name = "Tiles", run = TileGenerator.Run, inputs = With("Assets/Art/Tiles") },
             new Step { name = "Hand-made tile colliders", run = HandTileSetup.Run, inputs = With(HandTileSetup.Folder) },
             new Step { name = "Tile palette", run = PaletteGenerator.Run, inputs = With("Assets/Art/Tiles") },
-            new Step { name = "Animators", run = AnimatorGenerator.Run, inputs = With("Assets/Art/Sprites", "Assets/Art/Animations") },
+            new Step { name = "Animators", run = AnimatorGenerator.Run, inputs = With("Assets/Art/Sprites", "Assets/Art/Animations", "Assets/ArtSource") }, // ArtSource: stand-ins end when a folder appears
             new Step { name = "Prefabs", run = PrefabGenerator.Run, inputs = With("Assets/Art", "Assets/Prefabs") },
             new Step
             {

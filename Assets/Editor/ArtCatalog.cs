@@ -19,6 +19,29 @@ namespace CakeDog.EditorTools
     }
 
     /// <summary>
+    /// A temporary animation made from another animation's drawn frames, used until the real one is
+    /// drawn. The animator generator builds it as the state <see cref="state"/> only while
+    /// Assets/ArtSource/&lt;Character&gt;/&lt;replaces&gt;/ does not exist; then the <see cref="replaces"/> state is
+    /// left out of the controller. Once that folder appears, the real strip is imported and used and the
+    /// stand-in state is removed. Runtime code plays "&lt;anim&gt;_standin" instead of "&lt;anim&gt;" when it exists.
+    /// </summary>
+    public class StandInSpec
+    {
+        public string setId;
+        /// <summary>The animation this stands in for ("attack_down").</summary>
+        public string replaces;
+        /// <summary>Animator state and clip name ("attack_down_standin", "rest_standin_loop").</summary>
+        public string state;
+        /// <summary>The animation whose frames are borrowed ("attack").</summary>
+        public string from;
+        /// <summary>First and last borrowed frame, 0-based and inclusive; -1 = the strip's last frame.</summary>
+        public int firstFrame;
+        public int lastFrame = -1;
+        public float fps;
+        public bool loop;
+    }
+
+    /// <summary>
     /// One character or object. The sprite strips are Assets/Art/Sprites/&lt;folder&gt;/&lt;id&gt;_&lt;anim&gt;.png,
     /// each a horizontal strip of square frames (frame width = PNG height, PPU 128). frameSize is the
     /// placeholder frame size; drawn strips from CharacterFrameImporter may use a bigger frame per animation.
@@ -186,6 +209,20 @@ namespace CakeDog.EditorTools
                     A("spark", 3, 14, false), A("glint", 3, 12, false),
                 }
             },
+        };
+
+        /// <summary>
+        /// Stand-ins until the art is drawn (see <see cref="StandInSpec"/>). Runtime rules in PlayerController:
+        /// "attack_down_standin" is drawn rotated 45° down toward the facing side; a "&lt;state&gt;_loop" state is
+        /// played after "&lt;state&gt;" has run once.
+        /// </summary>
+        public static readonly StandInSpec[] StandIns =
+        {
+            // Pogo: the punch's reach and follow-through (frames 3-6), fast, tilted down at runtime.
+            new StandInSpec { setId = "creampup", replaces = "attack_down", state = "attack_down_standin", from = "attack", firstFrame = 2, lastFrame = 5, fps = 16f, loop = false },
+            // Rest: the whole drink once when he sits, then frames 4-5 slowly until he gets up.
+            new StandInSpec { setId = "creampup", replaces = "rest", state = "rest_standin", from = "heal", firstFrame = 0, lastFrame = -1, fps = 8f, loop = false },
+            new StandInSpec { setId = "creampup", replaces = "rest", state = "rest_standin_loop", from = "heal", firstFrame = 3, lastFrame = 4, fps = 2f, loop = true },
         };
 
         public static SpriteSetSpec FindSet(string id)

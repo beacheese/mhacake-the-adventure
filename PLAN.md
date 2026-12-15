@@ -759,3 +759,8 @@ Your playtest: **4:08 for the whole Outdoor**, 205 crumbs, 4/4 golden cherries, 
 | Grounding | OK: no enemy, candle, sign, pad or door floating or inside a tile; no pickup inside a tile (whole map) |
 
 **Notes for balance:** the Town gives about 100 crumbs (25 pickups × 2, rat guards 35, bees 16), so the Outdoor tops out near 250, below the spec §8 anchor of about 350 (your run: 205). Beetles, spikes, melting platforms and ropes over pools aren't used outdoors, so the Castle has to teach them.
+
+### Creampup stand-ins: pogo and rest (your list, Dec 16; compiled outside Unity, waiting for your Build All)
+- `ArtCatalog.StandIns` lists animations made from frames Creampup already has. `AnimatorGenerator` builds a stand-in state only while `ArtSource/Creampup/<replaces>/` is missing, leaves the placeholder it replaces out of the controller and deletes that clip; when the folder appears it builds the real state and deletes the stand-in clips. The Animators step now also watches `Assets/ArtSource`.
+- **Pogo** (`attack_down_standin`): attack frames 3-6 at 16 fps, once. `PlayerController.ApplyVisualPose` tilts the `Visual` child 45° down toward the facing side (-45° right, +45° left) around a point 0.5 tiles above the feet, together with the slope lowering, and sets it upright for every other animation.
+- **Rest** (`rest_standin`, `rest_standin_loop`): the heal clip once at 8 fps, then heal frames 4-5 at 2 fps, looped until he stands up. General rule in `PlayerController`: `<anim>_standin` replaces `<anim>` when it exists, and `<anim>_loop` starts once `<anim>` has played through.

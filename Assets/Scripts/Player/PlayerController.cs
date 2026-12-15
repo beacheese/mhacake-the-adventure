@@ -179,6 +179,14 @@ namespace CakeDog
         float dropEndsAt;
 
         string currentAnimation;
+        bool loopStarted;         // the "<anim>_loop" follow-up of the current animation is playing
+
+        // Stand-ins until the art is drawn (ArtCatalog.StandIns, built by the animator generator only while
+        // ArtSource/Creampup/<anim>/ is missing): "<anim>_standin" plays instead of "<anim>" when it exists.
+        const string StandInSuffix = "_standin";
+        const string LoopSuffix = "_loop";
+        const float PogoStandInAngle = 45f;   // the borrowed punch frames are tilted this far down
+        const float VisualPivotHeight = 0.5f; // tiles above the feet: the body centre the tilt turns around
         readonly Dictionary<string, float> clipLengths = new Dictionary<string, float>();
 
         ContactFilter2D groundFilter;
@@ -375,6 +383,7 @@ namespace CakeDog
             wasOnSolidGround = onSolidGround && Grounded;
             UpdateSlopeVisual();
             UpdateAnimation();
+            ApplyVisualPose();
         }
 
         bool HasGroundBeside(float offset)
@@ -532,8 +541,7 @@ namespace CakeDog
                 if (hit.collider != null) target = Mathf.Clamp(hit.point.y - feet.y, -0.45f, 0f);
             }
 
-            visualOffset = target;
-            visual.localPosition = new Vector3(0f, visualOffset, 0f);
+            visualOffset = target; // applied with the pose in ApplyVisualPose
         }
 
         /// <summary>
@@ -1018,11 +1026,22 @@ namespace CakeDog
         {
             if (animator == null || animator.runtimeAnimatorController == null) return;
 
-            string animation = PlayerStateNames.Animation(State);
+            string animation = ResolveAnimation(PlayerStateNames.Animation(State));
             if (animation != currentAnimation)
             {
                 animator.Play(animation, 0, 0f);
                 currentAnimation = animation;
+                loopStarted = false;
+            }
+            else if (!loopStarted && clipLengths.ContainsKey(animation + LoopSuffix))
+            {
+                // Played once (the rest stand-in: the whole drink), now loop the follow-up until the state ends.
+                AnimatorStateInfo info = animator.GetCurrentAnimatorStateInfo(0);
+                if (info.shortNameHash == Animator.StringToHash(animation) && info.normalizedTime >= 1f)
+                {
+                    animator.Play(animation + LoopSuffix, 0, 0f);
+                    loopStarted = true;
+                }
             }
 
             // Pause the climb animation while Creampup hangs still on the ladder.
@@ -1030,6 +1049,28 @@ namespace CakeDog
             animator.speed = hanging ? 0f : 1f;
 
             if (spriteRenderer != null) spriteRenderer.flipX = Facing < 0;
+        }
+
+        /// <summary>The state to play for an animation: its stand-in while the real art isn't drawn yet.</summary>
+        string ResolveAnimation(string animation)
+        {
+            string standIn = animation + StandInSuffix;
+            return clipLengths.ContainsKey(standIn) ? standIn : animation;
+        }
+
+        /// <summary>
+        /// Places the Visual child: lowered onto slopes, and during the pogo stand-in tilted 45° down toward
+        /// the facing side around the body centre (not the feet pivot). Any other animation: upright.
+        /// </summary>
+        void ApplyVisualPose()
+        {
+            if (visual == null) return;
+
+            float angle = currentAnimation == "attack_down" + StandInSuffix ? -PogoStandInAngle * Facing : 0f;
+            Quaternion rotation = Quaternion.Euler(0f, 0f, angle);
+            var pivot = new Vector3(0f, VisualPivotHeight, 0f);
+            visual.localRotation = rotation;
+            visual.localPosition = new Vector3(0f, visualOffset, 0f) + pivot - rotation * pivot;
         }
 
         public void Respawn()
