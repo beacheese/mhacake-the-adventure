@@ -34,6 +34,8 @@ namespace CakeDog.EditorTools
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 if (!path.EndsWith(".png")) continue;
+                // Only strips directly in Sprites/<Character>/ (King Cheddar's frame folders sit deeper).
+                if (Path.GetDirectoryName(Path.GetDirectoryName(path)).Replace('\\', '/') != ArtCatalog.SpritesRoot) continue;
 
                 string file = Path.GetFileNameWithoutExtension(path);
                 int underscore = file.IndexOf('_');

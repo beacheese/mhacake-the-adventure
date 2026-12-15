@@ -106,6 +106,9 @@ namespace CakeDog.EditorTools
                     case 'r':
                         placer.Place("RatGuard", FeetOf(spawn), parent);
                         break;
+                    case 'K':
+                        placer.Place("KingCheddar", FeetOf(spawn), parent);
+                        break;
                     case 'D':
                         // A 2-tile-wide door: its feet sit between the D cell and the one to its right.
                         placer.Place("SceneDoor", FeetOf(spawn) + new Vector2(0.5f, 0f), parent);
@@ -183,8 +186,8 @@ namespace CakeDog.EditorTools
                 case "town": return "BG_Town";
                 case "cave": return "BG_Cave";
                 case "approach": return "BG_Approach";
-                case "castle_hall": return "BG_Hall";
-                case "boss": return "BG_Boss";
+                case "castle_hall":
+                case "boss": return "BG_Castle";
                 default: return "BG_Meadow";
             }
         }

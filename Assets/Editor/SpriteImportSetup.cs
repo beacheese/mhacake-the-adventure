@@ -73,6 +73,11 @@ namespace CakeDog.EditorTools
             string file = Path.GetFileNameWithoutExtension(path);
             string folder = Path.GetDirectoryName(path).Replace('\\', '/');
 
+            // King Cheddar's hand-made frames (KingCheddar/KingCheddar/<anim>/ and KingCheddar_p2/<anim>/):
+            // one 768x448 picture per file, PPU 128, bottom-centre pivot, never sliced or scaled down.
+            if (ArtSpecs.IsBossFrame(path))
+                return new Rule { pivot = ArtSpecs.Bottom };
+
             if (path.StartsWith(ArtCatalog.SpritesRoot + "/"))
             {
                 bool isObject = folder.EndsWith("/Objects");

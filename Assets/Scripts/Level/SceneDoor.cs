@@ -17,7 +17,7 @@ namespace CakeDog
         [SerializeField] string promptText = "[E] Enter the castle";
 
         [Tooltip("Shown on E while the target scene doesn't exist yet.")]
-        [SerializeField] string notReadyMessage = "The castle gate is shut. (The Castle comes in Milestone 4c.)";
+        [SerializeField] string notReadyMessage = "The door is shut.";
 
         [Tooltip("Creampup can use the door within this many tiles of its middle.")]
         [SerializeField] float useRange = 1.1f;
@@ -28,10 +28,28 @@ namespace CakeDog
 
         bool used;
 
+        /// <summary>
+        /// The world order: a door whose Target Scene is left empty leads to the next scene after the one it
+        /// is in (the castle gate in Outdoor → Castle, the throne-room door in the Castle → BossRoom).
+        /// </summary>
+        static string NextScene(string current)
+        {
+            switch (current)
+            {
+                case "Outdoor": return "Castle";
+                case "Castle": return "BossRoom";
+                default: return "";
+            }
+        }
+
         void Awake()
         {
             ShowOpen(false);
             if (prompt != null) prompt.enabled = false;
+
+            if (string.IsNullOrEmpty(targetScene))
+                targetScene = NextScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            if (targetScene == "BossRoom" && promptText == "[E] Enter the castle") promptText = "[E] Enter the throne room";
         }
 
         void Update()

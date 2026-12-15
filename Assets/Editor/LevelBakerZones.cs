@@ -24,7 +24,10 @@ namespace CakeDog.EditorTools
     public static partial class LevelBaker
     {
         /// <summary>The levels with a draft: the map in Resources/Data/levels and the scene it bakes into.</summary>
-        public static readonly (string level, string scene)[] Levels = { ("outdoor", "Outdoor") };
+        public static readonly (string level, string scene)[] Levels =
+        {
+            ("outdoor", "Outdoor"), ("castle", "Castle"), ("boss_room", "BossRoom")
+        };
 
         public static string ScenePath(string sceneName) => SceneGenerator.GameFolder + "/" + sceneName + ".unity";
 

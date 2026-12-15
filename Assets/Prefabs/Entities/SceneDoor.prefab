@@ -325,7 +325,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CakeDog.SceneDoor
   targetScene: 
   promptText: '[E] Enter the castle'
-  notReadyMessage: The castle gate is shut. (The Castle comes in Milestone 4c.)
+  notReadyMessage: The door is shut.
   useRange: 1.1
   closedPicture: {fileID: 1838277826984396917}
   openPicture: {fileID: 359797467395391638}

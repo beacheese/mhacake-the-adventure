@@ -20,11 +20,12 @@ namespace CakeDog.EditorTools
         public const string TestRoomScenePath = DevFolder + "/TestRoom.unity";
         public const string GameFolder = "Assets/Scenes";
         public const string DefeatScenePath = GameFolder + "/DefeatScreen.unity";
+        public const string WinScenePath = GameFolder + "/WinScreen.unity";
 
         /// <summary>Game scenes in Build Settings order (the first one is the one a build starts in).</summary>
         static readonly string[] GameScenes =
         {
-            "MainMenu", "Cutscene", "Outdoor", "CastleHall", "BossRoom", "DefeatScreen", "WinScreen"
+            "MainMenu", "Cutscene", "Outdoor", "Castle", "BossRoom", "DefeatScreen", "WinScreen"
         };
 
         /// <summary>
@@ -55,6 +56,7 @@ namespace CakeDog.EditorTools
             // Game scenes (more arrive in later milestones).
             EditorUtil.EnsureFolder(GameFolder);
             CreateScene(DefeatScenePath, "DefeatScreen", root => root.AddComponent<DefeatScreen>());
+            CreateScene(WinScenePath, "WinScreen", root => root.AddComponent<WinScreen>());
 
             // The main menu is a real Canvas made once and then edited by hand: created only if missing
             // (Tools > Cake Dog > Regenerate Menu UI... rebuilds it after asking).
@@ -104,7 +106,7 @@ namespace CakeDog.EditorTools
         /// </summary>
         public static void ReopenFromDisk(string scenePath)
         {
-            bool rebuilt = scenePath == TestRoomScenePath || scenePath == PreviewScenePath || scenePath == DefeatScenePath;
+            bool rebuilt = scenePath == TestRoomScenePath || scenePath == PreviewScenePath || scenePath == DefeatScenePath || scenePath == WinScenePath;
             if (!rebuilt || !File.Exists(EditorUtil.FullPath(scenePath))) return;
             EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             SceneView.RepaintAll();

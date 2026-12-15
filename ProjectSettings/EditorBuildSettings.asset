@@ -12,8 +12,17 @@ EditorBuildSettings:
     path: Assets/Scenes/Outdoor.unity
     guid: 79d4cc6411aaedd478a6b1161f81ce19
   - enabled: 1
+    path: Assets/Scenes/Castle.unity
+    guid: e6f938773a7d01d4e865bc0a8694fed4
+  - enabled: 1
+    path: Assets/Scenes/BossRoom.unity
+    guid: 35e9711036a6f9249a952c6db3185cc5
+  - enabled: 1
     path: Assets/Scenes/DefeatScreen.unity
     guid: 036cefd358e4c5443af3dff92251f883
+  - enabled: 1
+    path: Assets/Scenes/WinScreen.unity
+    guid: e11c4b1399fac794c8e391ecba57b397
   - enabled: 1
     path: Assets/Scenes/Dev/TestRoom.unity
     guid: 2e9c401880426de4f808263680119201

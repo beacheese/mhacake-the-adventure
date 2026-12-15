@@ -56,7 +56,7 @@ namespace CakeDog.EditorTools
             {
                 name = "Scenes", run = SceneGenerator.Run,
                 inputs = With("Assets/Art", "Assets/Prefabs", "Assets/Resources", "Assets/Scenes/Dev",
-                              SceneGenerator.DefeatScenePath, MenuUIGenerator.MainMenuScenePath, "ProjectSettings/TagManager.asset")
+                              SceneGenerator.DefeatScenePath, SceneGenerator.WinScenePath, MenuUIGenerator.MainMenuScenePath, "ProjectSettings/TagManager.asset")
             },
             new Step { name = "Font metadata", run = ProjectSetup.FixLegacyFontMetas },
         };

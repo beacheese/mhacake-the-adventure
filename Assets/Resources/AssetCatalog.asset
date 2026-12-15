@@ -12,7 +12,136 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec99ca0c1aee01e4ebb849a35420e11d, type: 3}
   m_Name: AssetCatalog
   m_EditorClassIdentifier: Assembly-CSharp::CakeDog.AssetCatalog
-  audio: []
+  audio:
+  - name: ambient_castle_hall
+    category: Ambient
+    clip: {fileID: 8300000, guid: 1c39a9ab234d7ff4aa16099ab07a7c07, type: 3}
+  - name: ambient_meadow
+    category: Ambient
+    clip: {fileID: 8300000, guid: 3b88962c04ed3b84581a1c62da4e7068, type: 3}
+  - name: ambient_menu
+    category: Ambient
+    clip: {fileID: 8300000, guid: 05dc438e7da3f5e4f85c803161cdf983, type: 3}
+  - name: ambient_town
+    category: Ambient
+    clip: {fileID: 8300000, guid: 7b34a5a171d00724ca6e4aa89a96ce1c, type: 3}
+  - name: bark_shot
+    category: SFX
+    clip: {fileID: 8300000, guid: d976f785640e76f4f86e257d02d05f68, type: 3}
+  - name: bee_swoop
+    category: SFX
+    clip: {fileID: 8300000, guid: 8f9d6d079cc8c2b44a5984c77ad702c6, type: 3}
+  - name: beetle_shoot
+    category: SFX
+    clip: {fileID: 8300000, guid: c3aa4d68a484f5d4ca6286ade6571b71, type: 3}
+  - name: boss_die
+    category: SFX
+    clip: {fileID: 8300000, guid: ca199f18810b4a94f9791d82d0c195a0, type: 3}
+  - name: boss_glint
+    category: SFX
+    clip: {fileID: 8300000, guid: 2dc1412dfce302448b3112e09d09d8cf, type: 3}
+  - name: boss_leap
+    category: SFX
+    clip: {fileID: 8300000, guid: d3150e881c0966047afa0a24d770d7ca, type: 3}
+  - name: boss_lunge
+    category: SFX
+    clip: {fileID: 8300000, guid: e44bdfcd93e5c03479aa17220a09eca8, type: 3}
+  - name: boss_roar
+    category: SFX
+    clip: {fileID: 8300000, guid: a86feaaa341f5c2498cd4b51d3ee9d6b, type: 3}
+  - name: boss_slam
+    category: SFX
+    clip: {fileID: 8300000, guid: 5f180bfee60ccc54b9e676fa418d91ee, type: 3}
+  - name: boss_slam_fall
+    category: SFX
+    clip: {fileID: 8300000, guid: 59395335fb4d7654e9ac050a16b375f5, type: 3}
+  - name: boss_throw
+    category: SFX
+    clip: {fileID: 8300000, guid: f42bf55f6276ee24489de65b2cc5f315, type: 3}
+  - name: campfire_light
+    category: SFX
+    clip: {fileID: 8300000, guid: 4f6016eef652da143bb97453de1796a4, type: 3}
+  - name: campfire_rest
+    category: SFX
+    clip: {fileID: 8300000, guid: 376607e325576714084cdd0093ee9b61, type: 3}
+  - name: cherry_pickup
+    category: SFX
+    clip: {fileID: 8300000, guid: 81e172e0a3678644ca1147b32b4a3abe, type: 3}
+  - name: crumb_pickup
+    category: SFX
+    clip: {fileID: 8300000, guid: 4fc0ec31ece86fd4dacf85e4b4724826, type: 3}
+  - name: die
+    category: SFX
+    clip: {fileID: 8300000, guid: 54f96169a590cf940bcbed35501f966f, type: 3}
+  - name: door_close
+    category: SFX
+    clip: {fileID: 8300000, guid: a9549f0f6d78a5b4e91a2404839644e9, type: 3}
+  - name: door_open
+    category: SFX
+    clip: {fileID: 8300000, guid: c365e840fc64e8342aa28eb057c41127, type: 3}
+  - name: enemy_die
+    category: SFX
+    clip: {fileID: 8300000, guid: 39cfd707f55c0194cb3d77a29fc53623, type: 3}
+  - name: enemy_hit
+    category: SFX
+    clip: {fileID: 8300000, guid: 23b4ee8525b45ad40949cd770ed819eb, type: 3}
+  - name: heal_complete
+    category: SFX
+    clip: {fileID: 8300000, guid: 62a8772d8a70f9446a6eddfb7049169d, type: 3}
+  - name: hurt
+    category: SFX
+    clip: {fileID: 8300000, guid: 9b46b891270b276428396e6638fb648d, type: 3}
+  - name: jelly_bounce
+    category: SFX
+    clip: {fileID: 8300000, guid: bdafd31c0bff5fb4eb55ddc861da12c4, type: 3}
+  - name: medicine_drink
+    category: SFX
+    clip: {fileID: 8300000, guid: be211c6a9e1a4b2468feaeedd6e2bd29, type: 3}
+  - name: melt_start
+    category: SFX
+    clip: {fileID: 8300000, guid: d8dd88590973b8f419c67f43b6fac310, type: 3}
+  - name: music_boss
+    category: Music
+    clip: {fileID: 8300000, guid: 3b86fb3cc667f554fa1299c79a381449, type: 3}
+  - name: music_defeat
+    category: Music
+    clip: {fileID: 8300000, guid: c23a23457a659414cb3cea4161409db9, type: 3}
+  - name: music_win
+    category: Music
+    clip: {fileID: 8300000, guid: 92d22bcfc66a77b4c851955f92aed9e8, type: 3}
+  - name: pickup_medicine
+    category: SFX
+    clip: {fileID: 8300000, guid: 3689472870d956e4fa23f49497ca32ce, type: 3}
+  - name: pogo_bounce
+    category: SFX
+    clip: {fileID: 8300000, guid: 9ca548ab7783bd0458bafa48167f2a08, type: 3}
+  - name: punch
+    category: SFX
+    clip: {fileID: 8300000, guid: cafc41fd6c81c934e884f034df716c95, type: 3}
+  - name: punch_hit
+    category: SFX
+    clip: {fileID: 8300000, guid: 60b4f4f962ed5ab4582d13216d0b9791, type: 3}
+  - name: rat_lunge
+    category: SFX
+    clip: {fileID: 8300000, guid: af3cb38f2c2dd26448c2322adffc78b8, type: 3}
+  - name: rope_drop
+    category: SFX
+    clip: {fileID: 8300000, guid: 82e8b04f3f2328b478d4dc52daabb876, type: 3}
+  - name: shield_block
+    category: SFX
+    clip: {fileID: 8300000, guid: 5db4b221777904a49b20ef193fc4f5a0, type: 3}
+  - name: snail_headbutt
+    category: SFX
+    clip: {fileID: 8300000, guid: 1e7afe4fef3a0d44d88531448b944a7e, type: 3}
+  - name: ui_click
+    category: SFX
+    clip: {fileID: 8300000, guid: 3ba9cbe9a1bb5e64bb35521c51beabba, type: 3}
+  - name: ui_confirm
+    category: SFX
+    clip: {fileID: 8300000, guid: d9a71df07d4ee5f43b1fe8d2a44400a8, type: 3}
+  - name: wheel_bounce
+    category: SFX
+    clip: {fileID: 8300000, guid: 1efe06b8fbe333943b7459d94ab6bbff, type: 3}
   spriteSets:
   - id: bee
     folder: MercenaryBee
@@ -194,6 +323,8 @@ MonoBehaviour:
     prefab: {fileID: 7624838193447818941, guid: 85f50454ce3c91f4383ba6dbb37306c3, type: 3}
   - name: BG_Boss
     prefab: {fileID: 6587728800014521876, guid: 10a4081f45acf164fb1b58b82c704604, type: 3}
+  - name: BG_Castle
+    prefab: {fileID: 2539438827337067382, guid: 9c083588916fc2c419d761771a5a5f2b, type: 3}
   - name: BG_Cave
     prefab: {fileID: 8628954673782746380, guid: 0224db380c2dabe4b8a111e584fa74f2, type: 3}
   - name: BG_Hall
@@ -258,6 +389,8 @@ MonoBehaviour:
     prefab: {fileID: 7432848483209145311, guid: f20e2de9181b931479514036cd15a6c0, type: 3}
   - name: JellyPad
     prefab: {fileID: 7658887537391987216, guid: b8e7c3046d7d338479caafa535706f56, type: 3}
+  - name: KingCheddar
+    prefab: {fileID: 7022998262208778684, guid: fd053755742dc434ea2437a0e318d6fe, type: 3}
   - name: MeltingPlatform
     prefab: {fileID: 5084769797594084510, guid: c7533bab6eee1164bad729afbe185956, type: 3}
   - name: MercenaryBee

@@ -20,7 +20,7 @@ namespace CakeDog.EditorTools
     /// Re-running replaces each prefab's contents at the same path (same GUID), so instances already
     /// placed in scenes stay linked to it.
     /// </summary>
-    public static class PrefabGenerator
+    public static partial class PrefabGenerator
     {
         public const string PrefabsRoot = "Assets/Prefabs";
 
@@ -53,6 +53,7 @@ namespace CakeDog.EditorTools
             BuildHangingRope();
             BuildDummy("TrainingDummy", false, new Color(0.8f, 0.65f, 0.4f));
             BuildDummy("SpikyDummy", true, new Color(0.85f, 0.25f, 0.3f));
+            BuildKingCheddar();
             foreach (DecoSpec deco in ArtSpecs.MeadowDeco) BuildDeco(deco);
             foreach (DecoSpec deco in ArtSpecs.TownDeco) BuildDeco(deco);
             foreach (var group in ArtSpecs.BackgroundGroups) BuildBackground(group.name, group.startVisible, group.layers);

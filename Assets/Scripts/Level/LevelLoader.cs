@@ -263,6 +263,7 @@ namespace CakeDog
                         case 'r':   // rat guard
                         case 'J':   // jelly bounce pad
                         case 'I':   // melting platform
+                        case 'K':   // King Cheddar (Boss Room)
                         case 'D':   // door to the next scene (the castle gate)
                             result.spawns.Add(new Spawn { symbol = c, x = x, y = y });
                             break;

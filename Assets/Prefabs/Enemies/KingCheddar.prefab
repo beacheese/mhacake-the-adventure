@@ -1,0 +1,307 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7022998262208778684
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6908567738534520932}
+  - component: {fileID: 2174413472066477504}
+  - component: {fileID: 1956843223580446786}
+  - component: {fileID: 3527277622507885836}
+  - component: {fileID: 7702261460908856931}
+  m_Layer: 9
+  m_Name: KingCheddar
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6908567738534520932
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7022998262208778684}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &2174413472066477504
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7022998262208778684}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 3
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 5a1afb1e76f07f242b47d0fe0f7751f7, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 6, y: 3.5}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
+--- !u!50 &1956843223580446786
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7022998262208778684}
+  m_BodyType: 1
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 0
+--- !u!61 &3527277622507885836
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7022998262208778684}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 1.15}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0}
+    oldSize: {x: 6, y: 3.5}
+    newSize: {x: 6, y: 3.5}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 2, y: 2.3}
+  m_EdgeRadius: 0
+--- !u!114 &7702261460908856931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7022998262208778684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0706195f3dd9afd42841d54e793ac1ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CakeDog.KingCheddar
+  maxHealth: 100
+  contactDamage: 1
+  crumbDrop: 0
+  difficultyKey: boss
+  aggroRange: 6
+  punchKnockback: 0
+  knockbackDistance: 0.8
+  knockbackTime: 0.15
+  touchGraceAfterHit: 0.4
+  anims:
+  - name: idle
+    fps: 3
+    loop: 1
+    phase1:
+    - {fileID: 21300000, guid: 5a1afb1e76f07f242b47d0fe0f7751f7, type: 3}
+    - {fileID: 21300000, guid: 4d2c31a65aa9b7e4ba827727b39122a5, type: 3}
+    phase2:
+    - {fileID: 21300000, guid: 6f3fad57022e7474e9b71613c7324d0b, type: 3}
+    - {fileID: 21300000, guid: dcc5bcf229725b240aced03ec5327729, type: 3}
+  - name: walk
+    fps: 6
+    loop: 1
+    phase1:
+    - {fileID: 21300000, guid: 8f535d37ac3515a4caa4de375f9aba2e, type: 3}
+    - {fileID: 21300000, guid: 743af52e5d26bae49a473723500ac514, type: 3}
+    phase2:
+    - {fileID: 21300000, guid: 8c28264b45cc1774b8fd652566efcd0d, type: 3}
+    - {fileID: 21300000, guid: 560cfd9fb8c88154c8afc94d87e68b47, type: 3}
+  - name: lunge_tell
+    fps: 1
+    loop: 0
+    phase1:
+    - {fileID: 21300000, guid: 4754af168755e284da93af4a9dda3669, type: 3}
+    phase2:
+    - {fileID: 21300000, guid: 46842c59d20a3a142b159d67395614ea, type: 3}
+  - name: lunge
+    fps: 10
+    loop: 0
+    phase1:
+    - {fileID: 21300000, guid: 07ad14982d7f70944b4bc7fb6fc1ab2f, type: 3}
+    - {fileID: 21300000, guid: 0b09b9288fc0bc640b70ec3301f06bb6, type: 3}
+    phase2:
+    - {fileID: 21300000, guid: 3efd4c0b65e8b224bbc315498d538e22, type: 3}
+    - {fileID: 21300000, guid: 5d060b8363321934d876ace8128317d7, type: 3}
+  - name: air
+    fps: 1
+    loop: 1
+    phase1:
+    - {fileID: 21300000, guid: fd2b07b1d0108fb4594a67d2e792c1b9, type: 3}
+    phase2:
+    - {fileID: 21300000, guid: 074f698dd30f2e34d86c2cde115011fe, type: 3}
+  - name: dizzy
+    fps: 2
+    loop: 1
+    phase1:
+    - {fileID: 21300000, guid: 3036aa77020423c4e8ee0b9dfd10f69c, type: 3}
+    phase2:
+    - {fileID: 21300000, guid: d427961e495ee7446bae41c9dafdca6a, type: 3}
+  - name: throw
+    fps: 1
+    loop: 0
+    phase1:
+    - {fileID: 21300000, guid: 79edccfaced63924686180a522b90f7d, type: 3}
+    - {fileID: 21300000, guid: 8941af81aa3f7a5459a8924a73e36285, type: 3}
+    phase2:
+    - {fileID: 21300000, guid: 97c8bfe45b47b0746b108c7d946508a3, type: 3}
+    - {fileID: 21300000, guid: 3aedaea30e874194a8f66732e9b0f1a8, type: 3}
+  - name: roar
+    fps: 6
+    loop: 1
+    phase1:
+    - {fileID: 21300000, guid: 4376af11038d0aa408396d516bf579e3, type: 3}
+    phase2:
+    - {fileID: 21300000, guid: df5d006bb1feefd428bc8b87eddd8c96, type: 3}
+  - name: defeat
+    fps: 2
+    loop: 0
+    phase1:
+    - {fileID: 21300000, guid: bda8f3906889ea54fae5830ce447cfad, type: 3}
+    - {fileID: 21300000, guid: a5034dabbc4603042b8746dcdba0d475, type: 3}
+    phase2:
+    - {fileID: 21300000, guid: 4b047214bbb7794489659166ee72955c, type: 3}
+    - {fileID: 21300000, guid: 35a6d9e2c906ee84cbcd8948f1050b35, type: 3}
+  - name: flurry
+    fps: 8
+    loop: 1
+    phase1:
+    - {fileID: 21300000, guid: 98da556f7ebeeb5478f022f89ab79d86, type: 3}
+    - {fileID: 21300000, guid: c2c948dd5ac929e4cae66e0eda58748b, type: 3}
+    phase2:
+    - {fileID: 21300000, guid: 17147ae4d5641c241880affa8047484d, type: 3}
+    - {fileID: 21300000, guid: 56adc2b435a84984988be590c67e8a7c, type: 3}
+  tuningVersion: 2
+  artFacesRight: 0
+  startFightOffset: 6
+  startFightRange: 16
+  introTime: 1.2
+  lungeTell: 0.6
+  lungeSpeed: 10.5
+  lungeOvershoot: 3
+  lungeMaxDistance: 14
+  lungeStuck: 1
+  forkOffset: {x: 2, y: 1}
+  forkSize: {x: 1.8, y: 0.5}
+  leapRise: 0.45
+  leapHeight: 9.5
+  leapTrack: 0.9
+  leapLock: 0.6
+  leapDriftSpeed: 7
+  leapTrackSpeed: 6.3
+  leapFall: 0.22
+  dizzyTime: 1.2
+  shockwaveSpeed: 7
+  shockwaveRange: 8
+  shockwaveLife: 1.5
+  throwTell: 0.6
+  throwRecover: 0.6
+  wheelSpeed: 7
+  wheelMaxLife: 4
+  roarTime: 1.5
+  phase2Speed: 1.15
+  idleGapPhase1: {x: 1, y: 1.5}
+  idleGapPhase2: {x: 0.6, y: 1}
+  defeatShowTime: 2.5
+  winScene: WinScreen

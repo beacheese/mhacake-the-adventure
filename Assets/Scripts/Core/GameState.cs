@@ -34,6 +34,7 @@ namespace CakeDog
         public bool bossDefeated;
 
         public const int MaxScore = 999999;
+        public const string BossRoomScene = "BossRoom";
 
         /// <summary>
         /// Points for the whole run (items and defeated enemies, <see cref="ScoreTable"/>). Only goes up:
@@ -125,6 +126,19 @@ namespace CakeDog
         /// </summary>
         public string PrepareRetry()
         {
+            // The Boss Room has no campfire: dying there starts the duel again at its entrance with
+            // full hearts and flasks (crumbs, cherries and the score stay as they are).
+            if (LastLevelScene == BossRoomScene)
+            {
+                Progress.bossDeaths++;
+                hearts = maxHearts;
+                medicine = medicineCapacity;
+                sugar = 0;
+                PendingArrivalCampfire = null;
+                NotifyChanged();
+                return BossRoomScene;
+            }
+
             if (Snapshot != null)
             {
                 RestoreSnapshot();

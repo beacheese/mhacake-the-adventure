@@ -168,6 +168,19 @@ namespace CakeDog.EditorTools
         public static readonly Color TownSkyTint = new Color(0.82f, 0.88f, 1f);
 
         /// <summary>
+        /// King Cheddar's frames: <c>KingCheddar/&lt;anim&gt;/</c> (phase 1) and <c>KingCheddar_p2/&lt;anim&gt;/</c>
+        /// (phase 2) under this folder. Single pictures, imported as they are; the placeholder generator,
+        /// the frame importer and the animator generator leave these subfolders alone.
+        /// </summary>
+        public const string BossFramesRoot = "Assets/Art/Sprites/KingCheddar/KingCheddar";
+
+        public static bool IsBossFrame(string path)
+        {
+            path = path.Replace('\\', '/');
+            return path.StartsWith(BossFramesRoot + "/") || path.StartsWith(BossFramesRoot + "_p2/");
+        }
+
+        /// <summary>
         /// Background groups: prefab name, whether it starts visible, and its layers.
         /// BG_Meadow is the <b>Dessert Forest</b> (spec §6; the zone id stays "meadow", so the instance
         /// already baked into Outdoor.unity picks the new layers up). The other groups still use the
@@ -192,6 +205,13 @@ namespace CakeDog.EditorTools
                 L("Town/town02", 0.05f, true, false, -90),                            // clouds (top edge only)
                 L("Town/town03", 0.15f, true, true, -80),                             // castle wall
                 L("Town/town04", 0.30f, true, true, -70, alternate: "Town/town05"),   // houses, with and without the fountain
+            }),
+            // The Castle and the Boss Room (spec §6): castle01 wooden wall locked to the camera, castle02
+            // curtains, pillars and fork statues in front.
+            ("BG_Castle", true, new[]
+            {
+                L("Castle/castle01", 0f, false, false, -100),
+                L("Castle/castle02", 0.15f, true, true, -80),
             }),
             ("BG_Cave", false, new[]
             {

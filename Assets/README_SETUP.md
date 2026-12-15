@@ -600,6 +600,29 @@ Point values are in `Resources/Data/score.json`; edit them there, no Build All n
    - Retry: the score is still there.
 5. Quit To Menu, then New Game: the score is back to 000000.
 
+## Submission scope (Dec 17): Castle, Boss Room, Win screen
+
+Main Menu → Outdoor → Castle → Boss Room → Win. The save step and the Castle floors are skipped.
+
+**Castle** (`levels/castle.txt`, zone `castle_hall`, Normal difficulty)
+- Bake ASCII Level to Scene → Castle → Bake CASTLE. That makes a 100 × 22 room with the start, the *Castle Gate* candle and a door at x 94 to the Boss Room, plus the castle background `BG_Castle` (castle01 + castle02).
+- Then paint the room by hand.
+- The Outdoor gate and the Castle door have an empty Target Scene, so they follow Outdoor → Castle → BossRoom by themselves.
+
+**Boss Room** (`levels/boss_room.txt`, 48 × 18, `K` = King Cheddar)
+- Bake ASCII Level to Scene → BossRoom → Bake THRONE ROOM.
+- About 6 tiles into the room, the door behind Creampup shuts. Then the HP bar appears at the bottom and the boss music hook starts.
+- **King Cheddar** (`Prefabs/Enemies/KingCheddar`, rebuilt by Build All from `Art/Sprites/KingCheddar/KingCheddar(_p2)/<anim>/`): HP 100, 1-heart contact damage, a 2 × 2.3 tile body box.
+  - **Fork Lunge:** 0.4 s tell with a glint, then 1.0 s stuck.
+  - **Leap Slam:** a shadow tracks you, then he slams down with shockwaves both ways and is dizzy for 1.2 s.
+  - **Cheese Wheel:** jump it; it rebounds off the wall once.
+  - **Phase 2** starts at 50 HP: a 1.5 s roar (hits bounce off), then the `_p2` pictures and everything 1.25× faster.
+- **Dying here:** the Defeat screen's Retry restarts the Boss Room with full hearts and flasks.
+
+**Win screen** (`Scenes/WinScreen.unity`, rebuilt by Build All like the Defeat Screen): "Thanks for playing!", the score, the play time, and a Main Menu button.
+
+**King Cheddar's frames:** imported as single pictures (PPU 128, bottom-centre pivot, never sliced or scaled down). The placeholder generator, frame importer and animator generator never touch those two folders. The old generated `cheddar_*.png` strips are kept but not used.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.

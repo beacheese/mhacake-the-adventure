@@ -19,9 +19,9 @@
       ]
     },
     {
-      "level": "castle_hall",
+      "level": "castle",
       "campfires": [
-        { "id": "hall_gate", "zone": "castle_hall", "name": "Castle Gate" }
+        { "id": "castle_gate", "zone": "castle_hall", "name": "Castle Gate" }
       ]
     }
   ]

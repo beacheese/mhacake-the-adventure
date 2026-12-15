@@ -108,6 +108,14 @@ namespace CakeDog
 
         static readonly Color ScorePopupColor = new Color(1f, 0.8f, 0.86f);
 
+        /// <summary>The boss HP bar at the bottom of the screen (shown on the first call).</summary>
+        public static void BossBar(string bossName, float fraction) => Instance?.ShowBossBar(bossName, fraction);
+
+        public static void HideBossBar()
+        {
+            if (Instance != null && Instance.bossBarRoot != null) Instance.bossBarRoot.gameObject.SetActive(false);
+        }
+
         /// <summary>Makes the sugar bar blink: not enough sugar.</summary>
         public static void FlashSugar()
         {
@@ -385,6 +393,38 @@ namespace CakeDog
                 yield return null;
             }
             if (label != null) Destroy(label.gameObject);
+        }
+
+        // --- Boss bar ---
+
+        RectTransform bossBarRoot;
+        RectTransform bossBarFill;
+        TextMeshProUGUI bossBarName;
+
+        void ShowBossBar(string bossName, float fraction)
+        {
+            if (bossBarRoot == null)
+            {
+                bossBarRoot = UIFactory.CreateRect("BossBar", canvasRect);
+                UIFactory.Anchor(bossBarRoot, new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(360f, 30f));
+
+                bossBarName = UIFactory.CreateText(bossBarRoot, "Name", bossName, 12f, Cream, TMPro.TextAlignmentOptions.Center);
+                UIFactory.Anchor(bossBarName.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(360f, 16f));
+                bossBarName.characterSpacing = 4f;
+
+                Image back = UIFactory.CreateImage(bossBarRoot, "Back", new Color(0.15f, 0.05f, 0.08f, 0.85f));
+                UIFactory.Anchor(back.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(360f, 10f));
+
+                Image fill = UIFactory.CreateImage(back.rectTransform, "Fill", MenuStyle.Selected);
+                bossBarFill = fill.rectTransform;
+                bossBarFill.anchorMin = Vector2.zero;
+                bossBarFill.pivot = new Vector2(0f, 0.5f);
+                bossBarFill.offsetMin = new Vector2(1f, 1f);
+                bossBarFill.offsetMax = new Vector2(-1f, -1f);
+            }
+            bossBarRoot.gameObject.SetActive(true);
+            bossBarName.text = bossName;
+            bossBarFill.anchorMax = new Vector2(Mathf.Clamp01(fraction), 1f);
         }
 
         // --- Dim ---
