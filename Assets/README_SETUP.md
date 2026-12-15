@@ -587,6 +587,19 @@ Test: open `Outdoor.unity`, run the tool (it should report the Hazard cells), sa
 8. **Display Mode and Resolution** only change the window in a **Windows build** (File > Build Profiles > Build). In the editor they are only saved.
    - Switching to Windowed while at the monitor's full size picks the next smaller size, so the title bar stays on screen.
 
+## Score system (Dec 16)
+
+Point values are in `Resources/Data/score.json`; edit them there, no Build All needed.
+
+**Test**
+1. Open Outdoor (or the main menu, then New Game) and press Play. The top-right shows **SCORE 000000**, with crumbs and golden cherries below it.
+2. **Pickups:** a crumb gives +10, a medicine bottle +50 (only when it's actually taken, not when the flasks are full), a golden cherry +500. A small pink "+N" floats up from each.
+3. **Enemies:** a snail or bee gives +100 and a rat guard +200 when it's defeated. The crumbs it drops give crumbs but no extra points.
+4. **Only goes up:** rest at a candle and beat the respawned enemies again; they give their points again.
+   - Die, then on the Defeat screen check **SCORE nnnnnn** under the title. It's the score you had, not the one from your last rest.
+   - Retry: the score is still there.
+5. Quit To Menu, then New Game: the score is back to 000000.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -606,6 +619,7 @@ Test: open `Outdoor.unity`, run the tool (it should report the Hazard cells), sa
 - 4b part 2, first Town (drafted above the Forest): baked and playtested, then dropped for the new plan.
 - 4b part 2, the Town built by hand to the right: done and playtested (Dec 16: 4:08 for the whole Outdoor).
 - Creampup stand-ins for the pogo and rest animations (Dec 16): coded, waiting for your Build All and test.
-- UI pass step 1 (main menu, Options, pause, settings.json): coded, waiting for your Build All and test. Step 2 (save to disk, spec §15, so Continue works) comes after.
+- UI pass step 1 (main menu, Options, pause, settings.json): done and tested.
+- Score system (spec §12a): coded, waiting for your test. Then UI pass step 2 (save to disk, spec §15, so Continue works).
 - 4c, Castle floors 1-2: plan proposed, waiting for your OK.
 - 4d floor 3 and the Gummy Bear: not started.

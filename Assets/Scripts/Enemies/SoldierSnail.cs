@@ -18,6 +18,8 @@ namespace CakeDog
     /// </summary>
     public class SoldierSnail : EnemyBase
     {
+        protected override int ScorePoints(ScoreTable table) => table.soldierSnail;
+
         enum Mode { Patrol, WindUp, Lunge, Recover }
 
         const float HalfWidth = 0.425f; // half the 0.85-tile box (wall and ledge checks)

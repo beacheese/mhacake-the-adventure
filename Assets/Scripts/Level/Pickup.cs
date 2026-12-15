@@ -73,17 +73,20 @@ namespace CakeDog
             GameState state = GameState.Instance;
             if (state == null) return;
             Vector2 position = transform.position;
+            ScoreTable score = ScoreTable.Get();
 
             switch (kind)
             {
                 case PickupKind.Crumb:
                     state.AddCrumbs(CrumbValue);
                     HUD.Popup(position, "+" + CrumbValue, new Color(1f, 0.88f, 0.6f));
+                    ScoreTable.Award(score.crumb, position);
                     AudioManager.Instance?.PlaySfx("crumb_pickup", 1f, 0.08f);
                     break;
 
                 case PickupKind.GoldenCherry:
                     state.AddGoldenCherries(1);
+                    ScoreTable.Award(score.goldenCherry, position);
                     HUD.Popup(position, "+1 golden cherry", new Color(1f, 0.82f, 0.25f));
                     AudioManager.Instance?.PlaySfx("cherry_pickup");
                     Fx.Sparkle(position, 1.5f);
@@ -101,6 +104,7 @@ namespace CakeDog
                     state.medicine++;
                     state.NotifyChanged();
                     HUD.Popup(position, "+1 medicine", new Color(0.6f, 1f, 0.65f));
+                    ScoreTable.Award(score.medicine, position);
                     AudioManager.Instance?.PlaySfx("pickup_medicine");
                     Fx.Burst(position, new Color(0.5f, 0.84f, 0.5f), 10);
                     break;

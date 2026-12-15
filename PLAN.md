@@ -166,7 +166,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
 | 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Creampup and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a, 2b and 2c done and tested (Dec 7)**; 3b is complete (see "Done in 3b part 2c") |
 | 4 Outdoor part 2 + Castle | **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass and rope clean-bake fix done (committed Dec 13 as "Fix before 4b"). Art and enemy changes before 4b (Soldier Snail, HP rebalance, cherry shot, green medicine, die animations) coded and committed (Dec 15). **Re-planned for the new world (Dec 15): Dessert Forest + Town outdoors, a 3-floor Castle** (see "Milestone 4"). Plan approved Dec 15 (river, ropes and jelly pads go to the Town). **4b part 1 (Dessert Forest re-dress) done and tested (Dec 15)** (see "Done in 4b part 1"). You moved `BG_Meadow` in the scene by hand (still plays correctly). 4b part 2: the first Town (drafted above the Forest) was baked and playtested Dec 15, then **re-planned the same day: the Town is built by hand to the right of the Forest**. Tools coded (see "4b part 2, re-planned"); **you built the Town by hand; 4b part 2 done and playtested (Dec 16)**: 4:08 for the whole Outdoor, 205 crumbs, 4/4 golden cherries, 0 deaths (see "Done in 4b part 2: the hand-built Town"). **Next: 4c (Castle floors 1-2), plan proposed, waiting for your OK.** 4c, 4d not started. The old Chocolate Cave / Castle Approach plan is dropped |
-| UI pass (Dec 16, taken early from 6) | **Step 1 coded** (main menu, Options, pause, `settings.json`), compiled outside Unity, waiting for your test. **Step 2: save to disk (§15)** so Continue works, after your test (see "UI pass" below). 4c waits behind it |
+| UI pass (Dec 16, taken early from 6) | **Step 1 done and tested** (main menu, Options, pause, `settings.json`). **Score system** (your request after step 1, spec §12a) coded, compiled outside Unity, waiting for your test. **Step 2: save to disk (§15)** after that test (see "UI pass" below). 4c waits behind it |
 | 5 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -802,3 +802,17 @@ From your wireframes (main menu, Options Control / Audio / Video, pause), with y
 5. **Jelly Bomb and Meteor Sprinkle** are listed on the Control tab, marked "(shop item)".
 6. **The pause menu's title** is "Game Paused!" (the wireframe said "Game Is Pause!"). **Retry** is gone from the pause menu (spec §9 updated); Assist Mode adds its buttons in Milestone 6.
 7. **Quit To Menu** keeps the game frozen through the fade.
+
+### Score system (your request after step 1 tested OK; coded Dec 16, compiled outside Unity)
+Course requirement: points from items and from defeating enemies (spec §12a).
+- **Values:** `Resources/Data/score.json`, read by `Core/ScoreTable`. Crumb 10, medicine 50, golden cherry 500, snail 100, bee 100, beetle 150, rat guard 200, Gummy Bear 1000, small bear 200, King Cheddar 3000. The bears and King Cheddar read their entries when they're built (4d, 5).
+- **State:** `GameState.score`, capped at 999 999.
+  - It is outside the campfire snapshot, so retry never lowers it, and New Game sets it to 0.
+  - Step 2 adds it to the save file.
+- **Awarding:** `ScoreTable.Award(points, where)` adds the points and shows the popup.
+  - Pickups award when they're collected (a medicine left lying because the flasks are full gives nothing).
+  - Enemies award in `EnemyBase.Die`, at the moment of the kill, through a `ScorePoints` override per enemy. Respawned enemies award again.
+- **HUD:** "SCORE 000000" top-right, with the crumbs and cherries moved down one line. Small pink "+N" popups float up a little above the spot, so they don't cover a crumb's "+2".
+- **Defeat Screen:** the score under "Creampup got squished!". The Win screen shows it in Milestone 6.
+
+**Choice made while coding (say if you want it changed):** crumbs dropped by a defeated enemy give no extra points, because the kill already did. Crumb pickups lying in the level give 10 each.

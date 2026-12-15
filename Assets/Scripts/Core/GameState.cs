@@ -33,6 +33,14 @@ namespace CakeDog
         public bool eliteDefeated;
         public bool bossDefeated;
 
+        public const int MaxScore = 999999;
+
+        /// <summary>
+        /// Points for the whole run (items and defeated enemies, <see cref="ScoreTable"/>). Only goes up:
+        /// not part of the snapshot, so a retry keeps it. New Game sets it to 0.
+        /// </summary>
+        public int score;
+
         /// <summary>Survives retries; not part of the snapshot.</summary>
         public PersistentProgress Progress { get; private set; } = new PersistentProgress();
 
@@ -80,6 +88,7 @@ namespace CakeDog
             litCampfires = new List<string>();
             eliteDefeated = false;
             bossDefeated = false;
+            score = 0;
             Progress = new PersistentProgress();
             Snapshot = null;
             PendingArrivalCampfire = null;
@@ -131,6 +140,14 @@ namespace CakeDog
         }
 
         // --- Small helpers used by gameplay code from Milestone 2 on ---
+
+        /// <summary>Adds points (see <see cref="ScoreTable.Award"/>, which also shows the popup). Never goes down.</summary>
+        public void AddScore(int points)
+        {
+            if (points <= 0) return;
+            score = (int)Mathf.Min(MaxScore, (long)score + points);
+            NotifyChanged();
+        }
 
         public void AddCrumbs(int amount)
         {

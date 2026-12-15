@@ -29,6 +29,7 @@ Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)
 - [ ] Normal enemies + **Elite enemy**
 - [ ] **Boss**
 - [ ] Items: **Medicine** (restores hearts)
+- [ ] **Score:** points from items and from defeating enemies (§12a)
 - [ ] Checkpoints (campfires, §5)
 - [ ] **Merchant in front of the boss room**
 - [ ] **Ambient sounds** (required)
@@ -434,8 +435,8 @@ Main Menu ──New Game──> Cutscene: Intro ──> Outdoor (Easy) ──cas
 |---|---|
 | **Main Menu** | Title "MhaCake The Adventure", Creampup idling on a dessert plate. **New Game** (asks to confirm before overwriting a save), **Continue** (greyed when there is no save), **Options**, **Quit Game** |
 | **Options** (shared by the main menu and the pause menu) | Tabs **Control** (read-only, scrollable list of every action and its keys, read from the input bindings; this is the How to Play; no rebinding), **Audio** (Master, Music, SFX, Background = ambient, as sliders), **Video** (Display Mode: Full Screen (borderless) / Windowed; Resolution), and **Back**. Settings are saved in `settings.json` (separate from the game save) and applied on start; first launch is full screen at the monitor's native resolution. Keyboard and mouse both work: W/S move, A/D change a value, Esc steps back |
-| **Defeat Screen** | Squished Creampup, "Creampup got squished!", **Retry** (from the last campfire), **Main Menu**, short defeat jingle |
-| **Win / End Screen** | Creampup and Princess Cudding playing the `yay` animation, "Thanks for playing!", **total play time**, scrolling credits (team + asset credits from `credits.json`), **Main Menu** |
+| **Defeat Screen** | Squished Creampup, "Creampup got squished!", the **score** so far, **Retry** (from the last campfire), **Main Menu**, short defeat jingle |
+| **Win / End Screen** | Creampup and Princess Cudding playing the `yay` animation, "Thanks for playing!", **final score**, **total play time**, scrolling credits (team + asset credits from `credits.json`), **Main Menu** |
 | Outdoor, Castle, Boss Room | See §6 |
 | Pause menu | Esc in a level: **Resume / Options / Quit To Menu** (asks first: progress since the last rest is lost). Not during fades, after death, or while resting |
 
@@ -489,12 +490,30 @@ Data-driven: still image panels (placeholders) + typewriter dialog box. E/Space 
 ## 12. HUD
 
 - Top-left: hearts, sugar meter (split into 3-sugar segments so the player sees when a bark is ready), medicine flasks (current/capacity)
-- Top-right: crumbs, golden cherries
+- Top-right: "SCORE 000000" (six digits), with crumbs and golden cherries below it
 - Bottom: boss/elite HP bar during those fights
 - During the boss fight, if owned: Jelly Bomb count, Meteor Sprinkle ready/used icon, Whipped Cream Shield icon
 - "+N crumbs" popups; "CANDLE LIT" banner with Creampup's `yay`
 
 ---
+
+## 12a. Score (course requirement)
+
+Points for items **and** for defeating enemies. Values live in `Resources/Data/score.json`:
+
+| Item | Points | Enemy | Points |
+|---|---|---|---|
+| Crumb pickup | 10 | Soldier Snail | 100 |
+| Medicine pickup | 50 | Mercenary Bee | 100 |
+| Golden cherry | 500 | Bitter Beetle | 150 |
+| | | Rat Guard | 200 |
+| | | Gummy Bear | 1000 (each small bear 200) |
+| | | King Cheddar | 3000 |
+
+- **Only goes up.** The score is kept in `GameState` for the run, outside the campfire snapshot, so a retry never takes points away. Enemies that respawn after a rest give their points again, and pickups that come back after a retry can be scored again. New Game starts at 0. The save file (§15) stores it.
+- Crumbs **dropped by defeated enemies** give no extra points (the kill already did); crumb pickups lying in the level do. A medicine bottle left lying because the flasks are full gives nothing until it is picked up.
+- Each award shows a small "+N" popup where it happened. Capped at 999 999.
+- Shown on the HUD (§12), the Defeat screen and the Win screen (§9).
 
 ## 13. Milestones (work in this order)
 
@@ -523,7 +542,7 @@ Hidden and **off by default**. Toggled with **F9 in the pause menu**. While on: 
 
 ## 15. Save to disk
 
-- **File:** one JSON file, `savegame.json`, in `Application.persistentDataPath`. It holds a format version, the campfire snapshot, the progress that survives retries (`bossDeaths`, unlocked pity tiers, pity items, boss-intro-seen flag) and total play time.
+- **File:** one JSON file, `savegame.json`, in `Application.persistentDataPath`. It holds a format version, the campfire snapshot, the progress that survives retries (`bossDeaths`, unlocked pity tiers, pity items, boss-intro-seen flag), the score (§12a) and total play time.
 - **When:** autosave whenever the campfire snapshot is saved — **resting** (and arriving by fast travel), **lighting a campfire**, **closing the shop**, and **starting a level** (the level-start campfire).
 - **Writing:** write to a temporary file, then replace the save, so a crash never leaves a half-written file. If the file can't be read, treat it as missing and keep a `.bak` copy.
 - **Main menu:** **Continue** appears only if a valid save exists. It restores the snapshot and the retry-surviving progress and places Creampup resting at the last campfire (this counts as a rest). **New Game** asks "Overwrite your saved game?" before it starts; the old save stays on disk until the new game's first autosave replaces it.

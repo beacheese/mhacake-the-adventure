@@ -15,6 +15,8 @@ namespace CakeDog
     /// </summary>
     public class RatGuard : EnemyBase
     {
+        protected override int ScorePoints(ScoreTable table) => table.ratGuard;
+
         enum Mode { Patrol, Chase, Turn, Telegraph, Lunge, Recover }
 
         const float HalfWidth = 0.38f;

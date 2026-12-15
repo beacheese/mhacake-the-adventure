@@ -11,6 +11,8 @@ namespace CakeDog
     /// </summary>
     public class MercenaryBee : EnemyBase
     {
+        protected override int ScorePoints(ScoreTable table) => table.mercenaryBee;
+
         enum Mode { Hover, Telegraph, Swoop, Pause, Return }
 
         [Header("Mercenary Bee")]

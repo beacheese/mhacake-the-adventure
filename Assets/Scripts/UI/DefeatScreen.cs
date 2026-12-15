@@ -44,6 +44,14 @@ namespace CakeDog
             UIFactory.Anchor(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 120f), new Vector2(620f, 56f));
             title.rectTransform.pivot = new Vector2(0.5f, 0.5f);
 
+            // The score so far (the Win screen shows the final one in Milestone 6).
+            int score = GameState.Instance != null ? GameState.Instance.score : 0;
+            TextMeshProUGUI scoreText = UIFactory.CreateText(canvas.transform, "Score", HUD.ScoreLabel(score), 22f,
+                                                             new Color(1f, 0.97f, 0.9f), TextAlignmentOptions.Center);
+            UIFactory.Anchor(scoreText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 78f), new Vector2(620f, 30f));
+            scoreText.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            scoreText.characterSpacing = 3f;
+
             bool hasMainMenu = Application.CanStreamedLevelBeLoaded(MainMenuScene);
             MenuList menu = MenuList.Create(canvas.transform,
                 new[] { "Retry", hasMainMenu ? "Main Menu" : "Main Menu (not built yet)" },

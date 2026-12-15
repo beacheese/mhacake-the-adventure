@@ -8,7 +8,7 @@ namespace CakeDog
 {
     /// <summary>
     /// The in-game overlay, built from code: hearts, sugar cubes in groups of three, medicine flasks
-    /// (top-left), crumbs and golden cherries with their icons (top-right), plus the message line,
+    /// (top-left), the score above the crumbs and golden cherries with their icons (top-right), plus the message line,
     /// interact hint, tutorial sign box, the "CANDLE LIT" banner, floating "+N" popups and the dim
     /// used while resting. Icons are the HD art in Art/UI and Art/Items (ITEMS.md); the canvas is
     /// 640x360, so the doc's 48 / 32 px sizes at 1280x720 are 24 / 16 here.
@@ -48,6 +48,7 @@ namespace CakeDog
         TextMeshProUGUI signText;
         Image signPanel;
         int signFrame = -10;
+        TextMeshProUGUI scoreText;
         TextMeshProUGUI crumbText;
         TextMeshProUGUI cherryText;
         TextMeshProUGUI messageText;
@@ -95,6 +96,17 @@ namespace CakeDog
         {
             Instance?.SpawnPopup(worldPosition, text, color ?? Cream);
         }
+
+        /// <summary>A small "+100" for points, a little above <paramref name="worldPosition"/> so it doesn't sit on a crumb "+2".</summary>
+        public static void ScorePopup(Vector2 worldPosition, int points)
+        {
+            Instance?.SpawnPopup(worldPosition + Vector2.up * 0.45f, "+" + points, ScorePopupColor, 11f);
+        }
+
+        /// <summary>"SCORE 001250": the score with six digits. Also used by the Defeat (and later Win) screen.</summary>
+        public static string ScoreLabel(int score) => "SCORE " + Mathf.Clamp(score, 0, GameState.MaxScore).ToString("D6");
+
+        static readonly Color ScorePopupColor = new Color(1f, 0.8f, 0.86f);
 
         /// <summary>Makes the sugar bar blink: not enough sugar.</summary>
         public static void FlashSugar()
@@ -144,17 +156,21 @@ namespace CakeDog
             flaskRow = UIFactory.CreateRect("Medicine", canvasRect);
             UIFactory.Anchor(flaskRow, new Vector2(0f, 1f), new Vector2(8f, -50f), new Vector2(200f, IconSize));
 
-            // Top-right: currency, number left of its icon.
+            // Top-right: the score, then the currency below it (number left of its icon).
+            scoreText = UIFactory.CreateText(canvasRect, "Score", "", 15f, Cream, TMPro.TextAlignmentOptions.Right);
+            UIFactory.Anchor(scoreText.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, -6f), new Vector2(200f, 20f));
+            scoreText.characterSpacing = 2f;
+
             AssetCatalog catalog = AssetCatalog.Load();
             Image crumbIcon = UIFactory.CreateImage(canvasRect, "CrumbIcon", Color.white, catalog != null ? catalog.FindSprite("icon_crumbs") : null);
-            UIFactory.Anchor(crumbIcon.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, -6f), new Vector2(IconSize, IconSize));
+            UIFactory.Anchor(crumbIcon.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, -28f), new Vector2(IconSize, IconSize));
             crumbText = UIFactory.CreateText(canvasRect, "Crumbs", "", 14f, new Color(1f, 0.88f, 0.6f), TMPro.TextAlignmentOptions.Right);
-            UIFactory.Anchor(crumbText.rectTransform, new Vector2(1f, 1f), new Vector2(-36f, -9f), new Vector2(160f, 18f));
+            UIFactory.Anchor(crumbText.rectTransform, new Vector2(1f, 1f), new Vector2(-36f, -31f), new Vector2(160f, 18f));
 
             Image cherryIcon = UIFactory.CreateImage(canvasRect, "CherryIcon", Color.white, catalog != null ? catalog.FindSprite("item_golden_cherry") : null);
-            UIFactory.Anchor(cherryIcon.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, -32f), new Vector2(IconSize, IconSize));
+            UIFactory.Anchor(cherryIcon.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, -54f), new Vector2(IconSize, IconSize));
             cherryText = UIFactory.CreateText(canvasRect, "Cherries", "", 14f, new Color(1f, 0.85f, 0.3f), TMPro.TextAlignmentOptions.Right);
-            UIFactory.Anchor(cherryText.rectTransform, new Vector2(1f, 1f), new Vector2(-36f, -35f), new Vector2(160f, 18f));
+            UIFactory.Anchor(cherryText.rectTransform, new Vector2(1f, 1f), new Vector2(-36f, -57f), new Vector2(160f, 18f));
 
             // Bottom: tutorial sign box.
             signPanel = UIFactory.CreateImage(canvasRect, "SignPanel", new Color(0.16f, 0.1f, 0.2f, 0.78f));
@@ -215,6 +231,7 @@ namespace CakeDog
                 flasks[i].color = i < state.medicine ? Color.white : FlaskEmptyTint;
             }
 
+            scoreText.text = ScoreLabel(state.score);
             crumbText.text = state.crumbs.ToString();
             cherryText.text = state.goldenCherries.ToString();
         }
@@ -338,7 +355,7 @@ namespace CakeDog
 
         // --- Popups ---
 
-        void SpawnPopup(Vector2 worldPosition, string text, Color color)
+        void SpawnPopup(Vector2 worldPosition, string text, Color color, float fontSize = 14f)
         {
             Camera cam = Camera.main;
             if (cam == null) return;
@@ -346,7 +363,7 @@ namespace CakeDog
             Vector2 screen = cam.WorldToScreenPoint(worldPosition);
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out Vector2 local)) return;
 
-            TextMeshProUGUI label = UIFactory.CreateText(canvasRect, "Popup", text, 14f, color, TMPro.TextAlignmentOptions.Center);
+            TextMeshProUGUI label = UIFactory.CreateText(canvasRect, "Popup", text, fontSize, color, TMPro.TextAlignmentOptions.Center);
             label.rectTransform.sizeDelta = new Vector2(200f, 20f);
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             label.rectTransform.anchoredPosition = local;

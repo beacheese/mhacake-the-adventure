@@ -9,6 +9,8 @@ namespace CakeDog
     /// </summary>
     public class BitterBeetle : EnemyBase
     {
+        protected override int ScorePoints(ScoreTable table) => table.bitterBeetle;
+
         enum Mode { Idle, Telegraph, Recover }
 
         [Header("Bitter Beetle")]

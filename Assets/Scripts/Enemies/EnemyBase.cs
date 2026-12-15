@@ -94,6 +94,9 @@ namespace CakeDog
         /// <summary>The values in use right now (what Tick reads).</summary>
         public DifficultyValues Difficulty => difficulty;
 
+        /// <summary>Points for defeating this enemy, from score.json. Each enemy returns its own entry.</summary>
+        protected virtual int ScorePoints(ScoreTable table) => 0;
+
         /// <summary>False for enemies with no attack warning, so their telegraph value is never used.</summary>
         public virtual bool Telegraphs => true;
 
@@ -243,6 +246,9 @@ namespace CakeDog
 
             deathCenter = box.bounds.center; // read before the box is turned off
             SetCollidersEnabled(false);
+
+            // Points at the moment of the kill (a respawned enemy gives them again).
+            ScoreTable.Award(ScorePoints(ScoreTable.Get()), deathCenter + Vector2.up * 0.6f);
 
             float length = ClipLength("die");
             if (length > 0f)
