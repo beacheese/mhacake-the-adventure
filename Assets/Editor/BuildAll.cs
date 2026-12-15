@@ -38,7 +38,7 @@ namespace CakeDog.EditorTools
             new Step { name = "Project setup", run = ProjectSetup.Run },
             new Step { name = "Layers", run = LayerSetup.Run },
             new Step { name = "Placeholder art", run = PlaceholderArt.Run, inputs = With("Assets/Art/Sprites") },
-            new Step { name = "Character frames", run = CharacterFrameImporter.Run, inputs = With("Assets/ArtSource", "Assets/Art/Sprites") },
+            new Step { name = "Character frames", run = CharacterFrameImporter.Run, inputs = With("Assets/ArtSource", "Assets/Art/Sprites", "Assets/Art/Items") },
             new Step { name = "Sprite import", run = SpriteImportSetup.Run, inputs = With("Assets/Art") },
             new Step { name = "Tiles", run = TileGenerator.Run, inputs = With("Assets/Art/Tiles") },
             new Step { name = "Tile palette", run = PaletteGenerator.Run, inputs = With("Assets/Art/Tiles") },

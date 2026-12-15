@@ -70,6 +70,12 @@ namespace CakeDog
         float telegraphGlow;
         float touchHarmlessUntil;
 
+        // Dying: the die animation plays with colliders off, then the puff and crumbs.
+        bool dying;
+        float dieEndsAt;
+        Vector2 deathCenter;
+        Collider2D[] colliders;
+
         /// <summary>Knockback in progress: velocity and when it ends. Each enemy applies it in its own way.</summary>
         protected Vector2 knockVelocity;
         protected float knockUntil;
@@ -113,6 +119,7 @@ namespace CakeDog
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
             body.freezeRotation = true;
             box.isTrigger = true;
+            colliders = GetComponentsInChildren<Collider2D>(true);
 
             Material flash = Catalog != null ? Catalog.FlashMaterial : null;
             if (flash != null && sprite != null) sprite.sharedMaterial = flash;
@@ -154,6 +161,11 @@ namespace CakeDog
 
         protected virtual void Update()
         {
+            if (dying && Time.time >= dieEndsAt)
+            {
+                FinishDeath();
+                return;
+            }
             if (sprite == null) return;
 
             float amount = Time.time < flashUntil ? 1f : telegraphGlow;
@@ -216,21 +228,57 @@ namespace CakeDog
             return HitResult.Hit;
         }
 
+        /// <summary>
+        /// Out of the fight at once: no more Tick (AI), contact damage or hits, colliders off. Then the
+        /// "die" animation plays where it stands, if the enemy has one, and only after it the puff and
+        /// the crumbs come out and the enemy is hidden until a rest brings it back.
+        /// </summary>
         protected virtual void Die()
         {
             health = 0;
             aggroed = false;
             telegraphGlow = 0f;
+            knockUntil = 0f;
             AudioManager.Instance?.PlaySfx("enemy_die");
 
-            Vector2 center = box.bounds.center;
-            DropTable.Puff(center, Catalog);
-            DropTable.DropCrumbs(center, crumbDrop, Catalog);
+            deathCenter = box.bounds.center; // read before the box is turned off
+            SetCollidersEnabled(false);
+
+            float length = ClipLength("die");
+            if (length > 0f)
+            {
+                dying = true;
+                dieEndsAt = Time.time + length;
+                Play("die", true);
+            }
+            else
+            {
+                FinishDeath();
+            }
+        }
+
+        void FinishDeath()
+        {
+            dying = false;
+            DropTable.Puff(deathCenter, Catalog);
+            DropTable.DropCrumbs(deathCenter, crumbDrop, Catalog);
             gameObject.SetActive(false);
+        }
+
+        void SetCollidersEnabled(bool enabled)
+        {
+            if (colliders == null) return;
+            foreach (Collider2D collider in colliders)
+            {
+                if (collider != null) collider.enabled = enabled;
+            }
         }
 
         public void Respawn()
         {
+            // Rested while it was still dying: it still gives its puff and crumbs first.
+            if (dying) FinishDeath();
+            SetCollidersEnabled(true);
             health = maxHealth;
             aggroed = false;
             flashUntil = 0f;
@@ -264,11 +312,54 @@ namespace CakeDog
         {
             if (animator == null || animator.runtimeAnimatorController == null) return;
             if (!restart && animation == currentAnimation) return;
+            animator.speed = 1f;
             animator.Play(animation, 0, 0f);
             currentAnimation = animation;
         }
 
-        // --- Walking on the ground (shared by the ant's patrol and the beetle's knockback) ---
+        /// <summary>
+        /// Shows one frame (0-based) of an animation and holds it: the animator stops advancing until
+        /// the next <see cref="Play"/>. For attacks whose frames follow the enemy's own timers.
+        /// </summary>
+        protected void ShowFrame(string animation, int frame)
+        {
+            if (animator == null || animator.runtimeAnimatorController == null) return;
+            string key = animation + "#" + frame;
+            if (key == currentAnimation) return;
+            int frames = FrameCount(animation);
+            animator.speed = 0f;
+            animator.Play(animation, 0, (Mathf.Clamp(frame, 0, frames - 1) + 0.5f) / frames);
+            currentAnimation = key;
+        }
+
+        /// <summary>Seconds an animation's clip lasts, or 0 if the animator has no such state.</summary>
+        protected float ClipLength(string animation)
+        {
+            if (animator == null || animator.runtimeAnimatorController == null) return 0f;
+            if (!animator.HasState(0, Animator.StringToHash(animation))) return 0f;
+            string suffix = "_" + animation;
+            foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+            {
+                if (clip != null && clip.name.EndsWith(suffix)) return clip.length;
+            }
+            return 0f;
+        }
+
+        /// <summary>How many frames an animation's clip has (its clip is &lt;set&gt;_&lt;animation&gt;). 1 if unknown.</summary>
+        protected int FrameCount(string animation)
+        {
+            if (animator == null || animator.runtimeAnimatorController == null) return 1;
+            string suffix = "_" + animation;
+            foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+            {
+                // The generator adds a closing key one frame after the last one, so length * rate = frames.
+                if (clip != null && clip.name.EndsWith(suffix))
+                    return Mathf.Max(1, Mathf.RoundToInt(clip.length * clip.frameRate));
+            }
+            return 1;
+        }
+
+        // --- Walking on the ground (shared by the snail's patrol and the beetle's knockback) ---
 
         /// <summary>A wall (steeper than 45°) right in front, for a walker this wide (half-width in tiles).</summary>
         protected bool WallAhead(int direction, float halfWidth)

@@ -13,7 +13,7 @@ namespace CakeDog
 
         /// <summary>
         /// Creates a GameObject with a SpriteRenderer and the Animator of sprite set <paramref name="setId"/>
-        /// (for example "bark" or "campfire"), and starts <paramref name="startAnimation"/>.
+        /// (for example "bean" or "fx"), and starts <paramref name="startAnimation"/>.
         /// </summary>
         public static GameObject CreateAnimated(string setId, string objectName, AssetCatalog catalog, int sortingOrder, string startAnimation)
         {

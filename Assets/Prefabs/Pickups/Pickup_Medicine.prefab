@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 4bdd629de0fa7e049aa234780c8280e5, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 0c3db0bee00acc644afc758b715e4a56, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -109,7 +109,7 @@ MonoBehaviour:
   bobPeriod: 1.6
   tiltDegrees: 4
   glowSprite: {fileID: 21300000, guid: 2f153b408c35f47439cd9f8d13f4566b, type: 3}
-  glowColor: {r: 0.9411765, g: 0.49803922, b: 0.65882355, a: 0.54901963}
+  glowColor: {r: 0.49411765, g: 0.8392157, b: 0.49411765, a: 0.54901963}
   glowScale: 1.25
   glowPulse: 0.12
 --- !u!1 &7825938486098234733

@@ -50,9 +50,11 @@ namespace CakeDog
         public int punchDamage = 1;
         public float punchReachPx = 20f;
         public float punchHeightPx = 12f;
-        public float punchHitTime = 0.18f;       // length of one swing
-        public float punchActiveFrom = 0.04f;    // the hitbox is live from here...
-        public float punchActiveTo = 0.14f;      // ...until here (seconds into the swing)
+        // The drawn swing is 6 frames at 30 fps (ArtCatalog "attack"): frames 1-3 wind up, the hit lands
+        // on frame 4 (0.100-0.133 s), frames 5-6 follow through. Change the fps there and these together.
+        public float punchHitTime = 0.2f;        // length of one swing (6 frames at 30 fps)
+        public float punchActiveFrom = 0.1f;     // the hitbox is live from here (start of frame 4)...
+        public float punchActiveTo = 0.134f;     // ...until here (end of frame 4), seconds into the swing
         public float comboWindow = 0.3f;         // press again within this long after hit 1 to chain hit 2
         public float comboRecovery = 0.3f;       // after hit 2
         public float singleRecovery = 0.3f;      // after hit 1, before a fresh combo may start (hit 2 can chain earlier)
@@ -64,6 +66,7 @@ namespace CakeDog
         public float pogoAutoDepthPx = 32f;      // how far below the feet it looks (2 tiles)
         public float pogoReachPx = 14f;
         public float pogoWidthPx = 12f;
+        public float pogoActiveFrom = 0.04f;     // the downward hitbox is live from here (seconds into the pogo)
         public float pogoTime = 0.35f;           // the downward hitbox stays live this long while falling
         public float pogoHeightFraction = 0.8f;  // of a full jump
         public float pogoMissRecovery = 0.2f;

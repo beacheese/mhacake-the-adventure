@@ -30,6 +30,12 @@ namespace CakeDog.EditorTools
         /// under the feet, and this offset, is the same on every canvas. Tune per character.
         /// </summary>
         public int baselineOffset;
+
+        /// <summary>
+        /// Mirror every frame left-right. The game's strips face right (enemies flip the sprite when
+        /// they face left), so art drawn facing left is flipped here.
+        /// </summary>
+        public bool flipX;
     }
 
     /// <summary>
@@ -45,13 +51,24 @@ namespace CakeDog.EditorTools
     /// Animations without a source folder keep their placeholder. A strip is only rewritten when its
     /// pixels change, so re-running Build All does not reimport anything. ArtSource is editor input
     /// only: nothing there is referenced at runtime.
+    ///
+    /// Single images: Assets/ArtSource/Items/&lt;name&gt;.png (drawn at 512 px) becomes Assets/Art/Items/&lt;name&gt;.png
+    /// scaled down by <see cref="ItemScale"/> (128 px = 1 tile), with the same filter and edge bleed and no shift.
     /// </summary>
     public static class CharacterFrameImporter
     {
         public static readonly FrameSourceSpec[] Sources =
         {
             new FrameSourceSpec { setId = "creampup", sourceFolder = "Assets/ArtSource/Creampup", baselineOffset = 29 },
+            // Feet at y = 460 on the 512 px canvas; drawn facing left.
+            new FrameSourceSpec { setId = "soldiersnail", sourceFolder = "Assets/ArtSource/SoldierSnail", baselineOffset = 51, flipX = true },
         };
+
+        /// <summary>Single item images: one PNG per item, any size that divides by <see cref="ItemScale"/>.</summary>
+        public const string ItemsSourceFolder = "Assets/ArtSource/Items";
+
+        /// <summary>Source px per output px for items: 512 -&gt; 128 px.</summary>
+        public const int ItemScale = 4;
 
         static readonly Regex FrameNumber = new Regex(@"(\d+)$");
 
@@ -87,8 +104,10 @@ namespace CakeDog.EditorTools
                 }
             }
 
+            ImportItems(ref written, ref unchanged);
+
             if (written > 0) AssetDatabase.Refresh();
-            Debug.Log("CharacterFrameImporter: " + written + " strip(s) written, " + unchanged + " already up to date.");
+            Debug.Log("CharacterFrameImporter: " + written + " image(s) written, " + unchanged + " already up to date.");
         }
 
         /// <summary>True when the strip was written, false when it was already identical, null on an error.</summary>
@@ -210,7 +229,7 @@ namespace CakeDog.EditorTools
                 if (sourceY >= h) continue; // stays transparent
                 for (int x = 0; x < w; x++)
                 {
-                    Color32 c = pixels[sourceY * w + x];
+                    Color32 c = pixels[sourceY * w + (source.flipX ? w - 1 - x : x)];
                     float a = c.a / 255f;
                     premultiplied[y * w + x] = new Vector4(c.r / 255f * a, c.g / 255f * a, c.b / 255f * a, a);
                 }
@@ -224,6 +243,73 @@ namespace CakeDog.EditorTools
             Color32[] result = Unpremultiply(scaled);
             BleedEdges(result, size, size);
             return result;
+        }
+
+        // --- Single item images ---
+
+        static void ImportItems(ref int written, ref int unchanged)
+        {
+            string sourceFull = EditorUtil.FullPath(ItemsSourceFolder);
+            if (!Directory.Exists(sourceFull)) return;
+
+            foreach (string path in Directory.GetFiles(sourceFull).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+            {
+                if (!string.Equals(Path.GetExtension(path), ".png", StringComparison.OrdinalIgnoreCase)) continue;
+                bool? result = ImportItem(path);
+                if (result == true) written++;
+                else if (result == false) unchanged++;
+            }
+        }
+
+        /// <summary>True when the item was written, false when it was already identical, null on an error.</summary>
+        static bool? ImportItem(string path)
+        {
+            string name = Path.GetFileNameWithoutExtension(path);
+            string label = ItemsSourceFolder + "/" + Path.GetFileName(path);
+
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (!texture.LoadImage(File.ReadAllBytes(path)))
+            {
+                UnityEngine.Object.DestroyImmediate(texture);
+                Debug.LogWarning("CharacterFrameImporter: could not read " + label + "; skipped.");
+                return null;
+            }
+            int w = texture.width, h = texture.height;
+            Color32[] pixels = texture.GetPixels32();
+            UnityEngine.Object.DestroyImmediate(texture);
+
+            if (w % ItemScale != 0 || h % ItemScale != 0)
+            {
+                Debug.LogWarning("CharacterFrameImporter: " + label + " is " + w + "x" + h + ", which does not divide by " + ItemScale + "; skipped.");
+                return null;
+            }
+
+            var premultiplied = new Vector4[w * h];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                Color32 c = pixels[i];
+                float a = c.a / 255f;
+                premultiplied[i] = new Vector4(c.r / 255f * a, c.g / 255f * a, c.b / 255f * a, a);
+            }
+
+            int width = w / ItemScale, height = h / ItemScale;
+            Color32[] result = Unpremultiply(Resample(premultiplied, w, h, width, height));
+            BleedEdges(result, width, height);
+
+            var output = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            output.SetPixels32(result);
+            output.Apply();
+            byte[] png = output.EncodeToPNG();
+            UnityEngine.Object.DestroyImmediate(output);
+
+            string assetPath = ArtSpecs.ItemsFolder + "/" + name + ".png";
+            string fullPath = EditorUtil.FullPath(assetPath);
+            if (File.Exists(fullPath) && File.ReadAllBytes(fullPath).SequenceEqual(png)) return false;
+
+            EditorUtil.EnsureFolder(ArtSpecs.ItemsFolder);
+            File.WriteAllBytes(fullPath, png);
+            Debug.Log("CharacterFrameImporter: " + assetPath + " written: " + width + "x" + height + " px from " + label + ".");
+            return true;
         }
 
         // --- Scaling (separable Mitchell-Netravali filter, B = C = 1/3, widened by the scale factor) ---

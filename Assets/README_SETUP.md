@@ -17,7 +17,7 @@ After every pull or art change, run **Tools > Cake Dog > Build All**. It is safe
 | Project setup | Product Name "MhaCake The Adventure", 1280x720 window, project folders, imports TextMeshPro essentials |
 | Layers | Creates Player, Enemy, Ground, OneWay, Hazard, Climbable, PlayerAttack, EnemyAttack, Pickup |
 | Placeholder art | Draws a placeholder PNG for every character animation that has no file yet (128 px frames, 256 for the big characters). Never overwrites real art; only redraws old 16/32 px pixel placeholders |
-| Character frames | Builds `Art/Sprites/Creampup/creampup_<anim>.png` from the drawn frames in `Assets/ArtSource/Creampup/<anim>/` (see "Drawn character frames" below). Animations without a source folder keep their placeholder |
+| Character frames | Builds `Art/Sprites/<Character>/<id>_<anim>.png` from the drawn frames in `Assets/ArtSource/<Character>/<anim>/` (Creampup, SoldierSnail) and `Art/Items/<name>.png` from `Assets/ArtSource/Items/<name>.png` (see "Drawn character frames" below). Animations without a source folder keep their placeholder |
 | Sprite import | Import settings by folder for everything in `Assets/Art` (see "HD art" below) |
 | Tiles | Builds the tile assets from the HD tile sheets into `Assets/Art/Tiles/Generated` (ground rule tiles, slopes, feet, wafer platforms, ladder, rope, spikes, river) |
 | Tile palette | Builds the "CakeDog Tiles" palette (Window > 2D > Tile Palette) with every tile |
@@ -72,8 +72,9 @@ Assets/ArtSource/Creampup/walk/Walk01.png, ...
 - The folder name is the animation name from the list above (any case); `.png` and `.PNG` both work. Frames play in the order of the number at the end of the file name.
 - Build All (step "Character frames", also under `Tools > Cake Dog > Steps`) moves every frame down by the baseline offset so the feet touch the bottom edge (29 px for Creampup, the same on any canvas), scales it down 4x (512 -> 128 px frames, 768 -> 192 px) (premultiplied alpha, edge colour bled into the transparent pixels) and writes `Art/Sprites/Creampup/creampup_<anim>.png`, **overwriting** that strip. The import and animator steps then pick it up. Don't edit those strips by hand: change the source frames instead.
 - Animations without a source folder keep their placeholder. A strip is only rewritten when its pixels change.
-- The baseline offset is set per character in `Assets/Editor/CharacterFrameImporter.cs` (`Sources`). The Console warns when a frame loses more than one output pixel of visible art below the baseline.
+- The baseline offset is set per character in `Assets/Editor/CharacterFrameImporter.cs` (`Sources`). Creampup 29, Soldier Snail 51. A character drawn facing left gets `flipX = true` there (the snail does): the game's strips face right. The Console warns when a frame loses more than one output pixel of visible art below the baseline.
 - Frame size is per animation. The strip stays PPU 128 with a bottom-centre pivot, so a 192 px frame is just more room around the same-size Creampup; the sprite import step slices each strip by its own height and the animator uses those slices (one controller can mix 128 and 192 px clips).
+- **Single item images:** `Assets/ArtSource/Items/<name>.png` (drawn at 512 px) becomes `Art/Items/<name>.png` at 1/4 size (128 px = 1 tile), with the same filter and edge bleed and no shift. `bullet.png` is the bark shot and `medicine.png` the medicine pickup and HUD flask.
 - `ArtSource` is editor input only; nothing in it is used at runtime.
 
 ## Audio names
@@ -205,14 +206,14 @@ New map characters this milestone: `C` campfire, `$` crumb, `*` golden cherry, `
 
 | Enemy | Where | Check |
 |---|---|---|
-| Soldier Ant (2 HP) | One on the floor between the hill and the valley, one on the high ledge | It walks over the hill and through the valley and turns only at the wall at the bottom of the long slope and at the tower wall. The high one turns at both edges of its ledge. Touching it hurts. A punch flashes it white and shoves it back almost a tile (never off a ledge or through a wall); 2 hits defeat it |
+| Soldier Snail (3 HP) | One on the floor between the hill and the valley, one on the high ledge | It walks over the hill and through the valley and turns only at the wall at the bottom of the long slope and at the tower wall. The high one turns at both edges of its ledge. Touching it hurts. A punch flashes it white and shoves it back almost a tile (never off a ledge or through a wall); 3 hits defeat it. Since the changes before 4b it counter-attacks when hit (see "Before 4b" below) |
 | Mercenary Bee (2 HP) | Hovering over the open floor in the old part | Gets close: it glows for 0.5 s, then swoops at where you were. Moving away dodges it. A hit stops the swoop |
-| Bitter Beetle (3 HP) | Floor right of the short wall, near the tower ladder | Within about 8 tiles it turns to you, glows, and fires a slow coffee bean straight at you about every 2.6 s. Dashing passes through the bean unhurt; walls stop it |
-| All | — | Only a punch shoves the enemy away from Creampup (bees also float up a little). Bark, bombs and pogo don't shove, and elite enemies and bosses are never shoved (`punchKnockback` off), and for 0.4 s after any hit touching the enemy does no damage, so a hit never turns into an accidental touch. Defeated enemies puff and drop crumbs that fly to Creampup (the HUD counts them up). Resting at a candle with an enemy within 8 tiles is blocked. Resting brings defeated enemies back. Hits also give sugar |
+| Bitter Beetle (5 HP) | Floor right of the short wall, near the tower ladder | Within about 8 tiles it turns to you, glows, and fires a slow coffee bean straight at you about every 2.6 s. Dashing passes through the bean unhurt; walls stop it |
+| All | — | Only a punch shoves the enemy away from Creampup (bees also float up a little). Bark, bombs and pogo don't shove, and elite enemies and bosses are never shoved (`punchKnockback` off), and for 0.4 s after any hit touching the enemy does no damage, so a hit never turns into an accidental touch. Defeated enemies play their die animation (colliders off), then puff and drop crumbs that fly to Creampup (the HUD counts them up). Resting at a candle with an enemy within 8 tiles is blocked. Resting brings defeated enemies back. Hits also give sugar |
 
 The test room uses the `meadow` difficulty (speed and attack rate ×0.8, 0.5 s telegraphs, from `difficulty.json`). Enemy numbers are serialized fields on each enemy component; difficulty values are in `difficulty.json`.
 
-New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant, `b` bee, `t` beetle.
+New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` snail, `b` bee, `t` beetle.
 
 **Creampup changed slightly:** his sprite and animator now live on a child object called `Visual`, so the picture can sit on a slope while the physics box rests on its corner. Nothing to do for you; the animations work as before.
 
@@ -234,7 +235,7 @@ New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant
 | Background | Meadow sky, far hills with the castle, closer hills, grove and near layer, each scrolling slower the farther it is. Walk the whole room: the layers repeat with no visible seam and no gap at the bottom |
 | Ground | Pink-and-mint frosting lip on every top, rounded corners, random sprinkles on tops, no seams between tiles |
 | Slopes, 45° (old hill section) | Same as 3a; the frosting follows the slope and joins the flat ground with no pinch at the low end |
-| Slopes, 22.5° (new section at the far right, past the old right wall) | A ramp up, a hill made of 22.5° slopes, a valley, and a 22.5° slope that turns into a 45° one. Stand still (no sliding), walk up and down (same speed), run down (no hopping), dash, jump. The two ants walk over them and turn only at walls and real ledges |
+| Slopes, 22.5° (new section at the far right, past the old right wall) | A ramp up, a hill made of 22.5° slopes, a valley, and a 22.5° slope that turns into a 45° one. Stand still (no sliding), walk up and down (same speed), run down (no hopping), dash, jump. The two snails walk over them and turn only at walls and real ledges |
 | Pink wafer platforms | Creampup stands exactly on the top of the wafer art; dropping through with S still works |
 | Ladders | The candy-cane ladder lines up with the grab zone; its hooks sit over the wafer at the top |
 | Campfire | Unlit candle (greyish, no flame). Touch it: ignite animation, then the pink flame loop, pink glow pulsing behind it, sparkles, "CANDLE LIT". Next to a lit one an "E" bubble floats above it. Retry from the Defeat Screen puts Creampup left of the candle, facing it |
@@ -258,7 +259,7 @@ New map characters: `/` and `\` (45° slopes, part of the solid ground), `a` ant
 | Active Tilemap `OneWay`: paint a short wafer platform about 4 tiles above the floor | Jump up through it, stand on it, tap S to drop |
 | Active Tilemap `Ladder`: paint a ladder from the floor up to the tile **just under** your wafer | Climbing it puts Creampup on the wafer; the top piece appears by itself |
 | Drag `Prefabs/Entities/Campfire` onto flat floor | It lights, rests, and Retry after a death returns to it |
-| Drag in `Prefabs/Pickups/Pickup_Crumb` and `Prefabs/Enemies/SoldierAnt` (feet on the floor) | Both work |
+| Drag in `Prefabs/Pickups/Pickup_Crumb` and `Prefabs/Enemies/SoldierSnail` (feet on the floor) | Both work |
 | Move `PlayerStart` (under `Level_testroom` in the Hierarchy) | Creampup starts there |
 | Select `CameraBounds` and drag its blue handles to make a box about 30 x 14 around the start; walk out of it | The camera stops at the box edge; Creampup walks on out of view and is not respawned |
 | Duplicate a campfire (Ctrl+D) and move the copy | Console warning: two campfires share an id |
@@ -279,7 +280,7 @@ Rules for hand placing: a prefab's position is its feet (pickups: their centre).
 | Die and Retry | The title cards you have seen stay quiet (they show again after you stop and press Play) |
 | F3 | Shows the current zone, its difficulty and its ambient name, then each living enemy within 20 tiles with its zone key, speed multiplier and telegraph time |
 | Console | A "Zone: entered ..." line at each change |
-| Enemies (F3 on) | Stand at the border: the bee (left) reads `[meadow] speed x0.80 telegraph 0.50 s`, the beetle (right) `[approach] speed x1.00 telegraph 0.40 s`. Ants show `telegraph none` because they only patrol |
+| Enemies (F3 on) | Stand at the border: the bee (left) reads `[meadow] speed x0.80 telegraph 0.50 s`, the beetle (right) `[approach] speed x1.00 telegraph 0.40 s`. Snails show the zone telegraph too: it is the wind-up of their counter-attack |
 
 **Ambient sound:** there are no audio files yet, so you hear nothing. To try the switch now, put any two loops in `Assets/Audio/Ambient` named `ambient_meadow` and `ambient_approach`, then run Build All.
 
@@ -302,12 +303,12 @@ Rules for hand placing: a prefab's position is its feet (pickups: their centre).
 | Console | "LevelBootstrap check: 1 Creampup(s), 1 camera(s), 1 audio listener(s), camera follows Creampup: yes" |
 | Signs, left to right | move, jump, climb, punch, pogo, medicine, rest, shoot, dash, and the closed-cave sign at the end |
 | First ladder | The only way up to the first high ledge |
-| Dip with an ant | Jump over it and punch on the way down: pogo |
+| Dip with a snail | Jump over it and punch on the way down: pogo |
 | *Lollipop Grove* | Lights and rests; no enemy is close enough to block it |
-| Resting near an ant or bee | "You can't rest with enemies nearby" |
+| Resting near a snail or bee | "You can't rest with enemies nearby" |
 | Golden cherries | One up the wafers after Lollipop Grove, one up the wafers beside the tall ladder's high path |
 | Two pits | Falling in costs 1 heart every time (also right after a hit, or straight back in) and puts you back on safe ground before the pit |
-| Trench with a pillar | Not a pit: a safe floor, with the ant as a pogo stepping stone |
+| Trench with a pillar | Not a pit: a safe floor, with the snail as a pogo stepping stone |
 | End | Ladder, then wafers up to the top right shelf and its sign |
 | Die and Retry | Back at the last candle; pickups collected after that rest are back |
 | Time and crumbs | Note the F3 time (target about 5 min first time) and the crumbs (about 150 if you collect and fight nearly everything) |
@@ -365,7 +366,7 @@ Rules for hand placing: a prefab's position is its feet (pickups: their centre).
 | Ledge with a rope on its left | Climb the rope; at the top you hop onto the ledge. From the ledge edge, S grabs the rope again |
 | Closed rope on the ledge's right | From the ground on the right it can't be climbed. From the ledge, stand by it: "[E] Drop the rope". It unrolls and stays open, also after dying (die on purpose and come back) |
 | Second river with 3 melting platforms | Each one starts melting when you land on it and is gone after 1.2 s; it comes back 3 s later, but not while you stand where it would appear. You can jump up through it from below and drop through it with S |
-| Two rat guards | Punches and barks from the front are blocked (spark, no sugar, you are pushed back a little). Hit it from behind (it needs about 0.6 s to turn round) or pogo off its head. When close it stops, glows and lunges with its spear; jump over or dash through. It has 4 HP and drops 7 crumbs |
+| Two rat guards | Punches and barks from the front are blocked (spark, no sugar, you are pushed back a little). Hit it from behind (it needs about 0.6 s to turn round) or pogo off its head. When close it stops, glows and lunges with its spear; jump over or dash through. It has 5 HP and drops 7 crumbs |
 
 Rest at the Hazard Candle afterwards: the rat guards come back, the opened rope stays open.
 
@@ -387,6 +388,27 @@ The baker now draws each HangingRope (pieces, tiled middle, climb box) before th
 3. In GitHub Desktop, the only change in `TestRoom.unity` after the bake should be the bake itself; opening the scene adds nothing. A `m_AllTileFlags` 0 → 1 line is Unity re-saving tilemaps and can be ignored.
 4. Change a rope's Length in the Inspector: it still redraws.
 
+## Before 4b: art and enemy changes: how to test
+
+What changed: the Soldier Ant is now the **Soldier Snail** (map character still `a`), with drawn frames and a counter-attack; enemy HP is up; the bark shot is a cherry; medicine is a green bottle; Creampup's punch lands on frame 4 of the drawn 6-frame swing.
+
+1. Run **Build All**. The Console shows the frame importer writing `Sprites/SoldierSnail/soldiersnail_walk/attack/die.png` (attack in 192 px frames from the 768 px canvases) and `Art/Items/bullet.png` and `medicine.png` (128 px). No warning about clipped feet. `Prefabs/Enemies/SoldierSnail` exists and `SoldierAnt` is gone; the Outdoor and test room snails are still linked to the prefab (blue in the Hierarchy) and named SoldierSnail.
+2. **Snail art:** in the test room the snail faces the way it walks (the drawn art faces left; the importer mirrors it), its foot sits on the frosting, and it is the same size in the walk and attack frames.
+3. **Snail counter** (Cookie Meadow values: telegraph 0.5 s, speed x0.8):
+   - Walk up and punch once, then stand still: it turns to you, glows with its head pulled back (frames 1-2) for 0.5 s, headbutts about 1.5 tiles forward (frames 3-4) and you lose a heart. Then it stands still for about 0.5 s.
+   - Punch once and back off a tile or two straight away: the headbutt falls short.
+   - Mash punch: the hits during the glow still flash it and count, but don't stop it or shove it, and you get headbutted (unless the third hit kills it first).
+   - Hit it right after it recovers: no new counter for about 1.5 s; it just walks.
+   - Bark from 3+ tiles: it turns and headbutts the air. Pogo off it: it turns and headbutts under you.
+   - 3 hits defeat it; a hit that kills it never starts a counter. No hurt animation: the white flash is the hit feedback.
+   - F3 on: snails now show the zone telegraph value (the wind-up).
+4. **HP:** bee 2, snail 3, beetle 5, rat guard 5 (punch = 1, bark = 2). Crumbs: snail 3, bee 4, beetle 6, rat guard 7, so a full Meadow run still gives 12x3 + 6x4 + 45 pickups x2 = 150.
+5. **Bark:** the shot is the red cherry, flipped when shooting left. Same speed, range and damage.
+6. **Medicine:** the pickup is the green bottle with a green glow and a green burst; the HUD flasks are the same bottle, darkened when empty. Drink one and pick one up to see both states.
+7. **Punch:** the paw lands on frame 4. Punch a training dummy: the hit (flash, sugar) comes as the paw reaches out, not at the start of the swing. The combo rhythm (second punch inside 0.3 s, 0.3 s recovery) is the same; each swing is 0.2 s (was 0.18 s). Pogo timing is unchanged.
+8. **Snail box:** select a SoldierSnail in the test room (Scene view, Gizmos on): the green box covers the body and shell, but not the antennae, and is 0.85 x 0.65 tiles. Its shoves and turns stop at walls and ledges as before.
+9. **Deaths:** defeat a snail: it plays its drawn die animation (about 1 s) where it stands, then puffs and drops crumbs. During the animation it doesn't hurt you, punches and barks pass through it, and you can't pogo off it. Bees, beetles and rat guards play their placeholder die frames (about 0.4 s) first too. Kill one and rest straight away: you still get its crumbs.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -400,4 +422,5 @@ The baker now draws each HangingRope (pieces, tiled middle, climb box) before th
 - 4a, new mechanics in the test room (river, spikes, jelly pad, melting platform, ropes, rat guard): done and tested.
 - Cleanup before 4b (faster Build All, Bake Test Room Only, rope warning fix, backgrounds that always fill the view): done.
 - **Baked scenes open clean (ropes drawn before saving): coded, waiting for your test.**
+- **Before 4b, art and enemy changes (Soldier Snail, HP, cherry bullet, green medicine, punch on frame 4): coded, waiting for your test.**
 - 4b Chocolate Cave, 4c Castle Approach, 4d Castle Hall: not started.

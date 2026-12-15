@@ -296,7 +296,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d92741ed11940564f9349e766c58897b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CakeDog.RatGuard
-  maxHealth: 4
+  maxHealth: 5
   contactDamage: 1
   crumbDrop: 7
   difficultyKey: 

@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 199494323657686016}
   - component: {fileID: 2736657431774894957}
   m_Layer: 9
-  m_Name: SoldierAnt
+  m_Name: SoldierSnail
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -179,7 +179,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.28125}
+  m_Offset: {x: 0, y: 0.325}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -189,7 +189,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.75, y: 0.5625}
+  m_Size: {x: 0.85, y: 0.65}
   m_EdgeRadius: 0
 --- !u!114 &2736657431774894957
 MonoBehaviour:
@@ -202,8 +202,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 93133b577f324ac468713a29301c9617, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CakeDog.SoldierAnt
-  maxHealth: 2
+  m_EditorClassIdentifier: Assembly-CSharp::CakeDog.SoldierSnail
+  maxHealth: 3
   contactDamage: 1
   crumbDrop: 3
   difficultyKey: 
@@ -214,3 +214,8 @@ MonoBehaviour:
   touchGraceAfterHit: 0.4
   walkSpeedPx: 30
   startFacing: -1
+  lungeDistance: 1.5
+  lungeTime: 0.25
+  recoverTime: 0.5
+  counterCooldown: 1.5
+  headbuttDamage: 1

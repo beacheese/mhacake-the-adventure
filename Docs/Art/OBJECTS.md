@@ -20,7 +20,7 @@ Generate Physics Shape **off** (colliders are set on the prefab, see below). Tra
 | obj_campfire_glow.png | 256×256 | 1 | 2×2 | Center | – | soft pink glow, child of the campfire at local **(0, 2.03)**; pulse scale 0.95–1.05 / alpha in code |
 | obj_crumb_a/_b/_c.png | 64×64 | 1 | 0.5 | Center | $ | pick one at random; bob in code |
 | obj_golden_cherry.png | 96×96 | 1 | 0.75 | Center | * | bob + spawn `fx_sparkle` every ~0.8 s |
-| obj_medicine.png | 96×96 | 1 | 0.75 | Center | m | strawberry-milk flask; also usable as the HUD flask icon |
+| obj_medicine.png | 96×96 | 1 | 0.75 | Center | m | strawberry-milk flask (not used: the pickup and HUD flask use the green Items/medicine.png) |
 | fx_sparkle.png | 64×64 | 4 | 0.5 | Center | – | 12 fps once; cherry pickup, `yay`, campfire lit |
 | obj_sign.png | 192×192 | 1 | 1.5×1.5 | Bottom | S | text comes from signs.json (UI), the board only has a paw badge |
 | obj_gate.png | 128×384 | 6 | 1×3 | Bottom | L | frame 0 closed+lock, 1 lock drops, 2–5 bars slide up into the beam; **12 fps once** |

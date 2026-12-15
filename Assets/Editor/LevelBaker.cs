@@ -94,7 +94,7 @@ namespace CakeDog.EditorTools
                         if (sign != null) SetFields(sign.GetComponent<TutorialSign>(), ("signId", text.id), ("text", text.text));
                         break;
                     case 'a':
-                        placer.Place("SoldierAnt", FeetOf(spawn), parent);
+                        placer.Place("SoldierSnail", FeetOf(spawn), parent);
                         break;
                     case 'b':
                         // Bees hover around the middle of their tile.

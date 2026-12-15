@@ -11,7 +11,7 @@ namespace CakeDog.EditorTools
     /// <item>Entities/Campfire, Entities/Sign</item>
     /// <item>Level/PlayerStart, Level/CameraBounds, Level/Zone, Level/Pit</item>
     /// <item>Pickups/Pickup_Crumb, Pickup_GoldenCherry, Pickup_Medicine</item>
-    /// <item>Enemies/SoldierAnt, MercenaryBee, BitterBeetle, RatGuard (with a placeholder shield child)</item>
+    /// <item>Enemies/SoldierSnail, MercenaryBee, BitterBeetle, RatGuard (with a placeholder shield child)</item>
     /// <item>Level/JellyPad, Level/MeltingPlatform, Level/HangingRope (Milestone 4 mechanics)</item>
     /// <item>Dev/TrainingDummy, Dev/SpikyDummy (test room only)</item>
     /// <item>Deco/Deco_meadow_* (all 14 Meadow deco pieces)</item>
@@ -40,12 +40,12 @@ namespace CakeDog.EditorTools
             BuildPit();
             BuildPickup(PickupKind.Crumb, "Pickup_Crumb", new[] { "item_crumb_a", "item_crumb_b", "item_crumb_c" }, 0.22f, null);
             BuildPickup(PickupKind.GoldenCherry, "Pickup_GoldenCherry", new[] { "item_golden_cherry" }, 0.3f, new Color32(0xF7, 0xCF, 0x3A, 140));
-            BuildPickup(PickupKind.Medicine, "Pickup_Medicine", new[] { "item_medicine" }, 0.3f, new Color32(0xF0, 0x7F, 0xA8, 140));
+            BuildPickup(PickupKind.Medicine, "Pickup_Medicine", new[] { "medicine" }, 0.3f, new Color32(0x7E, 0xD6, 0x7E, 140));
             // HP (spec §7) and crumbs dropped (spec §8 balance).
-            BuildEnemy(EnemyKind.SoldierAnt, "SoldierAnt", "ant_walk", 2, 3);
+            BuildEnemy(EnemyKind.SoldierSnail, "SoldierSnail", "soldiersnail_walk", 3, 3);
             BuildEnemy(EnemyKind.MercenaryBee, "MercenaryBee", "bee_fly", 2, 4);
-            BuildEnemy(EnemyKind.BitterBeetle, "BitterBeetle", "beetle_idle", 3, 5);
-            BuildEnemy(EnemyKind.RatGuard, "RatGuard", "ratguard_walk", 4, 7, AddRatShield);
+            BuildEnemy(EnemyKind.BitterBeetle, "BitterBeetle", "beetle_idle", 5, 6);
+            BuildEnemy(EnemyKind.RatGuard, "RatGuard", "ratguard_walk", 5, 7, AddRatShield);
             BuildJellyPad();
             BuildMeltingPlatform();
             BuildHangingRope();

@@ -14,18 +14,21 @@ Filter **Bilinear**, Compression **None** (or High Quality), Generate Mip Maps *
 Colliders are set on the prefab (CircleCollider2D trigger), never from the sprite shape.
 
 ## World sprites — `Assets/Art/Items/`
+Hand-drawn items: drop `Assets/ArtSource/Items/<name>.png` (drawn at 512 px); Build All's "Character frames" step writes
+`Assets/Art/Items/<name>.png` at 1/4 size (128 px) with the same filter and edge bleed as the character frames.
 | File | Size (px) | Tiles | Spec | Notes |
 |---|---|---|---|---|
 | item_crumb_a.png / _b / _c | 64×64 | 0.5 | `$` crumb pickup + enemy drops | cookie chunk; a = plain, b = sprinkles, c = strawberry icing. Pick one at random per instance |
 | item_golden_cherry.png | 128×128 | 1 | `*` golden cherry | add glow (tint below) |
-| item_medicine.png | 128×128 | 1 | `m` medicine pickup | strawberry-milk potion with a heart; same art as the HUD flask so the player connects them |
+| medicine.png | 128×128 | 1 | `m` medicine pickup | **green** bottle with a cross (hand-drawn, replaces the old pink `item_medicine.png`); also the HUD flask icon, so the player connects them |
+| bullet.png | 128×128 | 1 | bark shot (Shoot) | red cherry (hand-drawn); replaces the old bark-wave placeholder strip. Flipped in X when fired to the left |
 | proj_jelly_bomb.png | 64×64 | 0.5 | Jelly Bomb thrown (F) | spin it while it flies |
 | proj_meteor_sprinkle.png | 256×256 | 2 | Meteor Sprinkle (G) | falls toward bottom-left, tail points up-right; flip X if it falls the other way |
 | fx_cream_shield.png | 192×192 | 1.5 | Whipped Cream Shield active | translucent bubble, centre it on Creampup's centre; hide it after the first blocked hit |
 | fx_pickup_glow.png | 128×128 | 1 | glow behind pickups | **pure white on purpose** — tint with SpriteRenderer.color |
 | fx_sparkle.png | 64×64 | 0.5 | sparkle particle (pickup, `yay`) | **pure white on purpose** — tint per use |
 
-Glow tints (SpriteRenderer.color, alpha ≈ 0.55): golden cherry `#F7CF3A`, medicine `#F07FA8`. Crumbs get no glow (too many on screen).
+Glow tints (SpriteRenderer.color, alpha ≈ 0.55): golden cherry `#F7CF3A`, medicine `#7ED67E` (green, to match the bottle). Crumbs get no glow (too many on screen).
 
 Placement: pickups float ~0.5 tile above the ground. Prefab layout: root (trigger collider, Rigidbody2D for drops, pickup logic) →
 child `Visual` (SpriteRenderer + `PickupBob`). Sorting: glow +1, pickup +2 (tilemaps 0, foreground grass +5, Creampup above pickups).
@@ -51,7 +54,7 @@ The boss-fight HUD (§12) uses these icons too: Jelly Bomb count, Meteor Sprinkl
 | File | Size (px) | Show at (1280×720 canvas) |
 |---|---|---|
 | hud_heart_full.png / hud_heart_empty.png | 96×96 | 48×48 |
-| hud_flask_full.png / hud_flask_empty.png | 96×96 | 48×48 |
+| (flask) `Items/medicine.png` | 128×128 | 48×48 — full = as drawn, empty = the same bottle tinted plum (`HUD.FlaskEmptyTint`); the old `hud_flask_full/empty.png` are gone |
 | hud_sugar_full.png / hud_sugar_empty.png | 64×64 | 32×32 — one sugar cube per sugar, 9 cubes in groups of 3 (12 with the Sugar Jar), small gap between groups so a ready bark reads |
 
 ## Palette
@@ -59,7 +62,7 @@ The boss-fight HUD (§12) uses these icons too: Jelly Bomb count, Meteor Sprinkl
 |---|---|
 | Cookie crumb | body #B97A57, chips #5A3434, icing #F08DB0 |
 | Golden cherry | #F7CF3A (gold family, nudged toward lemon), olive shadow, lemon highlight; stem #8A6A48, leaf #8ED9A6 |
-| Medicine | glass #A9B8F2 (50 % alpha), liquid #F07FA8, cork #9C6A4E, mint ribbon |
+| Medicine | green bottle (light green body, darker green cap and liquid), white cross; was pink/strawberry before the hand-drawn version |
 | Hearts | #F0587A, empty #4B3F66 (82 % alpha) |
 | Sugar | #EDE6FF, empty #5A4E7A |
 | Shop | pouch #9C8CD9, macaron #F48FB1, peppermint red #E2506A, jelly #8E6FE8, shield #F48FB1/#93A6DC, cream #F6D4EC, meteor #E46A96 |

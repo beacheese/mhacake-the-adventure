@@ -129,8 +129,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 128
-        height: 128
+        width: 192
+        height: 192
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -149,10 +149,10 @@ TextureImporter:
       name: creampup_attack_1
       rect:
         serializedVersion: 2
-        x: 128
+        x: 192
         y: 0
-        width: 128
-        height: 128
+        width: 192
+        height: 192
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -171,10 +171,10 @@ TextureImporter:
       name: creampup_attack_2
       rect:
         serializedVersion: 2
-        x: 256
+        x: 384
         y: 0
-        width: 128
-        height: 128
+        width: 192
+        height: 192
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -193,10 +193,10 @@ TextureImporter:
       name: creampup_attack_3
       rect:
         serializedVersion: 2
-        x: 384
+        x: 576
         y: 0
-        width: 128
-        height: 128
+        width: 192
+        height: 192
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -207,6 +207,50 @@ TextureImporter:
       bones: []
       spriteID: 26c067495a47f4e40800000000000000
       internalID: 5642857112627711074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: creampup_attack_4
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a44fadfd839afd74d9c2b4414aa6627b
+      internalID: -1318080441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: creampup_attack_5
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6df736b80f920ef4cb450182aba7ffe3
+      internalID: -1783520680
       vertices: []
       indices: 
       edges: []
@@ -229,6 +273,8 @@ TextureImporter:
       creampup_attack_1: -6671685877888001678
       creampup_attack_2: 2742691242503462163
       creampup_attack_3: 5642857112627711074
+      creampup_attack_4: -1318080441
+      creampup_attack_5: -1783520680
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

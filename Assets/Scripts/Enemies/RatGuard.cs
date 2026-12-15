@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Rat Guard (spec §4, §7; Castle Approach): HP 4. Patrols until Creampup comes near, then walks
+    /// Rat Guard (spec §4, §7; Castle Approach): HP 5. Patrols until Creampup comes near, then walks
     /// toward him holding a cracker shield that blocks punches and barks from the front. When close,
     /// it stops, glows (the telegraph) and lunges forward with its spear.
     ///

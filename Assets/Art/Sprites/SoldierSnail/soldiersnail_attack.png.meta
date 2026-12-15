@@ -1,10 +1,40 @@
 fileFormatVersion: 2
-guid: 92f65eed0fbb67f49bdfef0f6bb2948d
+guid: 580d85eb468a20f418d8f768ab51397b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -607530377577830603
-    second: hud_flask_full_0
+      213: 83708698144980997
+    second: soldiersnail_attack_0
+  - first:
+      213: 2472869500043727822
+    second: soldiersnail_attack_1
+  - first:
+      213: -4274264239308256267
+    second: soldiersnail_attack_2
+  - first:
+      213: -6645757146852633368
+    second: soldiersnail_attack_3
+  - first:
+      213: 4558583488278535721
+    second: soldiersnail_attack_4
+  - first:
+      213: -4102484583451293103
+    second: soldiersnail_attack_5
+  - first:
+      213: 6919223377563831253
+    second: soldiersnail_attack_6
+  - first:
+      213: -2971223513881920922
+    second: soldiersnail_attack_7
+  - first:
+      213: 3812290315357686605
+    second: soldiersnail_attack_8
+  - first:
+      213: 6160338493675572235
+    second: soldiersnail_attack_9
+  - first:
+      213: 5321243843796575935
+    second: soldiersnail_attack_10
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,10 +76,10 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
-  alignment: 9
+  alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 128
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
@@ -115,23 +145,89 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: hud_flask_full_0
+      name: soldiersnail_attack_0
       rect:
         serializedVersion: 2
-        x: 23
-        y: 9
-        width: 50
-        height: 76
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 0
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 537e636275e9197f0800000000000000
-      internalID: -607530377577830603
+      spriteID: 500ca811e94692100800000000000000
+      internalID: 83708698144980997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldiersnail_attack_1
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec3110e55b5615220800000000000000
+      internalID: 2472869500043727822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldiersnail_attack_2
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fb40e30253cea4c0800000000000000
+      internalID: -4274264239308256267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldiersnail_attack_3
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e4d55ee51785c3a0800000000000000
+      internalID: -6645757146852633368
       vertices: []
       indices: 
       edges: []
@@ -140,7 +236,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: a83665311724344479f7e1dac9cde365
     internalID: 0
     vertices: []
     indices: 
@@ -150,7 +246,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      hud_flask_full_0: -607530377577830603
+      soldiersnail_attack_0: 83708698144980997
+      soldiersnail_attack_1: 2472869500043727822
+      soldiersnail_attack_2: -4274264239308256267
+      soldiersnail_attack_3: -6645757146852633368
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

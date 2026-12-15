@@ -126,8 +126,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 128
-        height: 128
+        width: 192
+        height: 192
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -146,10 +146,10 @@ TextureImporter:
       name: creampup_dash_1
       rect:
         serializedVersion: 2
-        x: 128
+        x: 192
         y: 0
-        width: 128
-        height: 128
+        width: 192
+        height: 192
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -168,10 +168,10 @@ TextureImporter:
       name: creampup_dash_2
       rect:
         serializedVersion: 2
-        x: 256
+        x: 384
         y: 0
-        width: 128
-        height: 128
+        width: 192
+        height: 192
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -182,6 +182,28 @@ TextureImporter:
       bones: []
       spriteID: 846564daf3bc782b0800000000000000
       internalID: -5582269738751994296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: creampup_dash_3
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ee965197fe141f4a9860855b52520e0
+      internalID: -30451077
       vertices: []
       indices: 
       edges: []
@@ -203,6 +225,7 @@ TextureImporter:
       creampup_dash_0: -8201318796298627697
       creampup_dash_1: 927777137598567119
       creampup_dash_2: -5582269738751994296
+      creampup_dash_3: -30451077
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -211,6 +211,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: creampup_heal_4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a751bb951e986c42aa6dc2b84bfe563
+      internalID: -1658279316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -229,6 +251,7 @@ TextureImporter:
       creampup_heal_1: 5730759796148886336
       creampup_heal_2: 2110592624403310062
       creampup_heal_3: 5320165218492882292
+      creampup_heal_4: -1658279316
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

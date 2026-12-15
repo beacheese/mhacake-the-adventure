@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Bitter Beetle (spec §7): HP 3, a stationary turret. While Creampup is in range it turns to face
+    /// Bitter Beetle (spec §7): HP 5, a stationary turret. While Creampup is in range it turns to face
     /// him, glows (the telegraph), then fires a coffee bean straight at him, about every 2.6 s (a slow bean).
     /// Teaches dashing through bullets (the dash is invincible).
     /// </summary>

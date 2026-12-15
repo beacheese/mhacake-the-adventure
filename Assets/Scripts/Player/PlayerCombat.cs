@@ -27,6 +27,7 @@ namespace CakeDog
         float recoveryUntil;       // no new punch before this
         float comboOpenUntil;      // hit 2 may start before this (set when hit 1 ends)
         bool hitLanded;            // this swing has connected at least once
+        bool punchChecked;         // the hitbox has been tested at least once this swing
         readonly HashSet<IDamageable> hitThisSwing = new HashSet<IDamageable>();
 
         // Input buffering (a press just before the swing ends still counts).
@@ -124,6 +125,7 @@ namespace CakeDog
             swingEndsAt = Time.time + duration;
             hitLanded = false;
             hitThisSwing.Clear();
+            punchChecked = false;
             punchPressedAt = -10f;
 
             if (next == Swing.Pogo) controller.BeginAction(PlayerState.AttackDown, duration);
@@ -147,10 +149,13 @@ namespace CakeDog
             float t = Time.time - swingStartedAt;
             if (swing == Swing.Pogo)
             {
-                if (t >= tuning.punchActiveFrom) DoPogoHit();
+                if (t >= tuning.pogoActiveFrom) DoPogoHit();
             }
-            else if (t >= tuning.punchActiveFrom && t <= tuning.punchActiveTo)
+            else if (t >= tuning.punchActiveFrom && (t <= tuning.punchActiveTo || !punchChecked))
             {
+                // The live window is only frame 4 (about 33 ms); at a low frame rate one Update can step
+                // over it, so the box is always tested at least once after it opens.
+                punchChecked = true;
                 DoPunchHit();
             }
 

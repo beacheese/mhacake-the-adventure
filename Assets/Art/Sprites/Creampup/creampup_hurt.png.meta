@@ -139,28 +139,6 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: creampup_hurt_1
-      rect:
-        serializedVersion: 2
-        x: 128
-        y: 0
-        width: 128
-        height: 128
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e5dc265bcf5a022b0800000000000000
-      internalID: -5611302630910145186
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -176,7 +154,6 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       creampup_hurt_0: 3401470598377601065
-      creampup_hurt_1: -5611302630910145186
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

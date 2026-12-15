@@ -211,6 +211,50 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: creampup_yay_4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dd1944d10c70514d9ffb12d1df92d63
+      internalID: -1601584195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: creampup_yay_5
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1181580c7bf1abb4480f69a265561e26
+      internalID: 2065793144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -229,6 +273,8 @@ TextureImporter:
       creampup_yay_1: -2515700135714646730
       creampup_yay_2: -4543381655879085880
       creampup_yay_3: 7585287996743450764
+      creampup_yay_4: -1601584195
+      creampup_yay_5: 2065793144
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

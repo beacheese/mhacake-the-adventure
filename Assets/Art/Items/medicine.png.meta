@@ -1,19 +1,10 @@
 fileFormatVersion: 2
-guid: 398d1f27a5f509946927f87bf65302a0
+guid: 0c3db0bee00acc644afc758b715e4a56
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1261901313983487435
-    second: ant_walk_0
-  - first:
-      213: 5739058514350971680
-    second: ant_walk_1
-  - first:
-      213: -1825293971326057607
-    second: ant_walk_2
-  - first:
-      213: -997951341324955895
-    second: ant_walk_3
+      213: 2619156217251398772
+    second: medicine_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -55,10 +46,10 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
-  alignment: 0
+  alignment: 9
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 128
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
@@ -124,89 +115,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: ant_walk_0
+      name: medicine_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 128
-        height: 128
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
+        x: 35
+        y: 10
+        width: 58
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5326a66d073dc7ee0800000000000000
-      internalID: -1261901313983487435
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ant_walk_1
-      rect:
-        serializedVersion: 2
-        x: 128
-        y: 0
-        width: 128
-        height: 128
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 02b121ddf4b35af40800000000000000
-      internalID: 5739058514350971680
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ant_walk_2
-      rect:
-        serializedVersion: 2
-        x: 256
-        y: 0
-        width: 128
-        height: 128
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 973c27ccdc04ba6e0800000000000000
-      internalID: -1825293971326057607
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ant_walk_3
-      rect:
-        serializedVersion: 2
-        x: 384
-        y: 0
-        width: 128
-        height: 128
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 90f833dda809622f0800000000000000
-      internalID: -997951341324955895
+      spriteID: 4748684e3bc195420800000000000000
+      internalID: 2619156217251398772
       vertices: []
       indices: 
       edges: []
@@ -215,7 +140,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 14be99a4e9f63d347a6cb54c63caf083
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -225,10 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      ant_walk_0: -1261901313983487435
-      ant_walk_1: 5739058514350971680
-      ant_walk_2: -1825293971326057607
-      ant_walk_3: -997951341324955895
+      medicine_0: 2619156217251398772
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

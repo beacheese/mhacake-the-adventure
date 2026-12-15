@@ -21,7 +21,7 @@ Based on the latest `GAME_SPEC.md` (CSC265 final). Section numbers (§) refer to
 | **1a** | `Tools > Cake Dog > Build All` (project setup, layers, placeholder art, sprite import, animators, asset catalog, animation-preview test scene), managers, input. **Stop here for your test.** | Run Build All; open the preview scene and step through all 14 Creampup animations; check the timer, F3 overlay and fade |
 | **1b** | Creampup movement and climb, Pixel Perfect Camera follow with level bounds, all animation states, ASCII test room. **Stop here for your test.** | Move, jump, dash and climb in the test room |
 | 2 | Punch, pogo, shoot, sugar, medicine flasks, hurt and death, campfires (light, rest, refill, save, enemy respawn), Defeat Screen and retry, HUD, training dummy | Rest, die, retry; confirm state is restored and the dummy respawns |
-| 3 | **3a** (stop for your test): 45° slopes, ant, bee, beetle in the test room. **3b part 1** (stop for your check): **HD art switch** in the test room (camera, import settings, real tiles, 22.5° slopes, prefabs with real art, Tile Palette, HUD icons, Meadow deco and backgrounds; see "Art pipeline switch" below). **3b part 2** (steps 2a, 2b, 2c; stop after each): **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty, background); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Part 1: the art checklist below. Part 2: play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
+| 3 | **3a** (stop for your test): 45° slopes, snail, bee, beetle in the test room. **3b part 1** (stop for your check): **HD art switch** in the test room (camera, import settings, real tiles, 22.5° slopes, prefabs with real art, Tile Palette, HUD icons, Meadow deco and backgrounds; see "Art pipeline switch" below). **3b part 2** (steps 2a, 2b, 2c; stop after each): **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty, background); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Part 1: the art checklist below. Part 2: play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
 | 4 | In steps 4a to 4d, stop after each (see "Milestone 4" below). Chocolate Cave and Castle Approach zones, hazards, bounce pads, melting platforms, ropes, rat guard, 2 one-way shortcuts, castle door; the **Castle Hall** scene with the Gummy Bear | Climb the whole Outdoor map; one-button test on the elite |
 | 5 | Uncle Scoop and the shop in the Castle Hall, the **Boss Room** scene, King Cheddar; then Uncle Scoop's pity stock | Both phases, stagger, heal windows; each pity tier using a debug key for boss deaths |
 | 6 | Main menu (Continue, New Game, How to Play, Quit), pause, **save to disk (§15)**, 3 cutscenes, Win Screen, transitions, Build Settings, campfire fast travel (Outdoor and Castle Hall), Assist Mode with the "+3 boss deaths" button. **Menus, HUD and screens become real Canvas objects saved in their scenes** (see "Editable UI" below) | Full run from menu to credits; quit and Continue; travel between campfires; F9 level select; open each menu scene and the HUD prefab in the editor without pressing Play |
@@ -80,7 +80,7 @@ Assets/
     Player/     PlayerController, PlayerStateMachine, PlayerStates, PlayerMotor,
                 PlayerCombat, PlayerHealth, Hitbox, BarkWave, JellyBomb,
                 MeteorSprinkle, CreamShield
-    Enemies/    EnemyBase, SoldierAnt, MercenaryBee, BitterBeetle, RatGuard,
+    Enemies/    EnemyBase, SoldierSnail, MercenaryBee, BitterBeetle, RatGuard,
                 CoffeeBean, DropTable
     Bosses/     BossBase, GummyBear, KingCheddar, BossAttacks, CheeseWheel,
                 CheeseChunk, Shockwave, FloorMarker, ArenaController
@@ -165,7 +165,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
 | 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Creampup and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a, 2b and 2c done and tested (Dec 7)**; 3b is complete (see "Done in 3b part 2c") |
-| 4 Outdoor part 2 + Castle Hall | Plan approved (Dec 9). **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass before 4b done (Dec 13). **Rope fix for clean baked scenes coded (Dec 13), waiting for your test** (see "Baked scenes open clean" at the end). 4b planned (layout given in chat), not started; it waits for your go |
+| 4 Outdoor part 2 + Castle Hall | Plan approved (Dec 9). **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass before 4b done (Dec 13). **Rope fix for clean baked scenes coded (Dec 13), waiting for your test** (see "Baked scenes open clean"). **Art and enemy changes before 4b coded (Dec 15), waiting for your test** (see "Before 4b" at the end). 4b planned (layout given in chat), not started; it waits for your go |
 | 5 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -214,19 +214,19 @@ The team replaced pixel art with **soft pastel HD low-poly art** and produced re
    - Campfire: unlit, ignite (once, 12 fps), lit loop (10 fps), pulsing glow child at (0, 2.03); collider from `OBJECTS.md`.
    - Sign with its text.
    - Crumb, golden cherry and medicine pickups with the `ITEMS.md` sprites, `PickupBob` and glow tints (no glow on crumbs).
-   - Ant, bee, beetle.
+   - Snail, bee, beetle.
    - All 14 Meadow deco pieces (`DecoSway` on flowers and grass).
    - A `BG_Meadow` parallax group.
    - The test room spawns these same prefabs.
 6. **Sorting:** one table (spec §2a). Tilemaps 0 (ladder tilemap −1, behind the wafer), pickups +2 (glow +1), Creampup and enemies +3 (were +10 and +5).
 7. **HUD:** heart, flask and sugar-cube icons, crumb and cherry icons. The canvas reference is 640×360, so the doc's 48/48/32 px become 24/24/16.
 8. **FX:** one-shot sparkles use `fx_sparkle_strip`; particle bursts use the white `fx_sparkle` (tinted).
-9. **Test room content:** a 22.5° section (hill, valley, 22.5° joining 45°, an ant patrolling it), a sign, Meadow deco from `@deco` lines in the map header, the Meadow backgrounds.
+9. **Test room content:** a 22.5° section (hill, valley, 22.5° joining 45°, a snail patrolling it), a sign, Meadow deco from `@deco` lines in the map header, the Meadow backgrounds.
 
 **Part 1 check:**
 - Smooth picture with no jitter; parallax scrolls and wraps.
 - No seams at tile edges, corners and slope feet.
-- On 22.5° slopes: walk, stand still, dash, run down; the ant turns only at real walls and ledges.
+- On 22.5° slopes: walk, stand still, dash, run down; the snail turns only at real walls and ledges.
 - One-way wafer and ladder line up with their art.
 - The campfire lights up (ignite, then lit loop, glow).
 - Pickups bob and glow; flowers and grass sway.
@@ -245,8 +245,8 @@ The team replaced pixel art with **soft pastel HD low-poly art** and produced re
 - `levels/outdoor.txt`: Cookie Meadow, 200 x 34. It holds only the Meadow rows for now; the Cave and Approach rows and `@zone` lines are added above them in Milestone 4 (y counts from the bottom, so the Meadow doesn't move). This replaces the earlier "solid rock" placeholder idea.
 - Pits: `Pit` prefab (`@pit` in drafts), 1 heart and back to the last safe ground; no extra heart if a hit just knocked him in.
 - `campfires.json` and `signs.json`: `outdoor` and `castle_hall` names, with a `zone` per entry.
-- Fixed: all enemy prefabs had 2 HP and 3 crumbs. Now ant 2 HP / 3, bee 2 / 4, beetle 3 / 5.
-- Meadow content: 12 ants, 6 bees, 45 crumb pickups (about 150 crumbs in all), 2 golden cherries, 1 medicine, 2 candles, 10 signs.
+- Fixed: all enemy prefabs had 2 HP and 3 crumbs. Now snail 2 HP / 3, bee 2 / 4, beetle 3 / 5.
+- Meadow content: 12 snails, 6 bees, 45 crumb pickups (about 150 crumbs in all), 2 golden cherries, 1 medicine, 2 candles, 10 signs.
 
 Done early (during part 1):
 
@@ -268,7 +268,7 @@ Done early (during part 1):
 - **New runtime pieces:** `SortOrder` (the one table), `SpriteStripPlayer`, `Fx` (sparkle strip + tinted particle burst), `TutorialSign` + `signs.json` (test room sign and the nine Meadow tutorial texts for part 2), `AssetCatalog` prefab and sprite lookups.
 - **HUD:** heart, sugar-cube and flask icons, crumb and cherry icons with numbers, and a sign text box.
 - **Art scripts:** fixed as listed in the review table above.
-- **Test room:** 161 tiles wide; a 22.5° section past the old right wall (ramp, hill, valley, 22.5° joining 45°, two ants), a sign by the first candle, 15 `@deco` lines.
+- **Test room:** 161 tiles wide; a 22.5° section past the old right wall (ramp, hill, valley, 22.5° joining 45°, two snails), a sign by the first candle, 15 `@deco` lines.
 - Both assemblies were compiled outside the editor with Unity's own Roslyn compiler: no errors, no warnings. Not yet run inside Unity.
 
 **Choices made while coding (say if you want any changed)**
@@ -369,13 +369,13 @@ Done early (during part 1):
 - Creampup on slopes: same speed up and down along the surface, no sliding, snaps down when running down, dash follows the slope. The sprite and animator moved to a `Visual` child that is lowered onto the slope (the physics box rests on its uphill corner).
 - `GroundProbe` (shared ground, wall and pink-platform checks).
 - `EnemyBase`: hit flash (`Shaders/SpriteFlash.shader`, referenced from the asset catalog), telegraph glow, contact damage, crumbs that fly to Creampup, respawn on rest, aggro for rest blocking and fight music.
-- Soldier Ant, Mercenary Bee, Bitter Beetle and `CoffeeBean`; `EnemyFactory` builds them (and will build the 3b prefabs).
+- Soldier Snail, Mercenary Bee, Bitter Beetle and `CoffeeBean`; `EnemyFactory` builds them (and will build the 3b prefabs).
 - `DifficultyConfig` + `difficulty.json` (meadow, cave, approach, castle_hall); `FightMusic` watcher.
-- Test room widened to 125 tiles: slope section (hill, valley, slope into a wall, slope ending at a drop, pink platform beside a slope), two ants, a bee and a beetle.
+- Test room widened to 125 tiles: slope section (hill, valley, slope into a wall, slope ending at a drop, pink platform beside a slope), two snails, a bee and a beetle.
 
 **3a feedback applied**
 - Slopes approved as they are.
-- **Knockback on punch, normal enemies only** (second round; tested OK): first every hit (punch, bark, bomb) shoved every enemy, but the bark killed enemies before you could see it, so now a punch shoves a normal enemy about 0.8 tiles away from Creampup over 0.15 s (ants and beetles slide along the ground and stop at ledges and walls; bees drift up and away, then fly back). Bark, bombs and pogo don't shove. Elite enemies and bosses will have `punchKnockback` off. After any hit the enemy can't hurt by touch for 0.4 s. Tunable per enemy: `punchKnockback`, `knockbackDistance`, `knockbackTime`, `touchGraceAfterHit`.
+- **Knockback on punch, normal enemies only** (second round; tested OK): first every hit (punch, bark, bomb) shoved every enemy, but the bark killed enemies before you could see it, so now a punch shoves a normal enemy about 0.8 tiles away from Creampup over 0.15 s (snails and beetles slide along the ground and stop at ledges and walls; bees drift up and away, then fly back). Bark, bombs and pogo don't shove. Elite enemies and bosses will have `punchKnockback` off. After any hit the enemy can't hurt by touch for 0.4 s. Tunable per enemy: `punchKnockback`, `knockbackDistance`, `knockbackTime`, `touchGraceAfterHit`.
 - **Slower beetle:** a shot about every 2.6 s (was 2 s) and a slower bean (65 px/s, was 90). Fields `shotInterval` and `beanSpeedPx`.
 
 **What changes from the old plan.** Levels are no longer built from ASCII every time you press Play. A draft is **baked once** into a real scene (painted Tilemaps + prefab instances), and from then on the team edits that scene in Unity with the Tile Palette and the prefabs. That means:
@@ -396,7 +396,7 @@ Done early (during part 1):
 *3a — in the test room. **Stop here for your test** before slopes are used in the Outdoor map.*
 1. **Slopes:** 45° slope tiles, Creampup on slopes, and a slope section in the test room (details below).
 2. Shared enemy pieces: `EnemyBase`, `GroundProbe` (ground check aware of pink platforms and slopes, shared with Creampup), hit-flash shader, crumb drops, `DifficultyConfig`.
-3. Soldier Ant (including walking over the test-room slopes), Mercenary Bee, Bitter Beetle (+ `CoffeeBean`), tried in the test room (`a`, `b`, `t`).
+3. Soldier Snail (including walking over the test-room slopes), Mercenary Bee, Bitter Beetle (+ `CoffeeBean`), tried in the test room (`a`, `b`, `t`).
 
 *3b — prefabs, baking and Cookie Meadow, after your OK on 3a.*
 
@@ -413,11 +413,11 @@ Done early (during part 1):
   - Grounded on a slope counts for jumping, the double-jump refill and coyote time, like flat ground.
   - Dash follows the slope surface up or down.
   - Edge cases checked: slope meeting a flat floor at the top and bottom, a slope ending at a ledge, a slope ending at a wall, and a pink platform next to a slope.
-- **Ants:** walk along slopes; they turn only at real walls (a surface steeper than 45°) and real ledges (no ground within one tile down ahead, measured along the slope).
-- **Test room:** a new slope section — a hill (up, flat top, down), a valley (down then up), a long slope down into a wall, a slope ending at a ledge, and a slope with an ant patrolling over it. I'll widen the room to fit rather than squeeze it into the existing part.
+- **Snails:** walk along slopes; they turn only at real walls (a surface steeper than 45°) and real ledges (no ground within one tile down ahead, measured along the slope).
+- **Test room:** a new slope section — a hill (up, flat top, down), a valley (down then up), a long slope down into a wall, a slope ending at a ledge, and a slope with a snail patrolling over it. I'll widen the room to fit rather than squeeze it into the existing part.
 
 **New and changed files**
-- `Scripts/Enemies/`: `EnemyBase`, `SoldierAnt`, `MercenaryBee`, `BitterBeetle`, `CoffeeBean`, `DropTable`.
+- `Scripts/Enemies/`: `EnemyBase`, `SoldierSnail`, `MercenaryBee`, `BitterBeetle`, `CoffeeBean`, `DropTable`.
 - `Scripts/Level/`: `LevelRuntime`, `PlayerStart`, `CameraBounds`, `ZoneTrigger`, `DifficultyConfig`, `GroundProbe`, `TutorialSign`, `Hazard` (pits); `LevelBootstrap` handles both baked scenes and the ASCII test room.
 - `Shaders/SpriteFlash.shader`: unlit sprite shader with a "flash to white" amount (a plain text file, not a Unity YAML asset).
 - Editor: `PrefabGenerator` (entity prefabs into `Assets/Prefabs/`), `PaletteGenerator` (Tile Palette with every tile), `LevelBaker` (menu `Bake ASCII Level to Scene`). `SceneGenerator` creates `Outdoor`, `CastleHall` and `BossRoom` **only if they don't exist** and never overwrites them; it also switches Build Settings to the new scene names.
@@ -430,13 +430,13 @@ Done early (during part 1):
 
 | | HP | Behaviour | Telegraph (Meadow) | Crumbs |
 |---|---|---|---|---|
-| Soldier Ant | 2 | Patrols, turns at walls and ledges (and pink-platform edges), contact damage 1 | none (contact only) | 3 |
+| Soldier Snail | 3 | Patrols, turns at walls and ledges (and pink-platform edges), contact damage 1. Counter-attacks when hit and still alive: faces Creampup, wind-up, 1.5-tile headbutt, 0.5 s recovery, 1.5 s cooldown (changed before 4b) | zone telegraph (wind-up, only after a hit) | 3 |
 | Mercenary Bee | 2 | Sine-wave hover around its spawn; when Creampup is near, flashes and swoops at where he was, then flies back | 0.5 s flash | 4 |
-| Bitter Beetle | 3 | Stationary turret; when Creampup is in range, glows, then fires a slow coffee bean straight at him about every 2.6 s | 0.45 s glow (Cave) | 5 |
+| Bitter Beetle | 5 | Stationary turret; when Creampup is in range, glows, then fires a slow coffee bean straight at him about every 2.6 s | 0.45 s glow (Cave) | 6 |
 
 - All enemies: white hit-flash, small knockback on a punch (normal enemies only; not elites or bosses), a puff on death, crumbs pop out and fly to Creampup. Contact damage 1.
 - Aggro: aggroed while Creampup is within ~6 tiles and it is attacking or chasing. Aggroed or within 8 tiles blocks resting (already built). Two or more aggroed enemies switch on the fight-music layer, silent until Milestone 7.
-- Beetles are built and tested now but first placed in the Chocolate Cave (Milestone 4); the Meadow has only ants and bees.
+- Beetles are built and tested now but first placed in the Chocolate Cave (Milestone 4); the Meadow has only snails and bees.
 
 **Zones and `difficulty.json`.** Keys `meadow` (speed and attack rate ×0.8, telegraph 0.5 s), `cave` (×0.9, 0.45 s), `approach` (×1.0, 0.4 s), `castle_hall` (×1.0, 0.4 s). An enemy uses the values of the zone it was placed in. Entering a zone for the first time shows its title card for ~2 s ("COOKIE MEADOW") and switches the ambient loop; the zones already seen are remembered for the rest of the run.
 
@@ -448,9 +448,9 @@ Done early (during part 1):
   - The main path always leads up. These rectangles go into the `@zone` header now; the Cave and Approach are carved in Milestone 4. If the Approach turns out too long for its ~3 min target, the door moves to the top-right and the double-back is dropped.
 - Meadow, in order:
   1. *Picnic Blanket* at the start. Signs: move, jump and double jump. A short tutorial ladder.
-  2. Punch section: single ants on flat ground, then an ant in a dip for the auto-pogo sign.
+  2. Punch section: single snails on flat ground, then a snail in a dip for the auto-pogo sign.
   3. *Lollipop Grove*. Signs: shoot, medicine. First bees, one at a time; the Meadow's medicine pickup.
-  4. Dash and climb: small pits to dash across, a taller ladder, an ant over a gap as a pogo stepping stone. Sign: dash, climb.
+  4. Dash and climb: small pits to dash across, a taller ladder, a snail over a gap as a pogo stepping stone. Sign: dash, climb.
   5. Sign: campfire resting (next to Lollipop Grove, so it can be tried at once).
   6. The climb up into the cliff, where the Cave entrance will be (blocked until Milestone 4).
 - Golden cherries: 2 of the Outdoor's 4, each in a side branch. Medicine pickups: 1 of the Outdoor's 3.
@@ -464,9 +464,9 @@ Done early (during part 1):
 - **Forgiving defaults:** generous telegraphs, bees swoop at where Creampup *was*, and enemies over pits are placed so a missed pogo lands on ground.
 
 **How Milestone 3 will be tested**
-- **3a, test room slopes:** stand still on a slope (no slide); walk up and down (same speed); run down without bouncing, including off the top corner; jump and coyote-jump from a slope; dash up and down a slope; slope into a wall and off a ledge; the ant walks over the hill and turns only at the wall and ledge.
+- **3a, test room slopes:** stand still on a slope (no slide); walk up and down (same speed); run down without bouncing, including off the top corner; jump and coyote-jump from a slope; dash up and down a slope; slope into a wall and off a ledge; the snail walks over the hill and turns only at the wall and ledge.
 - **3a, test room enemies:** each enemy alone (hit, flash, knockback, death, crumbs, telegraph); resting is blocked near them; dummies still work.
-- **3b, editor:** Build All makes the prefabs and the Tile Palette and never touches an existing Outdoor scene; Bake → Cookie Meadow fills the scene; paint a few tiles (solid, slope, pink platform, ladder) and drag in an ant and a campfire, then press Play: they all work.
+- **3b, editor:** Build All makes the prefabs and the Tile Palette and never touches an existing Outdoor scene; Bake → Cookie Meadow fills the scene; paint a few tiles (solid, slope, pink platform, ladder) and drag in a snail and a campfire, then press Play: they all work.
 - **3b, Cookie Meadow:** play it start to the cliff with F3 on; report the time (target ~5 min) and crumbs (target ~150); the title card shows once; rest is blocked near enemies; dying sends you to the last candle with pickups as they were at that rest.
 
 ## Milestone 4: Outdoor part 2 + Castle Hall (planned Dec 8, waiting for your OK)
@@ -498,7 +498,7 @@ Four steps, **with a stop for your test after each**. All numbers are starting v
 | Melting platform | `I` | Starts melting when stood on, gone after 1.2 s (4 art stages), returns after 3 s, never while Creampup is in the way |
 | Rope | `\|` (new) | Climbs like a ladder, with rope art. `H` stays the candy-cane ladder |
 | Hanging rope / shortcut | `@rope x y length [closed]` header line | A prefab, resizable in the Inspector. `closed` = coiled at the top; press E up there to drop it |
-| Rat guard | `r` | HP 4, walks toward Creampup, shield blocks frontal punches and bark. Lunges after a telegraph. Takes about 0.6 s to turn around, so there is time to hit its back. Pogo always works. Drops 7 crumbs |
+| Rat guard | `r` | HP 5, walks toward Creampup, shield blocks frontal punches and bark. Lunges after a telegraph. Takes about 0.6 s to turn around, so there is time to hit its back. Pogo always works. Drops 7 crumbs |
 
 - Rivers and spikes are painted on a `Hazard` tilemap; their trigger areas are built on Play, so hand-painted ones work.
 - "Safe ground" excludes melting platforms, jelly pads and spots next to spikes, so Creampup is never put back into trouble.
@@ -513,7 +513,7 @@ Four steps, **with a stop for your test after each**. All numbers are starting v
 - Route runs right to left: rope up from the Meadow → jelly pads taught over safe floor → river with ropes → first beetles → ***Jelly Falls*** (near x 95, above Lollipop Grove) → melting platforms over the river → exit shaft up on the left.
 - **Shortcut 1:** a closed rope beside Jelly Falls drops down to Lollipop Grove.
 - The shaft that shortcut 2 comes down is carved now, so 4c doesn't re-bake the Cave.
-- Content: ants, bees, beetles at Cave difficulty; about 120 crumbs; 1 golden cherry in a side branch; 1 medicine.
+- Content: snails, bees, beetles at Cave difficulty; about 120 crumbs; 1 golden cherry in a side branch; 1 medicine.
 - No Cave deco (not drawn). I check the dark background against the ground and Creampup.
 
 **Test:** bake Cave only, confirm the Meadow is unchanged, play from the Meadow ledge to the exit, report time and crumbs.
@@ -556,7 +556,7 @@ Four steps, **with a stop for your test after each**. All numbers are starting v
 - **Jelly pad** (`J`, `BouncePad`): solid 0.85 × 0.62 block. Landing on it launches Creampup 7 tiles up and gives back the double jump and air dash; a jump pressed while landing is used up so it can't shrink the bounce.
 - **Melting platform** (`I`, `MeltingPlatform`): a one-way strip at the top of its cell. Melts through 4 stages in 1.2 s once Creampup stands on it, returns after 3 s, waits while he is in its cell.
 - **Ropes:** `|` rope tiles on the Ladder tilemap (same climb code). `HangingRope` prefab and `@rope x y length [closed]` lines. Climbing to the top of a rope with nothing to stand on hops Creampup onto the ledge beside it. Closed ropes open with E from the top and are stored in `PersistentProgress.openedShortcuts` (kept after death).
-- **Rat guard** (`r`, `RatGuard`): HP 4, 7 crumbs. Patrol, chase, 0.6 s turn, telegraph (zone value + 0.15 s), 1.8-tile lunge with a spear box, 0.8 s recovery. Front punches and barks are blocked (`EnemyBase.Blocks`, `HitResult.Blocked`) and push Creampup back; pogo is never blocked. A placeholder shield child shows the shield side until the real art exists.
+- **Rat guard** (`r`, `RatGuard`): HP 4, 7 crumbs (HP 5 since the changes before 4b). Patrol, chase, 0.6 s turn, telegraph (zone value + 0.15 s), 1.8-tile lunge with a spear box, 0.8 s recovery. Front punches and barks are blocked (`EnemyBase.Blocks`, `HitResult.Blocked`) and push Creampup back; pogo is never blocked. A placeholder shield child shows the shield side until the real art exists.
 - **Test room:** 241 tiles wide; new section x 160–240 (Hazard Candle, sign, cave and approach zones, two `@rope` lines). `campfires.json` and `signs.json` updated (the new sign comes first in reading order).
 - Files: new `UnsafeGround`, `BouncePad`, `MeltingPlatform`, `HangingRope`, `RatGuard`; changed `PlayerController`, `PlayerHealth`, `EnemyBase`, `EnemyFactory`, `LevelLoader`, `LevelRuntime`, `SortOrder`, `PersistentProgress`, `LevelBaker`, `LevelBakerZones`, `PrefabGenerator`, `TileGenerator`.
 - **Plan changes:** no `Hazard` component (the runtime strips plus the check in `PlayerHealth` cover it). Melting platforms became one-way strips rather than solid blocks, because the art is a thin wafer at the top of the cell.
@@ -583,3 +583,15 @@ Four steps, **with a stop for your test after each**. All numbers are starting v
 - **Fix:** `LevelBaker.PlaceRopes` calls `HangingRope.RedrawInEditor()` right after setting the fields and records the prefab overrides of the rope and its children before the save. The Outdoor zone bake uses the same `PlaceRopes`, so the 4b ropes are covered.
 - **Also:** the rope's layout setters (transforms, middle sprite, climb box) only assign when a value really changes, so the delayed redraw on open is a no-op and leaves the scene clean.
 - `m_AllTileFlags` 0 → 1 is Unity's own tilemap re-serialization; left alone.
+
+### Before 4b: art and enemy changes (your list, Dec 15; compiled outside Unity with no errors or warnings, waiting for your test)
+1. **Rename Soldier Ant → Soldier Snail** everywhere, like the Creampup rename: `SoldierSnail.cs` and `Prefabs/Enemies/SoldierSnail.prefab` (moved with their `.meta`, so scenes stay linked; the instance names in `Outdoor.unity` and `TestRoom.unity` were renamed in place, nothing re-baked), sprite set id `soldiersnail`, `Art/Sprites/SoldierSnail` and `Art/Animations/SoldierSnail` (strips, clips and controller moved with their `.meta`), `EnemyKind.SoldierSnail`, docs and the ASCII legend. The map character stays `a`. The placeholder `hurt` strip and clip are gone; Build All drops the controller's `hurt` state.
+2. **Snail frames:** `CharacterFrameImporter` has a per-character `flipX`; the snail source (`ArtSource/SoldierSnail/<walk|attack|die>/`) uses baseline offset 51 (feet at y = 460 on 512) and is mirrored so the strips face right. Attack is 768 px → 192 px frames.
+3. **Snail counter-attack** (`SoldierSnail`): patrol and contact damage as before. A punch, pogo or bark that leaves it alive starts a counter (when grounded and off cooldown): face Creampup → wind-up on attack frames 1-2 with the telegraph glow for the zone telegraph → 1.5-tile headbutt on frames 3-4 (0.25 s at speed 1, slower zones stretch it; stops at walls and ledges) with its own head box that hurts even during the touch grace → 0.5 s recovery → 1.5 s cooldown. Hits during the counter still damage it but don't shove or stop it. Frames are held with the new `EnemyBase.ShowFrame` (animator speed 0). Tunable on the prefab: `lungeDistance`, `lungeTime`, `recoverTime`, `counterCooldown`, `headbuttDamage`.
+4. **HP:** bee 2, snail 3, beetle 5, rat guard 5; Gummy Bear unchanged (20, splits into two 6-HP bears). **Crumbs:** snail 3 (unchanged, so the Meadow stays at 12x3 + 6x4 + 45x2 = 150), bee 4, beetle 5 → 6, rat guard 7. Cave (~120) and Approach (~80) reach ~350 by how many enemies and pickups 4b and 4c place.
+5. **Items:** the importer also turns `ArtSource/Items/<name>.png` (512 px) into `Art/Items/<name>.png` (128 px). `bullet.png` is the bark shot (static sprite, flipped to the left; the old `bark` placeholder set, strip and controller are deleted). `medicine.png` (green) is the pickup and the HUD flask (empty = the same bottle tinted plum); glow `#7ED67E`, green pickup burst. `item_medicine.png` and `hud_flask_full/empty.png` are deleted.
+6. **Punch on frame 4:** the attack clip is 6 frames at 30 fps (0.2 s); `punchHitTime` 0.18 → 0.2, the hitbox is live 0.100-0.134 s (frame 4) and is always tested at least once, so a slow frame can't skip it. Combo window and recoveries unchanged (0.3 s). The pogo keeps its old 0.04 s start through a new `pogoActiveFrom`.
+
+Follow-up (your list, same day):
+7. **Snail box** 0.75 x 0.56 → **0.85 x 0.65 tiles** (measured from the source frames: the drawn body is 0.88 wide and 0.61-0.65 tall without the antennae, centred on the pivot within 0.02 tiles). `EnemyFactory` size and the prefab box; the snail's wall and ledge checks use the new half-width (0.425). The headbutt box already reaches the drawn head (0.65 tiles forward in frame 4).
+8. **Die animations for every enemy** (`EnemyBase.Die`): on the killing hit the enemy stops ticking (AI and contact damage), all its colliders turn off (no hits, no auto-pogo, barks fly through), and its `die` clip plays in place if the controller has a `die` state; the puff and crumbs come when the clip ends (snail 11 frames at 12 fps = 0.92 s, the placeholder bee/beetle/rat clips 3 frames at 8 fps = 0.375 s). No `die` state: puff at once, as before. A rest during the animation finishes it first (puff and crumbs), then respawns with colliders on.

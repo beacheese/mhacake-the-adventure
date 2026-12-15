@@ -21,6 +21,8 @@ namespace CakeDog
 
         static readonly Color Cream = new Color(1f, 0.97f, 0.9f);
         static readonly Color SugarWarning = new Color(1f, 0.45f, 0.45f);
+        // An empty flask is the medicine bottle darkened, in the empty-heart plum (#4B3F66).
+        static readonly Color FlaskEmptyTint = new Color(0.42f, 0.36f, 0.56f, 0.8f);
 
         const float IconSize = 24f;
         const float IconStep = 26f;
@@ -28,7 +30,7 @@ namespace CakeDog
         const float SugarStep = 15f;
         const float SugarGroupGap = 6f;
 
-        Sprite heartFull, heartEmpty, flaskFull, flaskEmpty, sugarFull, sugarEmpty;
+        Sprite heartFull, heartEmpty, flaskFull, sugarFull, sugarEmpty;
 
         Canvas canvas;
         RectTransform canvasRect;
@@ -208,7 +210,10 @@ namespace CakeDog
 
             if (builtFlasks != state.medicineCapacity) BuildRow(flasks, flaskRow, "Flask", state.medicineCapacity, IconSize, IconStep, 0f, ref builtFlasks);
             for (int i = 0; i < flasks.Count; i++)
-                flasks[i].sprite = i < state.medicine ? flaskFull : flaskEmpty;
+            {
+                flasks[i].sprite = flaskFull;
+                flasks[i].color = i < state.medicine ? Color.white : FlaskEmptyTint;
+            }
 
             crumbText.text = state.crumbs.ToString();
             cherryText.text = state.goldenCherries.ToString();
@@ -220,8 +225,7 @@ namespace CakeDog
             if (catalog == null) return;
             heartFull = catalog.FindSprite("hud_heart_full");
             heartEmpty = catalog.FindSprite("hud_heart_empty");
-            flaskFull = catalog.FindSprite("hud_flask_full");
-            flaskEmpty = catalog.FindSprite("hud_flask_empty");
+            flaskFull = catalog.FindSprite("medicine"); // the same bottle as the pickup (Art/Items/medicine.png)
             sugarFull = catalog.FindSprite("hud_sugar_full");
             sugarEmpty = catalog.FindSprite("hud_sugar_empty");
             if (heartFull == null || sugarFull == null || flaskFull == null)

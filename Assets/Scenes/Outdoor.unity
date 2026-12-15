@@ -169,7 +169,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
       propertyPath: m_Name
-      value: SoldierAnt
+      value: SoldierSnail
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -549,7 +549,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
       propertyPath: m_Name
-      value: SoldierAnt
+      value: SoldierSnail
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -611,7 +611,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
       propertyPath: m_Name
-      value: SoldierAnt
+      value: SoldierSnail
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2675,7 +2675,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
       propertyPath: m_Name
-      value: SoldierAnt
+      value: SoldierSnail
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3542,7 +3542,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
       propertyPath: m_Name
-      value: SoldierAnt
+      value: SoldierSnail
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4411,7 +4411,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
       propertyPath: m_Name
-      value: SoldierAnt
+      value: SoldierSnail
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -16819,7 +16819,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
       propertyPath: m_Name
-      value: SoldierAnt
+      value: SoldierSnail
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -17286,7 +17286,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
       propertyPath: m_Name
-      value: SoldierAnt
+      value: SoldierSnail
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -17537,7 +17537,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
       propertyPath: m_Name
-      value: SoldierAnt
+      value: SoldierSnail
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -17793,7 +17793,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
       propertyPath: m_Name
-      value: SoldierAnt
+      value: SoldierSnail
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -18652,7 +18652,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
       propertyPath: m_Name
-      value: SoldierAnt
+      value: SoldierSnail
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -19024,7 +19024,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5046678820766121391, guid: b1f2ae34499387c458da5bca33d43b00, type: 3}
       propertyPath: m_Name
-      value: SoldierAnt
+      value: SoldierSnail
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 4bdd629de0fa7e049aa234780c8280e5
+guid: e895a8500ebf52944904bd83b3a7d3a3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4567469414670166626
-    second: item_medicine_0
+      213: -2346302928887187388
+    second: bullet_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: item_medicine_0
+      name: bullet_0
       rect:
         serializedVersion: 2
-        x: 31
-        y: 12
-        width: 66
-        height: 101
+        x: 29
+        y: 19
+        width: 70
+        height: 102
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 26a60efab39e26f30800000000000000
-      internalID: 4567469414670166626
+      spriteID: 448783cdae1407fd0800000000000000
+      internalID: -2346302928887187388
       vertices: []
       indices: 
       edges: []
@@ -150,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      item_medicine_0: 4567469414670166626
+      bullet_0: -2346302928887187388
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -3,8 +3,9 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// Creampup's shot. Flies straight, hits the first enemy (2 damage) or wall it meets, and fades
-    /// out after its range. Moves in FixedUpdate and checks overlaps by hand, so it needs no Rigidbody.
+    /// Creampup's shot (the bark), drawn as the cherry bullet (Art/Items/bullet.png). Flies straight,
+    /// hits the first enemy (2 damage) or wall it meets, and fades out after its range. Moves in FixedUpdate and checks
+    /// overlaps by hand, so it needs no Rigidbody.
     /// </summary>
     public class BarkWave : MonoBehaviour
     {
@@ -20,11 +21,21 @@ namespace CakeDog
 
         public static BarkWave Spawn(Vector2 position, int direction, int damage, AssetCatalog catalog)
         {
-            GameObject go = SpriteFactory.CreateAnimated("bark", "BarkWave", catalog, SortOrder.Projectiles, "fly");
+            var go = new GameObject("BarkWave");
             go.transform.position = position;
             int layer = Layers.PlayerAttack;
             if (layer >= 0) go.layer = layer;
-            go.GetComponent<SpriteRenderer>().flipX = direction < 0;
+
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = SortOrder.Projectiles;
+            renderer.sprite = catalog != null ? catalog.FindSprite("bullet") : null;
+            if (renderer.sprite == null)
+            {
+                Debug.LogWarning("BarkWave: no 'bullet' sprite in the catalog. Run Tools > Cake Dog > Build All.");
+                renderer.sprite = SpriteFactory.Box();
+                go.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
+            }
+            renderer.flipX = direction < 0;
 
             var wave = go.AddComponent<BarkWave>();
             CombatTuning tuning = Tuning.Combat;

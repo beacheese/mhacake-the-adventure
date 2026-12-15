@@ -4,7 +4,7 @@ namespace CakeDog
 {
     public enum EnemyKind
     {
-        SoldierAnt,
+        SoldierSnail,
         MercenaryBee,
         BitterBeetle,
         RatGuard
@@ -25,7 +25,7 @@ namespace CakeDog
                 case EnemyKind.MercenaryBee: return "bee";
                 case EnemyKind.BitterBeetle: return "beetle";
                 case EnemyKind.RatGuard: return "ratguard";
-                default: return "ant";
+                default: return "soldiersnail";
             }
         }
 
@@ -38,7 +38,7 @@ namespace CakeDog
                 case EnemyKind.MercenaryBee: sizePx = new Vector2(12f, 11f); break;
                 case EnemyKind.BitterBeetle: sizePx = new Vector2(14f, 10f); break;
                 case EnemyKind.RatGuard: sizePx = new Vector2(12f, 12f); break;
-                default: sizePx = new Vector2(12f, 9f); break;
+                default: sizePx = new Vector2(13.6f, 10.4f); break; // Soldier Snail: 0.85 x 0.65 tiles, its drawn body without the antennae
             }
 
             var go = new GameObject(kind.ToString());
@@ -69,7 +69,7 @@ namespace CakeDog
                 case EnemyKind.MercenaryBee: go.AddComponent<MercenaryBee>(); break;
                 case EnemyKind.BitterBeetle: go.AddComponent<BitterBeetle>(); break;
                 case EnemyKind.RatGuard: go.AddComponent<RatGuard>(); break;
-                default: go.AddComponent<SoldierAnt>(); break;
+                default: go.AddComponent<SoldierSnail>(); break;
             }
             return go;
         }

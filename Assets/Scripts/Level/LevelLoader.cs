@@ -18,7 +18,7 @@ namespace CakeDog
     ///   [[ 22.5° slope rising to the right (low cell, high cell)
     ///   ]] 22.5° slope rising to the left (high cell, low cell)
     ///   C  campfire   S  tutorial sign   $  crumb   *  golden cherry   m  medicine   (placed by the baker)
-    ///   a  soldier ant   b  mercenary bee   t  bitter beetle   r  rat guard
+    ///   a  soldier snail  b  mercenary bee   t  bitter beetle   r  rat guard
     ///   ~  chocolate river (Hazard tilemap; the top cell of each column gets the animated surface)
     ///   ^  rock-candy spikes (Hazard tilemap; turned to point away from the solid tile they sit on)
     ///   J  jelly bounce pad   I  melting platform   (prefabs, placed by the baker)
@@ -251,7 +251,7 @@ namespace CakeDog
                         case 'z':   // spiky dummy (test)
                         case '$':   // crumb
                         case '*':   // golden cherry
-                        case 'a':   // soldier ant
+                        case 'a':   // soldier snail
                         case 'b':   // mercenary bee
                         case 't':   // bitter beetle
                         case 'm':   // medicine

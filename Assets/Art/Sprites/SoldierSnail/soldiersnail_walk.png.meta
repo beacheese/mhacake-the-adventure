@@ -1,13 +1,19 @@
 fileFormatVersion: 2
-guid: 16cd336b4c78399468a8d64c42638ac6
+guid: 398d1f27a5f509946927f87bf65302a0
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5291890597691553267
-    second: ant_hurt_0
+      213: -1261901313983487435
+    second: soldiersnail_walk_0
   - first:
-      213: -3331261870809587756
-    second: ant_hurt_1
+      213: 5739058514350971680
+    second: soldiersnail_walk_1
+  - first:
+      213: -1825293971326057607
+    second: soldiersnail_walk_2
+  - first:
+      213: -997951341324955895
+    second: soldiersnail_walk_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -118,7 +124,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: ant_hurt_0
+      name: soldiersnail_walk_0
       rect:
         serializedVersion: 2
         x: 0
@@ -133,14 +139,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d0a8d5ef98d6f86b0800000000000000
-      internalID: -5291890597691553267
+      spriteID: 5326a66d073dc7ee0800000000000000
+      internalID: -1261901313983487435
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: ant_hurt_1
+      name: soldiersnail_walk_1
       rect:
         serializedVersion: 2
         x: 128
@@ -155,8 +161,52 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4df57907afaf4c1d0800000000000000
-      internalID: -3331261870809587756
+      spriteID: 02b121ddf4b35af40800000000000000
+      internalID: 5739058514350971680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldiersnail_walk_2
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 973c27ccdc04ba6e0800000000000000
+      internalID: -1825293971326057607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: soldiersnail_walk_3
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 128
+        height: 128
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90f833dda809622f0800000000000000
+      internalID: -997951341324955895
       vertices: []
       indices: 
       edges: []
@@ -165,7 +215,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 105e173dc03aa5e41acd46a8b0952ea8
+    spriteID: 14be99a4e9f63d347a6cb54c63caf083
     internalID: 0
     vertices: []
     indices: 
@@ -175,8 +225,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      ant_hurt_0: -5291890597691553267
-      ant_hurt_1: -3331261870809587756
+      soldiersnail_walk_0: -1261901313983487435
+      soldiersnail_walk_1: 5739058514350971680
+      soldiersnail_walk_2: -1825293971326057607
+      soldiersnail_walk_3: -997951341324955895
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

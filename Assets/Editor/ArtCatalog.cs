@@ -72,7 +72,7 @@ namespace CakeDog.EditorTools
                 anims = new[]
                 {
                     A("idle", 4, 6), A("walk", 4, 10), A("jump", 2, 8, false), A("fall", 2, 8),
-                    A("dash", 3, 16, false), A("attack", 4, 16, false), A("attack_down", 4, 16, false),
+                    A("dash", 3, 16, false), A("attack", 6, 30, false), A("attack_down", 4, 16, false),
                     A("shoot", 3, 14, false), A("heal", 4, 8), A("hurt", 2, 10, false),
                     A("die", 5, 8, false), A("climb", 4, 8), A("yay", 4, 8), A("rest", 4, 4),
                 }
@@ -91,9 +91,11 @@ namespace CakeDog.EditorTools
             },
             new SpriteSetSpec
             {
-                id = "ant", folder = "SoldierAnt", frameSize = 128,
-                body = C(150, 45, 30), accent = C(255, 210, 90),
-                anims = new[] { A("walk", 4, 8), A("hurt", 2, 10, false), A("die", 3, 8, false) }
+                // Drawn frames (CharacterFrameImporter): walk and die on 512 px canvases, attack on 768 px.
+                // SoldierSnail drives the attack frames itself (1-2 wind-up, 3-4 headbutt), so its fps is unused.
+                id = "soldiersnail", folder = "SoldierSnail", frameSize = 128,
+                body = C(90, 130, 50), accent = C(210, 225, 110),
+                anims = new[] { A("walk", 4, 8), A("attack", 4, 8, false), A("die", 11, 12, false) }
             },
             new SpriteSetSpec
             {
@@ -142,11 +144,6 @@ namespace CakeDog.EditorTools
             },
 
             // --- Objects (projectiles, effects). Pickups and the campfire use the real art in Art/Items and Art/Objects. ---
-            new SpriteSetSpec
-            {
-                id = "bark", folder = "Objects", isObject = true, shape = PlaceholderShape.Diamond,
-                body = C(250, 250, 255), accent = C(140, 200, 255), anims = new[] { A("fly", 3, 12) }
-            },
             new SpriteSetSpec
             {
                 id = "bean", folder = "Objects", isObject = true, shape = PlaceholderShape.Circle,

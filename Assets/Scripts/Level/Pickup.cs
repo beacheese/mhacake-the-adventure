@@ -102,7 +102,7 @@ namespace CakeDog
                     state.NotifyChanged();
                     HUD.Popup(position, "+1 medicine", new Color(0.6f, 1f, 0.65f));
                     AudioManager.Instance?.PlaySfx("pickup_medicine");
-                    Fx.Burst(position, new Color(0.94f, 0.5f, 0.66f), 10);
+                    Fx.Burst(position, new Color(0.5f, 0.84f, 0.5f), 10);
                     break;
             }
 
