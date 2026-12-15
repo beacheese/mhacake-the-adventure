@@ -432,11 +432,14 @@ Main Menu ──New Game──> Cutscene: Intro ──> Outdoor (Easy) ──cas
 
 | Scene | Content |
 |---|---|
-| **Main Menu** | Title, Creampup idling on a dessert plate. **Continue** (only if a save exists), **New Game** (asks to confirm before overwriting a save), **How to Play** (controls), **Quit** |
+| **Main Menu** | Title "MhaCake The Adventure", Creampup idling on a dessert plate. **New Game** (asks to confirm before overwriting a save), **Continue** (greyed when there is no save), **Options**, **Quit Game** |
+| **Options** (shared by the main menu and the pause menu) | Tabs **Control** (read-only, scrollable list of every action and its keys, read from the input bindings; this is the How to Play; no rebinding), **Audio** (Master, Music, SFX, Background = ambient, as sliders), **Video** (Display Mode: Full Screen (borderless) / Windowed; Resolution), and **Back**. Settings are saved in `settings.json` (separate from the game save) and applied on start; first launch is full screen at the monitor's native resolution. Keyboard and mouse both work: W/S move, A/D change a value, Esc steps back |
 | **Defeat Screen** | Squished Creampup, "Creampup got squished!", **Retry** (from the last campfire), **Main Menu**, short defeat jingle |
 | **Win / End Screen** | Creampup and Princess Cudding playing the `yay` animation, "Thanks for playing!", **total play time**, scrolling credits (team + asset credits from `credits.json`), **Main Menu** |
 | Outdoor, Castle, Boss Room | See §6 |
-| Pause menu | Resume / Retry from last campfire / Main Menu |
+| Pause menu | Esc in a level: **Resume / Options / Quit To Menu** (asks first: progress since the last rest is lost). Not during fades, after death, or while resting |
+
+Menu colours come from Creampup: background `#FFF6DC`, panels `#EBAD5F`, tab column `#E39A53`, text `#611616`, selected item `#C24343` with white text, slider track `#CF7A45` and knob `#C24343`; rounded corners.
 
 **Continue** (main menu) loads the autosave (§15) and places Creampup resting at the last campfire.
 
@@ -504,7 +507,7 @@ After each milestone: make sure the code compiles with no Console errors, update
 3. **Enemies + Outdoor part 1** *(done; the zone was built as Cookie Meadow and becomes the Dessert Forest in 4b)* — snail, bee, beetle; **switch to the HD art pipeline (§2, §2a): camera, import settings, real tiles/objects/items/HUD/Meadow deco/backgrounds, 22.5° slopes**; Tile Palette, prefabs and **Bake ASCII Level to Scene**; zone triggers (name card, ambient, difficulty); the **Outdoor** scene with the first zone playable, tutorial signs included
 4. **Outdoor part 2 + Castle** — 4a (done): hazards, bounce pads, melting platforms, ropes, rat guard in the test room. Then: the Cookie Meadow zone renamed and re-dressed as the **Dessert Forest** (its backgrounds); the **Town** zone above it with its backgrounds, the Town shortcut and the castle gate; the **Castle** scene with three floors, floor doors and per-room camera bounds, and the Gummy Bear on floor 3
 5. **Merchant + Boss Room** — Mr. Maneki and the shop UI on Castle floor 3, the **Boss Room** scene, King Cheddar duel (two phases, punish windows, stagger, heal windows); then, once the fight works, **Mr. Maneki's pity stock** (§8)
-6. **Flow** — main menu (**Continue / New Game / How to Play / Quit**), how-to-play, pause, **save to disk (§15)**, cutscene system + 3 cutscenes, **Win / End Screen** with play time and credits, scene transitions, all scenes registered in Build Settings by the setup tool, **campfire fast travel** between the Outdoor and Castle campfires; the menus, HUD and Defeat/Win screens become **real Canvas objects saved in their scenes and prefabs** (§2, workflow rule 1)
+6. **Flow** — main menu (**New Game / Continue / Options / Quit Game**), Options (Control = how to play, Audio, Video), pause, **save to disk (§15)**, cutscene system + 3 cutscenes, **Win / End Screen** with play time and credits, scene transitions, all scenes registered in Build Settings by the setup tool, **campfire fast travel** between the Outdoor and Castle campfires; the menus, HUD and Defeat/Win screens become **real Canvas objects saved in their scenes and prefabs** (§2, workflow rule 1)
 7. **Audio** — ambient per area, SFX hooks, music system with fight-layer crossfade and boss music
 8. **Polish & verification** — hit-stop, screen shake, hit flash, particles; run the **one-button test** (§4), check the boss **feel acceptance** list (§7), report gameplay time from the timer, and make a Windows build (the Quit button only works in a build, not in the editor)
 

@@ -1,0 +1,31 @@
+{
+  "title": "MhaCake The Adventure",
+  "newGame": "New Game",
+  "continueGame": "Continue",
+  "options": "Options",
+  "quitGame": "Quit Game",
+
+  "pauseTitle": "Game Paused!",
+  "resume": "Resume",
+  "quitToMenu": "Quit To Menu",
+
+  "optionsTitle": "Options",
+  "tabControl": "Control",
+  "tabAudio": "Audio",
+  "tabVideo": "Video",
+  "back": "Back",
+
+  "masterVolume": "Master Volume",
+  "musicVolume": "Music Volume",
+  "sfxVolume": "SFX Volume",
+  "backgroundVolume": "Background Volume",
+  "displayMode": "Display Mode",
+  "resolution": "Resolution",
+  "fullScreen": "Full Screen",
+  "windowed": "Windowed",
+
+  "confirmNewGame": "Overwrite your saved game?",
+  "confirmQuitToMenu": "Quit to the main menu?\nProgress since your last rest will be lost.",
+  "yes": "Yes",
+  "no": "No"
+}

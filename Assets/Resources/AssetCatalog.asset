@@ -208,6 +208,8 @@ MonoBehaviour:
     prefab: {fileID: 7321937224945123966, guid: b612aeed1d8d65347b646ece98e4f297, type: 3}
   - name: Campfire
     prefab: {fileID: 5600517569312751875, guid: 1a955390950cd6b48ba6f8f428b3c9cf, type: 3}
+  - name: ConfirmDialog
+    prefab: {fileID: 6416805206501326708, guid: a08f62e7b61694d469fee964e92ea954, type: 3}
   - name: Crate
     prefab: {fileID: 7923016073592312673, guid: b09c02dc61643d546ad21b33d2b3280d, type: 3}
   - name: Deco_meadow_cotton_candy_bush
@@ -260,6 +262,10 @@ MonoBehaviour:
     prefab: {fileID: 5084769797594084510, guid: c7533bab6eee1164bad729afbe185956, type: 3}
   - name: MercenaryBee
     prefab: {fileID: 7744970290053298850, guid: 36eb05f123f43054ab179eda9e90b1c6, type: 3}
+  - name: OptionsScreen
+    prefab: {fileID: 4755685499720166542, guid: 0119a299771619640b1f602903a92c4b, type: 3}
+  - name: PauseMenu
+    prefab: {fileID: 7090080053624322785, guid: 8241a7e6e694fc1488008fa92ce8896a, type: 3}
   - name: Pickup_Crumb
     prefab: {fileID: 835065178957704067, guid: dd2bf31869ec2a84d9956c83fcb6c048, type: 3}
   - name: Pickup_GoldenCherry

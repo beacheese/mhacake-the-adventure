@@ -1,0 +1,17 @@
+{
+  "rows": [
+    { "action": "Move", "part": "up", "label": "Up / Climb" },
+    { "action": "Move", "part": "down", "label": "Down / Climb / Drop Through" },
+    { "action": "Move", "part": "left", "label": "Left" },
+    { "action": "Move", "part": "right", "label": "Right" },
+    { "action": "Jump", "label": "Jump (again in the air: Double Jump)" },
+    { "action": "Punch", "label": "Punch (in the air over an enemy: Pogo)" },
+    { "action": "Shoot", "label": "Shoot (costs 3 sugar)" },
+    { "action": "Dash", "label": "Dash" },
+    { "action": "Medicine", "label": "Drink Medicine" },
+    { "action": "Interact", "label": "Interact / Rest at a Campfire" },
+    { "action": "JellyBomb", "label": "Jelly Bomb (shop item)" },
+    { "action": "MeteorSprinkle", "label": "Meteor Sprinkle, hold (shop item)" },
+    { "action": "Pause", "label": "Pause" }
+  ]
+}

@@ -10,7 +10,7 @@ namespace CakeDog.EditorTools
     /// <summary>
     /// Generates the scenes and keeps Build Settings in sync: the animation preview scene, the test room
     /// (re-baked from Resources/Data/levels/testroom.txt on every run, so it shows in the editor without
-    /// pressing Play) and the Defeat Screen. More game scenes are added in later milestones and listed in
+    /// pressing Play), the Defeat Screen, and the MainMenu scene (only if missing). More game scenes are added in later milestones and listed in
     /// <see cref="GameScenes"/>.
     /// </summary>
     public static class SceneGenerator
@@ -55,6 +55,10 @@ namespace CakeDog.EditorTools
             // Game scenes (more arrive in later milestones).
             EditorUtil.EnsureFolder(GameFolder);
             CreateScene(DefeatScenePath, "DefeatScreen", root => root.AddComponent<DefeatScreen>());
+
+            // The main menu is a real Canvas made once and then edited by hand: created only if missing
+            // (Tools > Cake Dog > Regenerate Menu UI... rebuilds it after asking).
+            if (!File.Exists(EditorUtil.FullPath(MenuUIGenerator.MainMenuScenePath))) MenuUIGenerator.CreateMainMenuScene();
 
             // Put the user back where they were (the regenerated scenes are saved, so reopening shows the new version).
             if (!string.IsNullOrEmpty(previousScene) && File.Exists(EditorUtil.FullPath(previousScene)))
@@ -117,6 +121,8 @@ namespace CakeDog.EditorTools
         public static void OpenPreview() => OpenScene(PreviewScenePath);
 
         public static void OpenTestRoom() => OpenScene(TestRoomScenePath);
+
+        public static void OpenMainMenu() => OpenScene(MenuUIGenerator.MainMenuScenePath);
 
         public static void OpenOutdoor() => OpenScene(GameFolder + "/Outdoor.unity",
                                                       "Bake it with Tools > Cake Dog > Bake ASCII Level to Scene.");

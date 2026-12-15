@@ -10,11 +10,13 @@ namespace CakeDog
     /// </summary>
     public class DefeatScreen : MonoBehaviour
     {
-        const string MainMenuScene = "MainMenu";
+        const string MainMenuScene = MainMenu.SceneName;
 
         void Start()
         {
             GameTimer.ControlActive = false;
+            GameTimer.Paused = false;
+            GameInput.SetGameplayEnabled(true);
             Time.timeScale = 1f;
 
             var catalog = Resources.Load<AssetCatalog>("AssetCatalog");

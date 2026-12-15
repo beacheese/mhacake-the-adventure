@@ -45,6 +45,8 @@ namespace CakeDog.EditorTools
             new Step { name = "Tile palette", run = PaletteGenerator.Run, inputs = With("Assets/Art/Tiles") },
             new Step { name = "Animators", run = AnimatorGenerator.Run, inputs = With("Assets/Art/Sprites", "Assets/Art/Animations", "Assets/ArtSource") }, // ArtSource: stand-ins end when a folder appears
             new Step { name = "Prefabs", run = PrefabGenerator.Run, inputs = With("Assets/Art", "Assets/Prefabs") },
+            // Menu prefabs (Prefabs/UI): made once if missing, never overwritten; cheap, so it always runs.
+            new Step { name = "Menu UI", run = MenuUIGenerator.Run },
             new Step
             {
                 name = "Asset catalog", run = CatalogGenerator.Run,
@@ -54,7 +56,7 @@ namespace CakeDog.EditorTools
             {
                 name = "Scenes", run = SceneGenerator.Run,
                 inputs = With("Assets/Art", "Assets/Prefabs", "Assets/Resources", "Assets/Scenes/Dev",
-                              SceneGenerator.DefeatScenePath, "ProjectSettings/TagManager.asset")
+                              SceneGenerator.DefeatScenePath, MenuUIGenerator.MainMenuScenePath, "ProjectSettings/TagManager.asset")
             },
             new Step { name = "Font metadata", run = ProjectSetup.FixLegacyFontMetas },
         };
@@ -139,6 +141,9 @@ namespace CakeDog.EditorTools
         [MenuItem(Menu + "Open Test Room", false, 2)]
         static void OpenTestRoom() => SceneGenerator.OpenTestRoom();
 
+        [MenuItem(Menu + "Open Main Menu", false, 3)]
+        static void OpenMainMenu() => SceneGenerator.OpenMainMenu();
+
         [MenuItem(Menu + "Open Outdoor", false, 3)]
         static void OpenOutdoor() => SceneGenerator.OpenOutdoor();
 
@@ -181,6 +186,9 @@ namespace CakeDog.EditorTools
 
         [MenuItem(Menu + "Steps/Prefabs", false, 27)]
         static void StepPrefabs() => PrefabGenerator.Run();
+
+        [MenuItem(Menu + "Steps/Menu UI (missing prefabs only)", false, 27)]
+        static void StepMenuUI() => MenuUIGenerator.Run();
 
         [MenuItem(Menu + "Steps/Asset Catalog", false, 28)]
         static void StepCatalog() => CatalogGenerator.Run();

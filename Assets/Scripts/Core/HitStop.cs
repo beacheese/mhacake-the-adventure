@@ -23,7 +23,8 @@ namespace CakeDog
             active = true;
             Time.timeScale = 0f;
             yield return new WaitForSecondsRealtime(seconds);
-            Time.timeScale = 1f;
+            // The pause menu may have opened during the freeze; it restores the time scale when it closes.
+            if (!PauseMenu.IsOpen) Time.timeScale = 1f;
             active = false;
         }
     }

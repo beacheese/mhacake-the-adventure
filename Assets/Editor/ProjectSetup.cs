@@ -17,10 +17,12 @@ namespace CakeDog.EditorTools
             // Product Name is the window title in a build.
             PlayerSettings.productName = GameTitle;
 
-            // 1280x720 is the reference window: 320x180 times four.
+            // First launch: full screen (borderless) at the monitor's native resolution. The Options screen
+            // (GameSettings, settings.json) can switch to a window; 1280x720 is the window size it starts from.
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
-            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            PlayerSettings.defaultIsNativeResolution = true;
             PlayerSettings.resizableWindow = true;
 
             EditorUtil.EnsureFolder("Assets/Art/Sprites");

@@ -26,6 +26,21 @@ namespace CakeDog
 
         public static bool IsReady => map != null;
 
+        /// <summary>
+        /// Turns all gameplay actions off (pause menu) or back on. While off, every action reads as
+        /// not pressed, so nothing in the level reacts. Menus read the keyboard directly (MenuKeys).
+        /// Button actions don't fire for a key that is already held when they are turned back on.
+        /// </summary>
+        public static void SetGameplayEnabled(bool on)
+        {
+            if (map == null) return;
+            if (on) map.Enable();
+            else map.Disable();
+        }
+
+        /// <summary>The action with this name (for example "Jump"), or null. Used by the controls list.</summary>
+        public static InputAction Find(string actionName) => map?.FindAction(actionName);
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {

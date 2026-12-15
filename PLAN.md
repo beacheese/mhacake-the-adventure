@@ -166,6 +166,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
 | 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Creampup and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a, 2b and 2c done and tested (Dec 7)**; 3b is complete (see "Done in 3b part 2c") |
 | 4 Outdoor part 2 + Castle | **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass and rope clean-bake fix done (committed Dec 13 as "Fix before 4b"). Art and enemy changes before 4b (Soldier Snail, HP rebalance, cherry shot, green medicine, die animations) coded and committed (Dec 15). **Re-planned for the new world (Dec 15): Dessert Forest + Town outdoors, a 3-floor Castle** (see "Milestone 4"). Plan approved Dec 15 (river, ropes and jelly pads go to the Town). **4b part 1 (Dessert Forest re-dress) done and tested (Dec 15)** (see "Done in 4b part 1"). You moved `BG_Meadow` in the scene by hand (still plays correctly). 4b part 2: the first Town (drafted above the Forest) was baked and playtested Dec 15, then **re-planned the same day: the Town is built by hand to the right of the Forest**. Tools coded (see "4b part 2, re-planned"); **you built the Town by hand; 4b part 2 done and playtested (Dec 16)**: 4:08 for the whole Outdoor, 205 crumbs, 4/4 golden cherries, 0 deaths (see "Done in 4b part 2: the hand-built Town"). **Next: 4c (Castle floors 1-2), plan proposed, waiting for your OK.** 4c, 4d not started. The old Chocolate Cave / Castle Approach plan is dropped |
+| UI pass (Dec 16, taken early from 6) | **Step 1 coded** (main menu, Options, pause, `settings.json`), compiled outside Unity, waiting for your test. **Step 2: save to disk (§15)** so Continue works, after your test (see "UI pass" below). 4c waits behind it |
 | 5 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -764,3 +765,40 @@ Your playtest: **4:08 for the whole Outdoor**, 205 crumbs, 4/4 golden cherries, 
 - `ArtCatalog.StandIns` lists animations made from frames Creampup already has. `AnimatorGenerator` builds a stand-in state only while `ArtSource/Creampup/<replaces>/` is missing, leaves the placeholder it replaces out of the controller and deletes that clip; when the folder appears it builds the real state and deletes the stand-in clips. The Animators step now also watches `Assets/ArtSource`.
 - **Pogo** (`attack_down_standin`): attack frames 3-6 at 16 fps, once. `PlayerController.ApplyVisualPose` tilts the `Visual` child 45° down toward the facing side (-45° right, +45° left) around a point 0.5 tiles above the feet, together with the slope lowering, and sets it upright for every other animation.
 - **Rest** (`rest_standin`, `rest_standin_loop`): the heal clip once at 8 fps, then heal frames 4-5 at 2 fps, looped until he stands up. General rule in `PlayerController`: `<anim>_standin` replaces `<anim>` when it exists, and `<anim>_loop` starts once `<anim>` has played through.
+
+## UI pass (Dec 16, taken early from Milestone 6; plan approved the same day)
+From your wireframes (main menu, Options Control / Audio / Video, pause), with your changes: no "???" tab, no Audio Output, no Screen Shake / Graphic / Brightness; the Control tab is the How to Play; colours from Creampup; rounded corners, no art yet. The HUD is a later step and isn't touched. **Your change at approval:** first launch is full screen (borderless) at the monitor's native resolution.
+
+| Step | Build | Your test |
+|---|---|---|
+| **1** (coded) | Main menu, shared Options screen, pause menu, `settings.json` | README "UI pass step 1" |
+| **2** | Save to disk (§15): autosave on rest, candle lighting and level start; Continue loads it and puts Creampup resting at his last campfire; New Game asks before overwriting | Rest, quit, Continue |
+
+### Done in step 1 (compiled outside Unity with no errors or warnings)
+- **Settings** (`Core/GameSettings`): `settings.json` in `persistentDataPath` (temp file, then replace), separate from the game save. It is loaded and applied in `GameBootstrap` before the first scene.
+  - Volumes go 0–1 in tenths and feed `AudioManager` (Background = ambient).
+  - Display is Full Screen (`FullScreenWindow`) or Windowed. Resolutions are the monitor's 16:9 sizes up to the native one, with fallbacks 1280×720 / 1600×900 / 1920×1080 / 2560×1440.
+  - Display settings only apply in a build. `ProjectSetup` now sets Player Settings to borderless full screen at native resolution.
+- **Menus:**
+  - `MainMenu` (scene component).
+  - `OptionsScreen`, with the rows `SliderRow` + `SliderTrack`, `ChoiceRow` + `ClickRelay`, and `ControlsList` + `ScrollThumb`.
+  - `PauseMenu`, `ConfirmDialog`, `MenuButton` / `MenuButtonList`, `MenuKeys`, `MenuStyle` + `MenuText` (`menu.json`), and `UIAnimatorImage` (Creampup's Animator shown in a UI Image).
+  - No uGUI Selectables are used, so the EventSystem's own arrow-key navigation never moves a slider twice.
+- **Generator** (`Editor/MenuUIGenerator`):
+  - The Build All step "Menu UI" makes the rounded 9-sliced sprite and the three prefabs if missing; the scenes step makes `MainMenu.unity` if missing.
+  - "Regenerate Menu UI..." rebuilds all four after asking.
+  - New menu items: Open Main Menu, and Steps > Menu UI.
+- **Pause:**
+  - `GameInput.SetGameplayEnabled(false)` turns off every gameplay action while paused, and the menus read the keyboard directly. Nothing in the level reacts, and a key held on resume doesn't fire.
+  - `HitStop` leaves the time scale at 0 while paused.
+  - `LevelBootstrap` adds the PauseMenu prefab from the catalog when a scene has none, so no level scene was edited.
+  - `LevelBootstrap`, `MainMenu` and `DefeatScreen` switch input back on and clear the pause flags.
+
+### Choices made while coding (say if you want any changed)
+1. **Esc steps back one level** in Options (panel → tabs → close). On the Control tab, A also goes back to the tabs, since there is nothing to change there.
+2. **Hovering a tab shows it**, the same as W/S does.
+3. **Volumes save when Options closes** (and on quitting the game); display changes save at once.
+4. **Switching to Windowed at the monitor's full size** picks the next smaller resolution, so the window's title bar stays on screen.
+5. **Jelly Bomb and Meteor Sprinkle** are listed on the Control tab, marked "(shop item)".
+6. **The pause menu's title** is "Game Paused!" (the wireframe said "Game Is Pause!"). **Retry** is gone from the pause menu (spec §9 updated); Assist Mode adds its buttons in Milestone 6.
+7. **Quit To Menu** keeps the game frozen through the fade.

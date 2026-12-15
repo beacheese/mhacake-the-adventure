@@ -24,6 +24,9 @@ namespace CakeDog
             root.AddComponent<SceneFlow>();
             root.AddComponent<AudioManager>();
             root.AddComponent<DebugOverlay>();
+
+            // Options (volumes, window mode and size) from settings.json, applied before the first scene.
+            GameSettings.LoadAndApply();
         }
     }
 }

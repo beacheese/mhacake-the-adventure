@@ -58,8 +58,18 @@ namespace CakeDog
             CameraFollow follow = SetUpCamera();
             if (GetComponent<FightMusic>() == null) gameObject.AddComponent<FightMusic>();
 
+            // Coming from a paused game (Quit To Menu, then a new level) nothing may stay switched off.
+            GameTimer.Paused = false;
+            GameInput.SetGameplayEnabled(true);
+
             UIFactory.EnsureEventSystem();
             if (HUD.Instance == null) HUD.Create();
+            if (PauseMenu.Instance == null && FindAnyObjectByType<PauseMenu>() == null)
+            {
+                GameObject pausePrefab = catalog.FindPrefab("PauseMenu");
+                if (pausePrefab != null) Instantiate(pausePrefab).name = "PauseMenu";
+                else Debug.LogWarning("LevelBootstrap: no PauseMenu prefab in the catalog. Run Tools > Cake Dog > Build All.");
+            }
 
             Player = FindAnyObjectByType<PlayerController>();
             if (Player != null)

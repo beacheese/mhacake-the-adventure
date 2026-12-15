@@ -556,6 +556,37 @@ Test: open `Outdoor.unity`, run the tool (it should report the Hazard cells), sa
 3. **Rest:** rest at a candle. He drinks the whole heal animation once as he sits, then slowly alternates heal frames 4 and 5 until you get up (sideways or jump).
 4. **The swap** (optional): copy the `attack` folder in `ArtSource/Creampup` to `attack_down`, run Build All: the pogo now plays those frames upright. Delete the copy and run Build All again to get the stand-in back.
 
+## UI pass step 1: main menu, Options, pause (Dec 16)
+
+**What's new**
+- **Main menu scene:** `Scenes/MainMenu.unity`, first in Build Settings.
+- **Prefabs:** `Prefabs/UI/OptionsScreen`, `PauseMenu` and `ConfirmDialog`. PauseMenu and the main menu both hold OptionsScreen and ConfirmDialog as nested prefabs.
+- **Generated once, then yours:** Build All creates these only when they are missing and never overwrites them, so edit their layout, colours and fonts in the editor. **Tools > Cake Dog > Regenerate Menu UI...** rebuilds all four after asking, and your edits are lost.
+- **Texts:** they come from `Resources/Data/menu.json`. The Control tab's labels come from `controls.json`; its keys are read from the game's input bindings.
+- **Settings file:** `settings.json` in the save folder (`%USERPROFILE%\AppData\LocalLow\<company>\MhaCake The Adventure`). It holds the four volumes, the display mode and the resolution, and New Game never resets it. On first launch the game is **full screen (borderless) at the monitor's native resolution**.
+
+**Test**
+1. Run **Build All**, then **Tools > Cake Dog > Open Main Menu** and press Play.
+2. **Main menu:** you see the title, Creampup idling on his plate, and New Game / Continue / Options / Quit Game. Continue is greyed (there's no save until step 2).
+   - W/S and the mouse both move the red highlight. Continue is skipped.
+   - Quit Game stops Play mode (it closes the game in a build).
+3. **Options:**
+   - In the tab column, W/S switches Control / Audio / Video at once, and S past Video reaches Back. D or Enter moves into the panel.
+   - In the panel, W/S moves between rows and A/D changes the value; holding A/D repeats. On Control, W/S scrolls.
+   - Esc goes from the panel to the tabs, then from the tabs closes Options.
+   - Mouse: hover a tab, click the ← → arrows, drag a slider, use the wheel or scrollbar on Control, click Back.
+4. **Audio:** each slider is heard at once once there are audio files; until then the game is silent.
+5. **Saved settings:** change a volume, stop Play, press Play again, and open Options: the value is kept.
+6. **New Game:** loads Outdoor (straight in, no Intro cutscene yet).
+7. **Pause:** in the level, Esc opens Resume / Options / Quit To Menu.
+   - The game freezes and the F3 timer stops.
+   - Creampup doesn't react to keys, and the key that closes the menu doesn't punch, jump or interact.
+   - Esc on the menu resumes. Options there is the same screen.
+   - Quit To Menu asks first; Yes goes back to the main menu.
+   - Esc does nothing during a fade, after dying, or while resting at a candle.
+8. **Display Mode and Resolution** only change the window in a **Windows build** (File > Build Profiles > Build). In the editor they are only saved.
+   - Switching to Windowed while at the monitor's full size picks the next smaller size, so the title bar stays on screen.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -575,5 +606,6 @@ Test: open `Outdoor.unity`, run the tool (it should report the Hazard cells), sa
 - 4b part 2, first Town (drafted above the Forest): baked and playtested, then dropped for the new plan.
 - 4b part 2, the Town built by hand to the right: done and playtested (Dec 16: 4:08 for the whole Outdoor).
 - Creampup stand-ins for the pogo and rest animations (Dec 16): coded, waiting for your Build All and test.
-- **Next: 4c, Castle floors 1-2: plan proposed, waiting for your OK.**
+- UI pass step 1 (main menu, Options, pause, settings.json): coded, waiting for your Build All and test. Step 2 (save to disk, spec §15, so Continue works) comes after.
+- 4c, Castle floors 1-2: plan proposed, waiting for your OK.
 - 4d floor 3 and the Gummy Bear: not started.
