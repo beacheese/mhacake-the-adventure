@@ -17,8 +17,8 @@ Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)
 - [ ] Gameplay **> 15 minutes** for a first-time player, **excluding** loading screens and cutscenes
 - [ ] Main scenes: **Main Menu (with Quit)**, **Defeat Screen**, **Win / End Screen**
 - [ ] Cutscenes (optional — we include 3)
-- [ ] Tutorial (optional — signs in the Cookie Meadow zone)
-- [ ] **Difficulty ramps by scene:** Scene 1 Outdoor (Easy) → Scene 2 Castle Hall (Normal) → Scene 3 Boss Room (Hard) (§6)
+- [ ] Tutorial (optional — signs in the Dessert Forest zone)
+- [ ] **Difficulty ramps by scene:** Scene 1 Outdoor (Easy) → Scene 2 Castle (Normal) → Scene 3 Boss Room (Hard) (§6). Each is its own Unity scene, loaded with a transition
 - [ ] **The game must NOT be winnable by spamming a single button** (see §4)
 
 **To-do checklist**
@@ -41,16 +41,16 @@ Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)
 
 **Characters**
 - **Creampup** — the protagonist. A round vanilla-orange sponge cake puppy with floppy cream ears and a cherry on top. Goofy, Kirby-like: chases its own tail, easily distracted, brave when it counts.
-- **Princess Mochi** — a cake cat princess, Creampup's best friend. Mischievous, loves stealing the cherry off Creampup's head.
+- **Princess Cudding** — a caramel pudding cat princess (custard body, caramel sauce and caramel ears, whipped cream and a cherry on top), Creampup's best friend. Mischievous, loves stealing the cherry off Creampup's head, but gets scared when she is all alone.
 - **King Cheddar** — the boss. A pompous rat king living in the Cheesecake Castle who fences with a giant silver fork. Rats have been chased by cats all their lives, so he kidnaps the cat princess to serve her as the main dish at his coronation feast (the mouse wants to eat the cat).
-- **Uncle Scoop** — an ice-cream cart merchant who sets up shop right before the boss room.
+- **Mr. Maneki** — a lucky-cat (maneki-neko) merchant who sells his wares right before the throne-room doors. The rats think he is just a lucky-cat statue decorating the castle, so he can trade with Creampup in secret.
 
 **Plot**
-1. Creampup and Princess Mochi are having a picnic. Mochi steals Creampup's cherry and runs off; Creampup chases her, gets distracted chasing its own tail, and gets dizzy.
-2. King Cheddar's rat army throws a net over Mochi and carries her away. Only her **bell** is left behind.
-3. Creampup sniffs the bell and follows the scent up **Sugarloaf Mountain** to King Cheddar's **Cheesecake Castle** at the top: **Cookie Meadow** at the foot (snails preparing the feast) → the **Chocolate Cave** inside the cliff → the **Castle Approach** along the cliffs. Inside the castle, a hired **Gummy Bear** bodyguard guards the hall before the throne room; after beating it Creampup hears Mochi's meow behind the big doors.
+1. Creampup and Princess Cudding are having a picnic. Cudding steals the cherry off Creampup's head and runs off; Creampup chases her, gets distracted chasing its own tail, and gets dizzy.
+2. Suddenly King Cheddar's rat army throws a net over Cudding and carries her away. All that's left is the cherry she stole, dropped on the grass.
+3. Creampup puts the cherry back on its head, sniffs the **caramel drops** Cudding left on the ground, and follows the scent to King Cheddar's **Cheesecake Castle** at the top of the hill: through the **Dessert Forest** (snails gathering treats for the feast) → up through the **Town** the rats have taken over (the king's soldiers lie in wait) → the castle gate. Inside the castle Creampup climbs floor by floor; on the top floor a hired **Gummy Bear** bodyguard guards the hall before the throne room. After beating it Creampup hears Cudding's frightened meow behind the big doors.
 4. A Hollow Knight-style duel with King Cheddar, who gets furious in phase 2.
-5. Ending: Creampup frees Mochi. Mochi stares at King Cheddar... and the final shot before the end screen is Mochi chasing the king off-screen, with Creampup running behind, tongue out. Cat chases mouse again — order restored.
+5. Ending: Creampup frees Cudding. No longer alone, she isn't scared any more: Cudding stares at King Cheddar... and the final shot before the end screen is Cudding chasing the king off-screen, with Creampup running behind, tongue out. Cat chases mouse again — order restored.
 
 ---
 
@@ -80,8 +80,8 @@ Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)
 - **Tile size / units:** **1 world unit = 1 tile.** Gameplay numbers in this spec are in **game px = 1/16 tile** (e.g. walk 90 px/s ≈ 5.6 tiles/s); keep them that way in code and data. Art resolution is separate (below). Creampup ≈ 1 tile tall.
 - **Art style: soft pastel HD low-poly, NOT pixel art** (the team switched in Dec 2026). Flat triangle facets, light from the top-left, anti-aliased edges, no outlines. The art rules, file lists, sizes, pivots, colliders and sorting live in `Docs/Art/` (copied from the team's art docs): `TILESET.md`, `BACKGROUNDS.md`, `DECO.md`, `OBJECTS.md`, `ITEMS.md`. **Read the relevant doc before building prefabs, tiles or backgrounds.** Where those docs and this spec disagree, §2a below decides.
 - **UI:** TextMeshPro. **In-game text in English** (avoids Thai font asset issues). All display strings live in data files.
-- **Placeholder art:** real art now exists for tiles, Meadow deco, gameplay objects, items, HUD and backgrounds (see `Docs/Art/`). Characters, enemies, bosses, Uncle Scoop, UI panels and cutscene panels are **not drawn yet**, so the placeholder generator keeps making them. Rules:
-  - Sprite sheets live in `Assets/Art/Sprites/<Character>/` and are named `<character>_<anim>.png`: a horizontal strip of square frames at **PPU 128** — **128×128 frames** for 1-tile characters (Creampup, snails, bees, beetles, rat guard), **256×256** for the Gummy Bear, King Cheddar and Uncle Scoop. Bottom-centre pivot.
+- **Placeholder art:** real art now exists for tiles, Meadow deco, gameplay objects, items, HUD and backgrounds (see `Docs/Art/`). Creampup (most animations) and the Soldier Snail are drawn (§2a); the other enemies, bosses, Mr. Maneki, Princess Cudding, UI panels and cutscene panels are **not drawn yet**, so the placeholder generator keeps making them. Rules:
+  - Sprite sheets live in `Assets/Art/Sprites/<Character>/` and are named `<character>_<anim>.png`: a horizontal strip of square frames at **PPU 128** — **128×128 frames** for 1-tile characters (Creampup, snails, bees, beetles, rat guard), **256×256** for the Gummy Bear, King Cheddar and Mr. Maneki. Bottom-centre pivot.
   - Creampup's animations are named exactly: `idle, walk, jump, fall, dash, attack, attack_down, shoot, heal, hurt, die, climb, yay, rest`. Enemies use the subset they need.
   - Replacing a placeholder PNG with real art of the same name and frame layout must not require code changes — only re-running the setup tool. The placeholder generator never overwrites an existing file.
 - **Animation:** Unity **Animator**, generated by the setup tool: one AnimationClip per sprite strip and one AnimatorController per character, **states only, no transition graph**. The player/enemy state machines in code call `animator.Play("<anim>")` directly.
@@ -89,7 +89,7 @@ Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)
 - Code comments in English. No copyrighted assets of any kind.
 
 ### 2a. Art integration rules (decides conflicts between the art docs)
-- **Import:** every sprite **PPU 128** (128 px = 1 tile), Filter **Bilinear**, Compression **None** (or High Quality), Mip Maps **off**, Wrap **Clamp**, Generate Physics Shape **off** except tiles. **Exception — backgrounds:** the `*_hd.png` files use **PPU 64** (BACKGROUNDS.md keeps its game-px maths), and only the `_hd` files are used; the pixel-art v1 files are obsolete. The setup tool applies these settings by folder.
+- **Import:** every sprite **PPU 128** (128 px = 1 tile), Filter **Bilinear**, Compression **None** (or High Quality), Mip Maps **off**, Wrap **Clamp**, Generate Physics Shape **off** except tiles. **Exception — backgrounds:** the generated `*_hd.png` files use **PPU 64** (BACKGROUNDS.md keeps its game-px maths); the pixel-art v1 files are obsolete. The team's hand-drawn backgrounds (`Backgrounds/DessertForest/`, `Town/`, `Castle/`, 2304×1296 layers whose left and right edges tile) use **PPU 115.2** (one image = one screen, 20 × 11.25 units) and **Max Size 4096**. They replace the generated sets zone by zone (§6); the setup tool applies these settings by folder.
 - **Tiles** (`TILESET.md`): zone sheets with a **4 px extruded gutter** → slice Grid 128×128, **Offset 4×4, Padding 8×8**. Ground RuleTile = 4-neighbour mask (UP 1, RIGHT 2, DOWN 4, LEFT 8) with fill/top random variants; slope tiles, feet and hazard cells count as solid for the ground rule. Slope physics shapes are set by the setup tool from the table in `TILESET.md` (not the auto outline).
 - **Slopes:** the controller already handles 45°. The tile sheets also have **22.5°** slopes (2 cells, ASCII `[[` / `]]`). Support them too (the controller's walkable limit is ~53°, so it should mostly work); test in the test room first. Feet tiles go under the low end of each slope (the baker places them).
 - **One-way platforms:** the art is a 56 px wafer at the top of the cell; the code keeps its own thin trigger strip (not `PlatformEffector2D`, ignore that line in `TILESET.md`). Line the strip up with the visual top of the wafer.
@@ -102,7 +102,7 @@ Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)
 | −10 | back deco |
 | −8 | doors |
 | −6 | campfire glow |
-| −5 | campfire, sign, merchant cart, Uncle Scoop |
+| −5 | campfire, sign, merchant stall, Mr. Maneki |
 | 0 | tilemaps |
 | +1 | shortcut gate · pickup glow |
 | +2 | pickups |
@@ -113,12 +113,13 @@ Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)
 
 - **Readability rules** (all art follows them; keep them for new art): no outlines except hazards (a **dark outline means hazard**); **candy-cane stripes / licorice mean climbable**, nothing else uses them; **gold is reserved for the golden cherry**; art stays ≥ 40 RGB away from Creampup's colours (sponge `#EBAD5F`, shade `#E39A53`, darker shade `#CF7A45`, cream `#FEEDB6`, white `#FEFEFC`, cherry `#C24343`); "cream" elsewhere in the game is pink-lilac. Campfire flame is pink, not orange.
 - **Scripts from the art work** (namespace `CakeDog`, written outside Unity and never compiled): `ParallaxLayer.cs`, `ParallaxGroup.cs` (backgrounds; zone triggers call `ParallaxGroup.ShowOnly`), `DecoSway.cs` (deco sway), `PickupBob.cs` (pickup bob + glow pulse). Review, fix and integrate them rather than writing new ones.
-- **Not drawn yet:** deco for Cave, Approach and the castle; characters/enemies/bosses; UI panels; cutscene panels. Creampup's real art is drawn as 512 px frames in `Assets/ArtSource/Creampup/<anim>/`; Build All's frame importer lines them up and scales them to the 128 px strips (README_SETUP.md). Nothing in `ArtSource` is used at runtime.
-- **Open art issue:** BACKGROUNDS.md was tuned against the old tile colours; recheck background vs. ground contrast once both are in the scene (the dark Chocolate Cave background vs. the chocolate gate is the one to watch).
+- **Hand-drawn art pipeline:** characters, enemies and items are drawn as 512 px frames (768 px canvases where a pose needs room) in `Assets/ArtSource/<Character>/<anim>/` and `ArtSource/Items/`; Build All's frame importer lines them up and scales them down 4× to the strips/sprites (README_SETUP.md). Nothing in `ArtSource` is used at runtime.
+- **Drawn so far:** Creampup (all animations except `fall`, `attack_down`, `rest`; `walk` is due for a redraw), Soldier Snail (`walk`, `attack`, `die`), the cherry bullet and the green medicine; backgrounds for the Dessert Forest, the Town and the castle floors; a ladder (128 px, tiles vertically). Princess Cudding (cutscene/Win screen) and Mr. Maneki have first drawings. **Not drawn yet:** bee, beetle, rat guard, Gummy Bear, King Cheddar, the Boss Room background, deco for the Town and the castle, UI panels, cutscene panels.
+- **Open art issues:** recheck background vs. ground contrast once each new background is in its scene; tint the Town sky (peach/yellow, close to Creampup's cream) ~25% toward a cooler colour so Creampup reads.
 
 ### Unity workflow rules (important)
 Unity scene (`.unity`) and prefab (`.prefab`) files are YAML full of internal IDs and GUIDs. **Do not hand-write or hand-edit them.** Instead:
-1. **Build as much as possible from code at runtime** — managers and Creampup. **UI is the exception:** the main menu, Defeat and Win screens are real Canvas objects saved in their scenes, and the HUD, pause, rest/travel and shop menus are prefabs placed in each gameplay scene, so they can be seen and edited in the editor without pressing Play; scripts hold references to their UI objects and only fill them at runtime (game text still comes from data files). They are generated once by the setup tool and then edited by hand; Build All never overwrites them. Gameplay scenes are the other exception: each one is **baked once** from its ASCII draft into real Tilemaps and prefab instances (§3) and then edited by hand in Unity. On Play, a bootstrap object in the scene reads what is there (painted tiles, placed prefabs), builds the one-way platform and ladder zones from the painted tiles and spawns Creampup at the player start. The dev test room is baked the same way, but **re-baked from its ASCII map by Build All every time** (it is a dev scene nobody edits by hand, so overwriting it is fine); on Play it is read like the other scenes. Build All never overwrites Outdoor, CastleHall or BossRoom.
+1. **Build as much as possible from code at runtime** — managers and Creampup. **UI is the exception:** the main menu, Defeat and Win screens are real Canvas objects saved in their scenes, and the HUD, pause, rest/travel and shop menus are prefabs placed in each gameplay scene, so they can be seen and edited in the editor without pressing Play; scripts hold references to their UI objects and only fill them at runtime (game text still comes from data files). They are generated once by the setup tool and then edited by hand; Build All never overwrites them. Gameplay scenes are the other exception: each one is **baked once** from its ASCII draft into real Tilemaps and prefab instances (§3) and then edited by hand in Unity. On Play, a bootstrap object in the scene reads what is there (painted tiles, placed prefabs), builds the one-way platform and ladder zones from the painted tiles and spawns Creampup at the player start. The dev test room is baked the same way, but **re-baked from its ASCII map by Build All every time** (it is a dev scene nobody edits by hand, so overwriting it is fine); on Play it is read like the other scenes. Build All never overwrites Outdoor, Castle or BossRoom.
 2. **Anything that must exist as an asset** (scenes, prefabs, tile assets, animation clips/controllers, layers/tags, the Build Settings scene list) **is generated by Editor scripts** in `Assets/Editor/`, exposed as menu items such as `Tools > Cake Dog > Build All`. Tools must be **idempotent** (safe to re-run after every pull or art change).
 3. Managers (`GameState`, `SceneFlow`, `AudioManager`, `GameTimer`) are singletons created automatically with `[RuntimeInitializeOnLoadMethod]` + `DontDestroyOnLoad`, so pressing Play in any level scene works for testing.
 4. If a package is missing (Input System, TextMeshPro, 2D Tilemap, Cinemachine…), add it to `Packages/manifest.json` and tell me; Unity resolves it when the editor regains focus.
@@ -130,12 +131,12 @@ Unity scene (`.unity`) and prefab (`.prefab`) files are YAML full of internal ID
 Assets/
   Scripts/    Core/ (GameState, SceneFlow, AudioManager, GameTimer), Player/, Enemies/, Bosses/, Level/, UI/, Cutscenes/
   Editor/     setup tools (layers, placeholder art, animators, tiles, prefabs, scenes, Build Settings)
-  Scenes/     MainMenu, Outdoor, CastleHall, BossRoom, Cutscene, DefeatScreen, WinScreen   (generated; gameplay scenes are edited by hand after baking, §3)
+  Scenes/     MainMenu, Outdoor, Castle, BossRoom, Cutscene, DefeatScreen, WinScreen   (generated; gameplay scenes are edited by hand after baking, §3)
   Prefabs/    generated by setup tools
   Art/        Sprites/<Character>/, Tiles/, Backgrounds/, Deco/, Objects/, Items/, UI/Icons/, UI/HUD/
   Audio/      Ambient/, Music/, SFX/
   Resources/
-    Data/     levels/outdoor.txt, levels/castle_hall.txt, levels/boss_room.txt (first drafts), cutscenes/*.json, shop.json, signs.json, campfires.json, difficulty.json, credits.json
+    Data/     levels/outdoor.txt, levels/castle.txt, levels/boss_room.txt (first drafts), cutscenes/*.json, shop.json, signs.json, campfires.json, difficulty.json, credits.json
 ```
 
 ---
@@ -162,7 +163,7 @@ Drafts are **ASCII text maps** in `Assets/Resources/Data/levels/*.txt` (1 char =
 =  one-way platform
 H  climbable (licorice rope / candy-cane ladder)
 ^  rock-candy spikes (1 damage + respawn at last safe ground)
-~  chocolate river (same as spikes)
+~  river (chocolate / mint; same as spikes)
 J  jelly bounce pad
 I  melting ice-cream platform
 P  player start
@@ -173,7 +174,8 @@ S  tutorial sign (text from signs.json, in order of appearance)
 L  locked gate / one-way shortcut (opens from the upper side, or when the elite is defeated)
 G  gummy bear arena
 M  merchant       K  King Cheddar arena
-D  door to the next scene (castle door, throne-room doors)
+D  door to the next scene (castle gate, throne-room doors)
+F  floor door (Castle only: links to a door on another floor, set per instance)
 Z  zone trigger (name, ambient, difficulty; set per instance)
 ```
 
@@ -187,7 +189,7 @@ This is a graded requirement. Enforce it through design:
 - **Punch recoil:** every punch that connects pushes Creampup back a little (~3 px), so you can't stand inside an enemy and mash.
 - **Shoot costs sugar**, and sugar is only earned by landing punches → shots can't be spammed.
 - **Every enemy attack must be avoided with jump or dash** — contact damage plus telegraphed attacks mean standing still and punching gets you hurt.
-- **Rat Guard** (Castle Approach) blocks frontal punches and shots with a cracker shield → you must jump over it or dash behind it.
+- **Rat Guard** (Town and Castle) blocks frontal punches and shots with a cracker shield → you must jump over it or dash behind it.
 - **Elite and boss** use attacks that each have one correct answer (dash through, jump over, back off) and only open up during short punish windows (§7).
 - **Healing** (Medicine 0.8 s, limited flasks) slows Creampup down (~50% walk speed; a low jump is allowed, no double jump, attacks or dash) and is cancelled by any hit → it must be timed into safe windows.
 
@@ -234,50 +236,70 @@ A campfire is a giant birthday candle stuck in a cupcake.
 - While resting, a small menu opens: **Travel** / **Stand up** (any movement input also stands up).
 - **Can't rest while enemies are close** (any enemy within ~8 tiles or aggroed): show "You can't rest with enemies nearby".
 - **No leveling** — a campfire heals, refills, saves and lets you travel.
-- **Fast travel:** choosing **Travel** lists every campfire lit so far, grouped by level, with its name. Picking one fades out, loads that level if needed and places Creampup resting at that campfire — **arriving counts as a rest** (heal, refill, save, enemies respawn, new respawn point). Only lit campfires appear, so *Castle Gate* can only be reached by travel after walking there once. Useful for going back for missed golden cherries.
-- Campfires (names set on each campfire in the scene, defaults in `Resources/Data/campfires.json`): Outdoor — *Picnic Blanket* (start), *Lollipop Grove*, *Jelly Falls*, *Cliffside Perch*; Castle Hall — *Castle Gate*. The Boss Room has none.
+- **Fast travel:** choosing **Travel** lists every campfire lit so far, grouped by level, with its name. Picking one fades out, loads that level if needed and places Creampup resting at that campfire — **arriving counts as a rest** (heal, refill, save, enemies respawn, new respawn point). Only lit campfires appear, so a castle campfire can only be reached by travel after walking there once. Useful for going back for missed golden cherries.
+- Campfires (names set on each campfire in the scene, defaults in `Resources/Data/campfires.json`): Outdoor — *Picnic Blanket* (start), *Lollipop Grove* (Dessert Forest), *Fountain Square*, *Clock Tower* (Town, the last one before the castle gate); Castle — *Castle Gate* (floor 1), *Royal Pantry* (floor 2), *Throne Stairs* (floor 3, beside Mr. Maneki and the throne-room doors). The Boss Room has none; dying there sends Creampup to *Throne Stairs*.
 - Dying always sends Creampup back to the last campfire he rested at.
 
 ---
 
 ## 6. World layout & difficulty by scene
 
-The game is **one connected world in three gameplay scenes**, Castlevania / Hollow Knight style but small: a big outdoor map that climbs up the mountain to King Cheddar's castle, then two rooms inside the castle (the team's sketches: switchback climb outside; a hall before the boss with the elite; a bigger boss room).
+The game is **one connected world in three gameplay scenes** (each its own Unity scene, loaded through `SceneFlow` with a transition), Castlevania / Hollow Knight style but small: an outdoor map that climbs the hill to King Cheddar's castle, the castle itself (several floors in one scene, linked by floor doors), then the throne room.
 
 ```
-                                        +------------------ Castle ------------------+
-  Castle Approach (top cliffs) --door-->| Scene 2: Castle Hall    --doors-->  Scene 3: |
-        ^ climb                         | campfire, Gummy Bear,              Boss Room |
-  Chocolate Cave (middle, in the cliff) | Uncle Scoop                        (bigger)  |
-        ^ climb                         +--------------------------------------------+
-  Cookie Meadow (bottom, start)
-  \____ Scene 1: Outdoor (one big scene) ____/
+                                   +------------------- Scene 2: Castle -------------------+
+  Town (upper half, climbing) --gate-->| Floor 1 Entrance Hall --F--> Floor 2 Royal Kitchen  |
+        ^ climb                        |   --F--> Floor 3 Throne Antechamber (Gummy Bear,   |
+  Dessert Forest (lower half, start)   |          Mr. Maneki, Throne Stairs) --doors--+     |
+  \___ Scene 1: Outdoor (one big scene) ___/                                          |     |
+                                   +--------------------------------------------------|-----+
+                                                                Scene 3: Boss Room <--+
 ```
 
-This maps the graded requirement "1st scene Easy → 2nd scene Normal → 3rd/final scene Hard" directly: **Outdoor = Easy, Castle Hall = Normal, Boss Room = Hard**.
+This maps the graded requirement "1st scene Easy → 2nd scene Normal → 3rd/final scene Hard" directly: **Outdoor = Easy, Castle = Normal, Boss Room = Hard**.
 
-| | Scene 1 — Outdoor | Scene 2 — Castle Hall | Scene 3 — Boss Room |
+| | Scene 1 — Outdoor | Scene 2 — Castle | Scene 3 — Boss Room |
 |---|---|---|---|
 | Difficulty | **Easy** (ramps gently by zone) | **Normal** | **Hard** (Hollow Knight, §7) |
-| Layout | One big connected map climbing Sugarloaf Mountain, about **200 × 100 tiles** (≈10 × 9 screens): a winding switchback path upward with side branches | One wide room before the boss, about **32 × 12 tiles** (≈1.6 screens) | One room **bigger than the hall**, about **48 × 18 tiles** (≈2.4 × 1.6 screens); camera follows inside the room bounds |
-| Route | Cookie Meadow (bottom) → Chocolate Cave (middle, inside the cliff) → Castle Approach (top cliffs) → castle door | Entrance door → campfire → Gummy Bear arena → Uncle Scoop → throne-room doors | King Cheddar |
-| Enemies | Meadow: snails, bees. Cave: + bitter beetles. Approach: + rat guards | Gummy Bear (elite) | King Cheddar |
-| Enemy speed / attack rate | Meadow ×0.8, Cave ×0.9, Approach ×1.0 | ×1.0 | §7 |
-| Attack telegraph | Meadow 0.5 s, Cave 0.45 s, Approach 0.4 s | 0.4 s | ≥ 0.3 s |
-| Hazards | Meadow: a few pits. Cave: chocolate river, bounce pads, melting platforms. Approach: + rock-candy spikes | none | none |
-| Climbing | Meadow: short tutorial ladders. Cave: ropes over the chocolate river. Approach: long vertical climb under fire from bees | — | — |
-| Campfires | *Picnic Blanket* (start), *Lollipop Grove* (meadow), *Jelly Falls* (cave), *Cliffside Perch* (approach, before the castle door) | *Castle Gate* (just inside the entrance) | none — dying here sends Creampup to *Castle Gate* |
-| Medicine pickups (refill 1 flask) | 3 | 0 | 0 |
-| Golden cherries | 4, in side branches | 1, hidden | 0 |
-| Shortcuts | 2 one-way shortcuts (a ladder or gate that only opens from the upper side) back down to earlier campfires, Hollow Knight style | — | — |
-| Target first-time playtime | **~13 min** (meadow ~5, cave ~5, approach ~3) | ~2–3 min | ~3–4 min |
+| Layout | One map, **200 wide**: the **Dessert Forest** zone is the existing bottom part (200 × 34, built as "Cookie Meadow"); the **Town** zone sits above it (about 200 × 36, rectangle where the Cave was planned) and climbs up to the castle gate at the top | **Three floors in one scene**, each its own room with its own camera bounds, linked by **floor doors** (§6 Castle floors). Floor 1 about 60 × 12, floor 2 about 50 × 24 (a vertical kitchen climb), floor 3 about 40 × 14 | One room about **48 × 18 tiles** (≈2.4 × 1.6 screens); camera follows inside the room bounds |
+| Route | Dessert Forest (bottom, start) → Town (rooftops and streets, climbing) → castle gate | Gate → Entrance Hall → Royal Kitchen → Throne Antechamber: Gummy Bear arena → Mr. Maneki + *Throne Stairs* → throne-room doors | King Cheddar |
+| Enemies | Forest: snails, bees. Town: + bitter beetles (on rooftops and balconies), + rat guards (streets) | Rat guards, beetles, bees, snails mixed; **Gummy Bear** (elite) on floor 3 | King Cheddar |
+| Enemy speed / attack rate | Forest ×0.8, Town ×0.9 | ×1.0 | §7 |
+| Attack telegraph | Forest 0.5 s, Town 0.45 s | 0.4 s | ≥ 0.3 s |
+| Hazards | Forest: a few pits, the river with ropes across it, jelly bounce pads (cotton-candy trees). Town: + melting ice-cream awnings, rock-candy spikes, chocolate fountain pools (river hazard) | Floor 2 (kitchen): spikes and melting platforms; floors 1 and 3: none | none |
+| Climbing | Forest: short tutorial ladders. Town: ladders up to the rooftops, a long climb to the gate under fire from bees and beetles | Floor 2: ladders/ropes up the kitchen shelves | — |
+| Campfires | *Picnic Blanket* (start), *Lollipop Grove* (forest), *Fountain Square* (town), *Clock Tower* (town, before the castle gate) | *Castle Gate* (floor 1, just inside), *Royal Pantry* (floor 2), *Throne Stairs* (floor 3, after the Gummy Bear, beside Mr. Maneki) | none — dying here sends Creampup to *Throne Stairs* |
+| Medicine pickups (refill 1 flask) | 3 | 1 (floor 2) | 0 |
+| Golden cherries | 4, in side branches (2 forest, 2 town) | 1, hidden | 0 |
+| Shortcuts | 1 one-way shortcut in the Town (a ladder or gate that only opens from the upper side) back down to *Fountain Square* | 1 floor door from floor 2 back to floor 1 that unlocks from the upper side | — |
+| Target first-time playtime | **~10 min** (forest ~5, town ~5) | **~6–7 min** (floor 1 ~1.5, floor 2 ~3, floor 3 ~2 incl. the Gummy Bear) | ~3–4 min |
 
 The targets add up to about 20 minutes. Aim for **18–20 minutes for a first-time player before retries**, so the >15 minute requirement still holds for a player who never dies.
 
-- **Zone title cards:** entering a zone for the first time shows its name ("COOKIE MEADOW", "CHOCOLATE CAVE", "CASTLE APPROACH", "CASTLE HALL") for ~2 s, Hollow Knight style. Zones are trigger areas inside the Outdoor scene; they also switch the ambient loop and the difficulty values.
+### Castle floors (one scene, floor doors)
+- Each floor is a **room**: a rectangle with its own camera bounds, title, ambient and difficulty. The rooms sit apart in the scene (not visible from each other); the camera is always clamped to the current room.
+- A **floor door** (`F`, prefab) is linked to one door on another floor (set per instance). Press **E** at it: fade out, Creampup is moved to the linked door, the camera snaps to the new room's bounds, fade in. No scene load, so it is quick and keeps everything in memory.
+- Floor doors can be locked until a condition (the one-way shortcut opens from floor 2; the door to floor 3's throne area stays shut while the Gummy Bear arena is locked).
+- Entering a floor for the first time shows its title card.
+- Campfires, respawn, enemy respawn on rest and fast travel work per campfire as usual (a campfire on floor 2 respawns Creampup on floor 2, in that room's camera bounds).
+
+### Backgrounds per area
+| Area | Background |
+|---|---|
+| Dessert Forest | `Backgrounds/DessertForest/` bg01 sky (opaque, locked to the camera), bg02 clouds, bg03 caramel cliffs, bg04 trees + waterfall and bg05 trees without waterfall (alternate them), bg06 pink cream (nearest) |
+| Town | `Backgrounds/Town/` town01 sky (tint ~25%), town02 clouds, town03 castle wall, town04 buildings with the fountain and town05 without (alternate) |
+| Castle floors | `Backgrounds/Castle/` castle01 wooden wall (back) + castle02 curtains/pillars/fork statues (front); the kitchen floor may get its own set later |
+| Boss Room | to be drawn (until then reuse the castle set) |
+
+Tiles: the Dessert Forest keeps `tiles_hd_meadow`; the Town uses `tiles_hd_approach` until Town tiles are drawn; the Castle floors and the Boss Room use `tiles_hd_castle`; `tiles_hd_cave` is not used. Ladders use the drawn `ladder.png` (128 px, tiles vertically).
+
+Generated `_hd` sets that are no longer used once these are in: `bg_meadow_*`, `bg_cave_*`, `bg_approach_*`, `bg_hall_*` (keep the files until the new ones are hooked up). Hand-drawn layers: horizontal parallax, far layers slower, follow the camera vertically (§2a, existing parallax rules), tiled horizontally.
+
+- **Zone title cards:** entering a zone or castle floor for the first time shows its name ("DESSERT FOREST", "TOWN", "ENTRANCE HALL", "ROYAL KITCHEN", "THRONE ANTECHAMBER") for ~2 s, Hollow Knight style. Outdoor zones are trigger areas; they also switch the ambient loop and the difficulty values.
+- **Internal ids may stay as they are** (`meadow` zone id, `Zone_meadow`, `tiles_hd_meadow`, `ambient_meadow`): only the displayed names change, so nothing already baked has to be re-baked.
 - **No in-game map** (scope). The world must read by sight instead: the castle is visible at the top from the start, and the main path always leads upward.
-- **The boss and the Castle Hall are tuned to Hollow Knight difficulty** (see §7). The Outdoor scene stays Easy — the difficulty ramp is a graded requirement.
-- **Tutorial:** the Cookie Meadow zone has **tutorial signs**: move, jump and double jump, punch, pogo punch, shoot, dash, climb, medicine, campfire (rest). Place a few enemies where pogo and shooting are worth practicing.
+- **The boss and the Castle are tuned to Hollow Knight difficulty** (see §7). The Outdoor scene stays Easy — the difficulty ramp is a graded requirement.
+- **Tutorial:** the Dessert Forest zone has **tutorial signs**: move, jump and double jump, punch, pogo punch, shoot, dash, climb, medicine, campfire (rest). Place a few enemies where pogo and shooting are worth practicing.
 - **Adjust sizes after measuring with the gameplay timer** — a developer plays much faster than a first-time player.
 
 ---
@@ -290,16 +312,16 @@ Every enemy attack has a **visible telegraph** (wind-up animation or flash). All
 - **Soldier Snail** — HP 3. Patrols, turns at walls/edges, contact damage. Never attacks first: when a punch, pogo or bark hits it and it survives, it turns to face Creampup, winds up (attack frames 1–2 for the zone telegraph, 0.5 s in the Meadow), headbutts ~1.5 tiles forward (frames 3–4) and recovers for ~0.5 s. Hits during the wind-up still damage it (it can die there) but don't interrupt it, so mashing punch gets you headbutted; a ~1.5 s cooldown after each counter stops repeated hits from chaining counters. The headbutt only goes forward, so shooting from range or pogoing from above is safe. No hurt animation (white hit-flash). Teaches punching, and not mashing.
 - **Mercenary Bee** — HP 2. Hovers in a sine wave, swoops at the player every few seconds. Teaches shooting.
 - **Bitter Beetle** — HP 5. Stationary turret, fires a slow coffee bean about every 2.6 s when the player is in range. Teaches dashing through bullets.
-- **Rat Guard** (Castle Approach only) — HP 5. Walks toward the player holding a cracker shield that blocks frontal punches and shots. Lunges with a spear (telegraphed). Must be hit from behind or above → jump over / dash behind.
+- **Rat Guard** (Town and Castle) — HP 5. Walks toward the player holding a cracker shield that blocks frontal punches and shots. Lunges with a spear (telegraphed). Must be hit from behind or above → jump over / dash behind.
 
-**Elite — Giant Gummy Bear** (Castle Hall, King Cheddar's hired bodyguard)
+**Elite — Giant Gummy Bear** (Castle floor 3, the Throne Antechamber; King Cheddar's hired bodyguard)
 - HP 20. Arena locks on entry; fight music starts; unlocks on defeat.
 - **Jump Slam:** shockwaves travel along the floor both ways → jump
 - **Bounce Charge:** bounces across the arena → dash through or over
 - At 50% HP: **splits into 2 small bears** (HP 6 each, same sprite at half scale, faster)
-- On defeat: the arena unlocks, the way to Uncle Scoop and the throne-room doors opens, and a short "meow" sound cue plays behind the doors
+- On defeat: the arena unlocks, the way to Mr. Maneki, the *Throne Stairs* campfire and the throne-room doors opens, and a short frightened "meow" plays behind the doors
 
-**Boss — King Cheddar** (Boss Room, behind the Castle Hall doors) — a **Hollow Knight-style duel**
+**Boss — King Cheddar** (Boss Room, behind the throne-room doors on Castle floor 3) — a **Hollow Knight-style duel**
 
 The fight is a rhythm: **read → dodge → punish → (heal) → repeat**.
 ```
@@ -311,7 +333,7 @@ Boss telegraphs an attack
 ```
 
 **Design rules**
-- **Arena:** the Boss Room — flat floor, walls on both sides, **bigger than the Castle Hall** (about 48 × 18 tiles); the camera follows Creampup inside the room bounds. No ladders, no platforms — pure footwork. The doors lock behind Creampup when the fight starts.
+- **Arena:** the Boss Room — flat floor, walls on both sides, about 48 × 18 tiles; the camera follows Creampup inside the room bounds. No ladders, no platforms — pure footwork. The doors lock behind Creampup when the fight starts.
 - **One attack = one correct answer.** Each attack is built to be avoided by a specific move (tables below), and its telegraph pose must make that answer readable.
 - **Every attack ends in a recovery the player can punish** (lengths listed per attack).
 - **Heal windows are deliberate:** at least one attack per phase leaves a gap of ≥ 1.3 s for a player who dodged well — room for the 0.8 s medicine drink with margin. Drinking during a short recovery should be a gamble.
@@ -354,13 +376,13 @@ Retreat & Toss stays in phase 2 (4 chunks) so a heal window still exists — don
 
 ---
 
-## 8. Merchant — Uncle Scoop (ice-cream cart)
+## 8. Merchant — Mr. Maneki (lucky cat)
 
-In the **Castle Hall, right beside the throne-room doors** (in front of the boss room). His stall is behind the Gummy Bear arena, so he's reachable once the bear is beaten; dying to the boss sends Creampup to *Castle Gate*, a short walk back to him. Press E to open the shop (item list, price, owned/count state, buy). Prices live in `Resources/Data/shop.json`.
+On **Castle floor 3, right beside the throne-room doors** (in front of the boss room). The rats think he is a lucky-cat statue; he sits on a pedestal and only waves his paw at Creampup. He is behind the Gummy Bear arena, so he's reachable once the bear is beaten. The *Throne Stairs* campfire is next to him, so dying to the boss is a few steps from his shop. Press E to open the shop (item list, price, owned/count state, buy). Prices live in `Resources/Data/shop.json`. Until his stall is drawn, reuse `obj_merchant_cart` or a plain pedestal.
 
 **Currencies**
 - **Crumbs** — dropped by enemies, found as pickups
-- **Golden Cherries** — 5 hidden off the main path (4 in the Outdoor side branches, 1 in the Castle Hall)
+- **Golden Cherries** — 5 hidden off the main path (4 in the Outdoor side branches, 1 in the Castle)
 
 | Item | Effect | Price |
 |---|---|---|
@@ -369,11 +391,11 @@ In the **Castle Hall, right beside the throne-room doors** (in front of the boss
 | Sugar Jar | +3 max sugar — stores one extra bark (once) | 100 crumbs |
 | Peppermint Candy | Shots deal ×2 to King Cheddar (once) | 3 golden cherries |
 
-Balance so a typical run earns enough crumbs for ~2 items. Balance anchor: one full Cookie Meadow run (~5 min, fighting most enemies) should earn ~150 crumbs; the whole Outdoor map ~350, so farming at old campfires is slow but worth it.
-Greeting: *"The rat king's feast is right through that door. Fancy a snack before you go?"*
+Balance so a typical run earns enough crumbs for ~2 items. Balance anchor: one full Dessert Forest run (~5 min, fighting most enemies) should earn ~150 crumbs; the whole Outdoor map ~350, the Castle ~100 more, so farming at old campfires is slow but worth it.
+Greeting: *"Psst! The rats think I'm a statue. Buy something lucky before the feast?"*
 
-### Uncle Scoop's pity stock (unlocks when the player keeps losing to the boss)
-`GameState` counts **deaths in the King Cheddar arena** (`bossDeaths`). As it grows, Uncle Scoop starts talking to the player and adds stronger items to his shop.
+### Mr. Maneki's pity stock (unlocks when the player keeps losing to the boss)
+`GameState` counts **deaths in the King Cheddar arena** (`bossDeaths`). As it grows, Mr. Maneki starts talking to the player and adds stronger items to his shop.
 
 - **Unlocks are permanent.** `bossDeaths`, unlocked tiers and bought items are **not** part of the campfire snapshot, so retrying never resets them.
 - **Bought items are never lost.** Permanent items stay forever; consumables are only used up when used (Jelly Bombs thrown in a failed attempt stay used).
@@ -381,24 +403,24 @@ Greeting: *"The rat king's feast is right through that door. Fancy a snack befor
 - Crumbs can be farmed by fast-traveling to old campfires (enemies respawn on rest).
 - **Still no one-button win:** every pity item is limited (per carried count or once per fight), and the boss still has to be dodged. A player who never dies never sees this stock, so the fight stays Hollow Knight-hard for skilled players.
 
-| Boss deaths | Uncle Scoop says | New items |
+| Boss deaths | Mr. Maneki says | New items |
 |---|---|---|
-| 0 | *"The rat king's feast is right through that door. Fancy a snack before you go?"* | Normal stock |
-| 3 | *"Back again? You look a bit... squished. I found something in the back."* | **Candy Cane Glove** — permanent: punches deal 2 damage to King Cheddar (instead of 1) — 150 crumbs<br>**Jelly Bomb** — consumable, carry max 3: press **F** to throw in an arc, 4 damage on hit — 25 crumbs each |
-| 6 | *"Okay, okay. Between you and me, this one's from my secret stash."* | **Whipped Cream Shield** — permanent: blocks the first hit Creampup takes in each boss attempt (recharges on retry) — 200 crumbs |
+| 0 | *"Psst! The rats think I'm a statue. Buy something lucky before the feast?"* | Normal stock |
+| 3 | *"Back again? Your luck looks a bit... squished. I found something under my pedestal."* | **Candy Cane Glove** — permanent: punches deal 2 damage to King Cheddar (instead of 1) — 150 crumbs<br>**Jelly Bomb** — consumable, carry max 3: press **F** to throw in an arc, 4 damage on hit — 25 crumbs each |
+| 6 | *"Okay, okay. Between you and me, this one's my lucky secret."* | **Whipped Cream Shield** — permanent: blocks the first hit Creampup takes in each boss attempt (recharges on retry) — 200 crumbs |
 | 9 | *"Kid, I'm calling in the big one. Literally. Look up."* | **Meteor Sprinkle** — permanent, **once per boss attempt**: hold **G** for 1.2 s (Creampup can't move and can be interrupted), then a giant candy meteor crashes onto King Cheddar for 14 damage (20% of his HP) and staggers him — 300 crumbs |
-| 12+ | *"Honestly? Take it half price. I believe in you."* | **Everything in the shop costs 50% less** |
+| 12+ | *"Lucky cat discount! Half price, just for you. I believe in you."* | **Everything in the shop costs 50% less** |
 
-When a new tier unlocks, show a small "!" over Uncle Scoop the next time the player enters the Castle Hall.
+When a new tier unlocks, show a small "!" over Mr. Maneki the next time the player reaches Castle floor 3.
 
 ---
 
 ## 9. Scenes & flow
 
 ```
-Main Menu ──New Game──> Cutscene: Intro ──> Outdoor (Easy) ──castle door──> Castle Hall (Normal)
+Main Menu ──New Game──> Cutscene: Intro ──> Outdoor (Easy) ──castle gate──> Castle (Normal, floors 1-3)
     │                                                                                │
-   Quit                                              Gummy Bear + Merchant ──doors──> Cutscene: Boss Intro ──> Boss Room (Hard)
+   Quit                                    Floor 3: Gummy Bear + Mr. Maneki ──doors──> Cutscene: Boss Intro ──> Boss Room (Hard)
                                                                                                       │
               Any scene: hearts = 0 ──> Defeat Screen (Retry from campfire / Main Menu)                │
                                                                                                       ▼
@@ -409,8 +431,8 @@ Main Menu ──New Game──> Cutscene: Intro ──> Outdoor (Easy) ──cas
 |---|---|
 | **Main Menu** | Title, Creampup idling on a dessert plate. **Continue** (only if a save exists), **New Game** (asks to confirm before overwriting a save), **How to Play** (controls), **Quit** |
 | **Defeat Screen** | Squished Creampup, "Creampup got squished!", **Retry** (from the last campfire), **Main Menu**, short defeat jingle |
-| **Win / End Screen** | Creampup and Mochi playing the `yay` animation, "Thanks for playing!", **total play time**, scrolling credits (team + asset credits from `credits.json`), **Main Menu** |
-| Outdoor, Castle Hall, Boss Room | See §6 |
+| **Win / End Screen** | Creampup and Princess Cudding playing the `yay` animation, "Thanks for playing!", **total play time**, scrolling credits (team + asset credits from `credits.json`), **Main Menu** |
+| Outdoor, Castle, Boss Room | See §6 |
 | Pause menu | Resume / Retry from last campfire / Main Menu |
 
 **Continue** (main menu) loads the autosave (§15) and places Creampup resting at the last campfire.
@@ -424,20 +446,20 @@ Every scene change uses `SceneManager` transitions.
 Data-driven: still image panels (placeholders) + typewriter dialog box. E/Space advances, Esc skips. Content in `Resources/Data/cutscenes/*.json`, played in the single `Cutscene` scene.
 
 **Intro**
-1. *[Picnic on a checkered blanket]* — Mochi: "Your cherry looks tastier on MY head!" *(she grabs it and runs)*
-2. *[Creampup chasing Mochi, then spinning after its own tail]* — Creampup: "Come back! ...ooh, a tail!"
-3. *[Rats throw a net over Mochi; King Cheddar on a cheese throne]* — King Cheddar: "At last! The cat princess will be the main dish of my coronation feast!"
-4. *[Creampup alone, dizzy, holding Mochi's bell]* — Creampup: "Mochi?! ...*sniff sniff*... I've got your scent. Hang on!"
+1. *[Picnic on a checkered blanket]* — Cudding: "Your cherry looks tastier on MY head!" *(she grabs it and runs)*
+2. *[Creampup chasing Cudding, then spinning after its own tail]* — Creampup: "Come back! ...ooh, a tail!"
+3. *[Rats throw a net over Cudding; the cherry drops on the grass; King Cheddar on a cheese throne]* — King Cheddar: "At last! The cat princess will be the main dish of my coronation feast!" — Cudding: "Creampup! Heeelp!"
+4. *[Creampup alone and dizzy, puts the cherry back on its head; a trail of caramel drops leads away toward the castle on the hill]* — Creampup: "Cudding?! ...*sniff sniff*... caramel! I've got your scent. Hang on!"
 
 **Boss Intro**
-1. *[Feast hall. Mochi tied up in a giant serving dish]* — Mochi: "Creampup! Took you long enough!"
+1. *[Feast hall. Cudding tied up in a giant serving dish, teary-eyed]* — Cudding: "Creampup! It was so scary being all alone..."
 2. *[King Cheddar draws a giant silver fork]* — King Cheddar: "A cake dog? Ha! You'll make a fine dessert after the main course!"
 3. Creampup: "Nobody eats my best friend!"
 
 **Ending**
-1. *[King Cheddar dizzy on the floor, his fork bent. Creampup unties Mochi]* — Mochi: "...Thanks, Creampup. You can have your cherry back."
-2. *[Mochi slowly turns to look at King Cheddar]* — King Cheddar: "N-now now, let's talk about this..."
-3. *[Mochi chases the king off-screen; Creampup runs behind, tongue out]* — Creampup: "Wait for meee!"
+1. *[King Cheddar dizzy on the floor, his fork bent. Creampup unties Cudding]* — Cudding: "...Thanks, Creampup. I won't steal your cherry again. Probably."
+2. *[Cudding slowly turns to look at King Cheddar, not scared any more]* — King Cheddar: "N-now now, let's talk about this..."
+3. *[Cudding chases the king off-screen; Creampup runs behind, tongue out]* — Creampup: "Wait for meee!"
 4. → Win / End Screen
 
 ---
@@ -446,8 +468,8 @@ Data-driven: still image panels (placeholders) + typewriter dialog box. E/Space 
 
 **Ambient (required)** — one loop per area via `AudioManager.SetAmbient()`:
 - Main Menu: soft kitchen ambience
-- Outdoor, switched by zone triggers: Cookie Meadow — wind, birds, crunchy wafer leaves; Chocolate Cave — cave drips, bubbling chocolate; Castle Approach — high wind, distant rat squeaks
-- Castle Hall: castle echo, crackling campfire, ice-cream cart jingle near Uncle Scoop, faint feast drums behind the doors
+- Outdoor, switched by zone triggers: Dessert Forest — birds, breeze through cotton-candy trees, the waterfall and river; Town — empty streets, the clock tower ticking, the bubbling chocolate fountain, distant rat squeaks
+- Castle, switched per floor: Entrance Hall — castle echo, crackling campfire; Royal Kitchen — bubbling pots, clattering pans; Throne Antechamber — faint feast drums behind the doors, a lucky-cat bell jingle near Mr. Maneki
 - Boss Room: castle echo + feast drums
 
 **SFX hooks:** footstep, jump, land, punch, punch hit, pogo bounce, bark shot, dash, climb, heal complete, hurt, die, crumb pickup, cherry pickup, medicine drink, campfire light, campfire rest, shop buy, yay, enemy hit, enemy die, shield block, boss telegraph glint, boss attacks, boss stagger, boss roar, jelly bomb throw/burst, shield block (cream), meteor whistle + impact, UI click/confirm.
@@ -476,10 +498,10 @@ After each milestone: make sure the code compiles with no Console errors, update
    - **1a — Tooling:** read the project's Unity version/packages, add missing packages, `Tools > Cake Dog > Build All` (layers, placeholder art generator, sprite import, animator generator, test scene), singleton managers, input actions
    - **1b — Movement:** Creampup movement incl. **climb**, all animation states with placeholders, camera follow with level bounds, ASCII test room (built with the Pixel Perfect Camera; replaced by the HD camera in 3b, §2)
 2. **Combat core** — punch (light recoil + pogo), shoot, sugar, medicine flasks, hurt/die, **campfires** (light, rest, refill, save, enemy respawn), **Defeat Screen + retry**, HUD
-3. **Enemies + Outdoor part 1** — snail, bee, beetle; **switch to the HD art pipeline (§2, §2a): camera, import settings, real tiles/objects/items/HUD/Meadow deco/backgrounds, 22.5° slopes**; Tile Palette, prefabs and **Bake ASCII Level to Scene**; zone triggers (name card, ambient, difficulty); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs included
-4. **Outdoor part 2 + Castle Hall** — Chocolate Cave and Castle Approach zones, hazards, bounce pads, melting platforms, ropes, rat guard, 2 shortcuts, castle door; the **Castle Hall** scene with the Gummy Bear
-5. **Merchant + Boss Room** — Uncle Scoop and the shop UI in the Castle Hall, the **Boss Room** scene, King Cheddar duel (two phases, punish windows, stagger, heal windows); then, once the fight works, **Uncle Scoop's pity stock** (§8)
-6. **Flow** — main menu (**Continue / New Game / How to Play / Quit**), how-to-play, pause, **save to disk (§15)**, cutscene system + 3 cutscenes, **Win / End Screen** with play time and credits, scene transitions, all scenes registered in Build Settings by the setup tool, **campfire fast travel** between the Outdoor and Castle Hall campfires; the menus, HUD and Defeat/Win screens become **real Canvas objects saved in their scenes and prefabs** (§2, workflow rule 1)
+3. **Enemies + Outdoor part 1** *(done; the zone was built as Cookie Meadow and becomes the Dessert Forest in 4b)* — snail, bee, beetle; **switch to the HD art pipeline (§2, §2a): camera, import settings, real tiles/objects/items/HUD/Meadow deco/backgrounds, 22.5° slopes**; Tile Palette, prefabs and **Bake ASCII Level to Scene**; zone triggers (name card, ambient, difficulty); the **Outdoor** scene with the first zone playable, tutorial signs included
+4. **Outdoor part 2 + Castle** — 4a (done): hazards, bounce pads, melting platforms, ropes, rat guard in the test room. Then: the Cookie Meadow zone renamed and re-dressed as the **Dessert Forest** (its backgrounds); the **Town** zone above it with its backgrounds, the Town shortcut and the castle gate; the **Castle** scene with three floors, floor doors and per-room camera bounds, and the Gummy Bear on floor 3
+5. **Merchant + Boss Room** — Mr. Maneki and the shop UI on Castle floor 3, the **Boss Room** scene, King Cheddar duel (two phases, punish windows, stagger, heal windows); then, once the fight works, **Mr. Maneki's pity stock** (§8)
+6. **Flow** — main menu (**Continue / New Game / How to Play / Quit**), how-to-play, pause, **save to disk (§15)**, cutscene system + 3 cutscenes, **Win / End Screen** with play time and credits, scene transitions, all scenes registered in Build Settings by the setup tool, **campfire fast travel** between the Outdoor and Castle campfires; the menus, HUD and Defeat/Win screens become **real Canvas objects saved in their scenes and prefabs** (§2, workflow rule 1)
 7. **Audio** — ambient per area, SFX hooks, music system with fight-layer crossfade and boss music
 8. **Polish & verification** — hit-stop, screen shake, hit flash, particles; run the **one-button test** (§4), check the boss **feel acceptance** list (§7), report gameplay time from the timer, and make a Windows build (the Quit button only works in a build, not in the editor)
 
@@ -489,7 +511,7 @@ If something here is ambiguous or technically problematic, make a reasonable cho
 
 ## 14. Assist Mode (for the class demo)
 
-Hidden and **off by default**. Toggled with **F9 in the pause menu**. While on: damage to Creampup is halved and rounded down (1-heart hits deal 0, 2-heart hits deal 1), and a **level select** is available in the pause menu (every Outdoor campfire, Castle Hall, Boss Room). A small "ASSIST" tag shows on the HUD so it is never on by accident. While Assist Mode is on, the pause menu also has a **+3 boss deaths** button that raises `bossDeaths` by 3, so every pity-stock tier (§8) can be shown in a short demo. Purpose: show every feature during a short presentation even if the presenter can't beat the Hollow Knight-level boss live.
+Hidden and **off by default**. Toggled with **F9 in the pause menu**. While on: damage to Creampup is halved and rounded down (1-heart hits deal 0, 2-heart hits deal 1), and a **level select** is available in the pause menu (every Outdoor and Castle campfire, Boss Room). A small "ASSIST" tag shows on the HUD so it is never on by accident. While Assist Mode is on, the pause menu also has a **+3 boss deaths** button that raises `bossDeaths` by 3, so every pity-stock tier (§8) can be shown in a short demo. Purpose: show every feature during a short presentation even if the presenter can't beat the Hollow Knight-level boss live.
 
 ---
 

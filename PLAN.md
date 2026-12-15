@@ -22,7 +22,7 @@ Based on the latest `GAME_SPEC.md` (CSC265 final). Section numbers (§) refer to
 | **1b** | Creampup movement and climb, Pixel Perfect Camera follow with level bounds, all animation states, ASCII test room. **Stop here for your test.** | Move, jump, dash and climb in the test room |
 | 2 | Punch, pogo, shoot, sugar, medicine flasks, hurt and death, campfires (light, rest, refill, save, enemy respawn), Defeat Screen and retry, HUD, training dummy | Rest, die, retry; confirm state is restored and the dummy respawns |
 | 3 | **3a** (stop for your test): 45° slopes, snail, bee, beetle in the test room. **3b part 1** (stop for your check): **HD art switch** in the test room (camera, import settings, real tiles, 22.5° slopes, prefabs with real art, Tile Palette, HUD icons, Meadow deco and backgrounds; see "Art pipeline switch" below). **3b part 2** (steps 2a, 2b, 2c; stop after each): **Bake ASCII Level to Scene**; zone triggers (title card, ambient, difficulty, background); the **Outdoor** scene with the **Cookie Meadow** zone playable, tutorial signs | Part 1: the art checklist below. Part 2: play Cookie Meadow, time it with F3, check crumbs per run; resting is blocked near enemies; paint a tile and drag a prefab in, and it works on Play |
-| 4 | In steps 4a to 4d, stop after each (see "Milestone 4" below). Chocolate Cave and Castle Approach zones, hazards, bounce pads, melting platforms, ropes, rat guard, 2 one-way shortcuts, castle door; the **Castle Hall** scene with the Gummy Bear | Climb the whole Outdoor map; one-button test on the elite |
+| 4 | In steps 4a, 4b part 1, 4b part 2, 4c, 4d, stop after each (see "Milestone 4" below; re-planned Dec 15 for the new world). Hazards, bounce pads, melting platforms, ropes, rat guard (4a); Cookie Meadow re-dressed as the **Dessert Forest**; the **Town** zone above it with its shortcut and the castle gate; the **Castle** scene: three floors with their own camera bounds, floor doors, the floor 2 → 1 shortcut, the Gummy Bear on floor 3 | Climb the whole Outdoor map; walk the Castle floors; one-button test on the elite |
 | 5 | Uncle Scoop and the shop in the Castle Hall, the **Boss Room** scene, King Cheddar; then Uncle Scoop's pity stock | Both phases, stagger, heal windows; each pity tier using a debug key for boss deaths |
 | 6 | Main menu (Continue, New Game, How to Play, Quit), pause, **save to disk (§15)**, 3 cutscenes, Win Screen, transitions, Build Settings, campfire fast travel (Outdoor and Castle Hall), Assist Mode with the "+3 boss deaths" button. **Menus, HUD and screens become real Canvas objects saved in their scenes** (see "Editable UI" below) | Full run from menu to credits; quit and Continue; travel between campfires; F9 level select; open each menu scene and the HUD prefab in the editor without pressing Play |
 | 7 | Ambient, SFX, music with fight-layer crossfade and boss music | Each area and fight transition |
@@ -165,7 +165,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
 | 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Creampup and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a, 2b and 2c done and tested (Dec 7)**; 3b is complete (see "Done in 3b part 2c") |
-| 4 Outdoor part 2 + Castle Hall | Plan approved (Dec 9). **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass before 4b done (Dec 13). **Rope fix for clean baked scenes coded (Dec 13), waiting for your test** (see "Baked scenes open clean"). **Art and enemy changes before 4b coded (Dec 15), waiting for your test** (see "Before 4b" at the end). 4b planned (layout given in chat), not started; it waits for your go |
+| 4 Outdoor part 2 + Castle | **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass and rope clean-bake fix done (committed Dec 13 as "Fix before 4b"). Art and enemy changes before 4b (Soldier Snail, HP rebalance, cherry shot, green medicine, die animations) coded and committed (Dec 15). **Re-planned for the new world (Dec 15): Dessert Forest + Town outdoors, a 3-floor Castle** (see "Milestone 4"). **Next: 4b part 1 (Dessert Forest re-dress), waiting for your go** and your answer on the Forest's river and jelly pads. 4b part 2, 4c, 4d not started. The old Chocolate Cave / Castle Approach plan is dropped |
 | 5 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -469,24 +469,36 @@ Done early (during part 1):
 - **3b, editor:** Build All makes the prefabs and the Tile Palette and never touches an existing Outdoor scene; Bake → Cookie Meadow fills the scene; paint a few tiles (solid, slope, pink platform, ladder) and drag in a snail and a campfire, then press Play: they all work.
 - **3b, Cookie Meadow:** play it start to the cliff with F3 on; report the time (target ~5 min) and crumbs (target ~150); the title card shows once; rest is blocked near enemies; dying sends you to the last candle with pickups as they were at that rest.
 
-## Milestone 4: Outdoor part 2 + Castle Hall (planned Dec 8, waiting for your OK)
+## Milestone 4: Outdoor part 2 + Castle (re-planned Dec 15 for the new world, waiting for your OK)
 
-Four steps, **with a stop for your test after each**. All numbers are starting values, set generously, and tunable.
+**What changed in the spec (Dec 15):** the Chocolate Cave and Castle Approach are gone. The Outdoor scene is now the **Dessert Forest** (the baked Cookie Meadow, renamed and given the hand-drawn backgrounds) plus the **Town** above it, climbing to the castle gate. The Castle Hall becomes the **Castle** scene with three floors (rooms with their own camera bounds, linked by floor doors). New campfire names; Uncle Scoop is now **Mr. Maneki**, Mochi is now **Princess Cudding**.
+
+Steps **with a stop for your test after each**. All numbers are starting values, set generously, and tunable.
 
 | Step | Build | Your test |
 |---|---|---|
-| **4a** | Chocolate river, spikes, jelly pad, melting platform, ropes, rat guard, all in the test room | Try each one |
-| **4b** | Chocolate Cave drafted and baked into Outdoor, with the way up from the Meadow and shortcut 1 | Play Meadow → Cave, time it |
-| **4c** | Castle Approach, shortcut 2, castle door | Climb the whole Outdoor map |
-| **4d** | Castle Hall scene with the Gummy Bear | The fight and the one-button test |
+| **4a** (done) | River, spikes, jelly pad, melting platform, ropes, rat guard, all in the test room | Tested Dec 13 |
+| **4b part 1** | **Dessert Forest re-dress**, no bake: hand-drawn background import, `BG_Meadow` rebuilt from the Dessert Forest layers, the drawn ladder, new names in the data files | Walk the Forest: backgrounds, seams, contrast, ladders |
+| **4b part 2** | **Town** drafted and baked into Outdoor above the Forest: the way up, *Fountain Square*, *Clock Tower*, the Town shortcut, the castle gate (message only) | Play Forest → Town gate, time it, count crumbs |
+| **4c** | **Castle** scene, floors 1 and 2: rooms with their own camera bounds, floor doors, the floor 2 → 1 shortcut door; the castle gate now loads the Castle | Gate → floor 1 → floor 2; doors, camera per room, shortcut |
+| **4d** | Castle floor 3: the Gummy Bear arena, then Mr. Maneki's spot, *Throne Stairs* and the throne-room doors (message only) | The fight and the one-button test |
 
-### Keeping the Meadow untouched (4b and 4c)
-- **I never ask you to re-bake Cookie Meadow.** Baking the Cave or Approach only replaces tiles inside that zone's rectangle and its own `Zone_<id>` object. The shared `CameraBounds` grows upward, and a new `Hazard` tilemap is added.
-- **The way up needs no Meadow tiles.** The Meadow ends on a ledge at about x 196, y 21, and the Cave starts at y 34, more than a jump and double jump above it. A **hanging rope prefab**, stored under `Zone_cave`, reaches from the Cave floor down to that ledge.
-- **Shortcut 1 works the same way:** its rope hangs through the Meadow's open air without painting anything there.
-- **One hand edit is yours:** the sign at the Meadow exit still says the Cave is closed. Change its text in the Inspector to "Climb the rope to the Chocolate Cave." (I update `signs.json` to match.)
-- **Before baking:** commit, and make sure nobody else has `Outdoor.unity` open.
-- If your team added anything high up in the Meadow where a rope hangs, move the rope prefab sideways.
+### Internal ids (kept, so nothing baked is re-baked)
+| Shown name | Internal id (unchanged) |
+|---|---|
+| Dessert Forest | zone `meadow`, `Zone_meadow`, `BG_Meadow`, `tiles_hd_meadow`, `ambient_meadow`, difficulty `meadow`, sign ids `meadow_*`, campfire ids `outdoor_picnic`, `outdoor_lollipop` |
+| Town (new) | zone `town`, `Zone_town`, `BG_Town` (new), tiles `approach` (until Town tiles are drawn), `ambient_town`, difficulty `town` (new key, ×0.9 / 0.45 s) |
+| Castle (new) | scene `Castle.unity`, level `castle`, rooms `castle_f1`, `castle_f2`, `castle_f3`, tiles `castle`, `BG_Castle` (new), difficulty `castle_hall` (kept, ×1.0 / 0.4 s) |
+
+- The campfire ids not baked anywhere yet are renamed: `outdoor_jellyfalls` → `outdoor_fountain` (*Fountain Square*), `outdoor_cliffside` → `outdoor_clocktower` (*Clock Tower*); the Castle gets `castle_gate`, `castle_pantry`, `castle_throne_stairs`.
+- The difficulty keys `cave` and `approach`, `BG_Cave`, `BG_Approach`, `BG_Hall` and the `_hd` files stay for the test room until the new sets are in (spec §6 says keep the files).
+
+### Keeping the Dessert Forest untouched (4b and later)
+- **I never ask you to re-bake the Forest.** Baking the Town only replaces tiles inside its rectangle (y 34–70) and its own `Zone_town` object. The shared `CameraBounds` grows upward.
+- **The re-dress needs no scene edit by tools.** The new backgrounds go into the `BG_Meadow` *prefab* (same file, same GUID), so the instance already in `Outdoor.unity` shows them after Build All. The drawn ladder replaces the sprite inside the existing ladder tile asset, so painted ladders update in place.
+- **Two hand edits are yours** (Inspector, `Outdoor.unity`): `Zone_meadow`'s ZoneTrigger **Title** → `DESSERT FOREST` (4b part 1), and the exit sign's text → "Climb the rope up to the Town." (4b part 2). I update `outdoor.txt` and `signs.json` to match, so a future bake says the same.
+- **The way up needs no Forest tiles.** The Forest ends on a ledge at about x 196, y 21; a **hanging rope prefab** stored under `Zone_town` hangs from the Town floor down to it. The Town shortcut is inside the Town.
+- **Before baking:** commit, and make sure nobody else has `Outdoor.unity` open. If your team added anything high up at the Forest's right end where the rope hangs, move the rope sideways.
 
 ### 4a: new mechanics in the test room
 
@@ -508,47 +520,91 @@ Four steps, **with a stop for your test after each**. All numbers are starting v
 
 **Test:** river and spikes cost 1 heart and return you safely; jelly pad height; melting timing and return; climb a rope and jump off it over the river; drop a closed rope; the rat guard blocks from the front, can be hit from behind and by pogo, and its lunge is readable.
 
-### 4b: Chocolate Cave (target about 5 min first time)
-- `outdoor.txt` grows upward to 200 x 66; the Meadow rows don't change. `@zone cave 0 34 200 32`.
-- Route runs right to left: rope up from the Meadow → jelly pads taught over safe floor → river with ropes → first beetles → ***Jelly Falls*** (near x 95, above Lollipop Grove) → melting platforms over the river → exit shaft up on the left.
-- **Shortcut 1:** a closed rope beside Jelly Falls drops down to Lollipop Grove.
-- The shaft that shortcut 2 comes down is carved now, so 4c doesn't re-bake the Cave.
-- Content: snails, bees, beetles at Cave difficulty; about 120 crumbs; 1 golden cherry in a side branch; 1 medicine.
-- No Cave deco (not drawn). I check the dark background against the ground and Creampup.
+### 4b part 1: Dessert Forest re-dress (no bake)
+- **Import by folder** (spec §2a): `Backgrounds/DessertForest/`, `Town/` and `Castle/` at **PPU 115.2** (one picture = one screen, 20 × 11.25 tiles), Max Size 4096, Full Rect. The `_hd` sets keep PPU 64.
+- **`BG_Meadow` prefab rebuilt from the Forest layers**, back to front:
 
-**Test:** bake Cave only, confirm the Meadow is unchanged, play from the Meadow ledge to the exit, report time and crumbs.
+  | Layer | File | Parallax | Notes |
+  |---|---|---|---|
+  | Sky | bg01 | 0 (locked to the camera) | covers the view |
+  | Clouds | bg02 | slow | |
+  | Castle | old `bg_meadow_1_castle_far_hd` | very slow | **kept** so the castle is visible from the start (spec §6) until a drawn one exists; one line to drop |
+  | Caramel cliffs | bg03 | medium | |
+  | Trees | bg04 / bg05 **alternating** | faster | bg04 has the waterfall |
+  | Pink cream | bg06 | fastest (nearest) | |
 
-### 4c: Castle Approach, shortcut 2, castle door (target about 3 min)
-- `outdoor.txt` becomes 200 x 100. `@zone approach 0 66 200 34`.
-- Route: out of the Cave on the left → right along the lower cliffs (spikes, rat guards) → back left along the top → ***Cliffside Perch*** → long ladder climb under bee fire → castle door at the top-left.
-- **Shortcut 2:** a long closed rope by Cliffside Perch drops down to Jelly Falls.
-- **Castle door:** E opens it and loads the Castle Hall. Until 4d it only shows a message.
-- Content: about 80 crumbs (about 350 for all Outdoor); the 4th golden cherry; the 3rd medicine.
+- **`ParallaxLayer`:** an optional second sprite used on every other side-by-side copy (for bg04/bg05 and town04/town05). The choice follows the copy's world position, so it doesn't flip while scrolling. Edges tile, so no seam.
+- **Drawn ladder:** the ladder and ladder-top tiles use `Art/Tiles/ladder.png` (tiles vertically). The grab width is re-measured from its rails.
+- **Data:** `outdoor.txt` `@zone meadow … "DESSERT FOREST"`; `campfires.json` new names and ids; `difficulty.json` gets `town`; `signs.json` exit text (used in part 2).
+- **Your hand edit:** `Zone_meadow` Title → `DESSERT FOREST`.
+- **I check:** ground (`tiles_hd_meadow`), deco and Creampup against the new layers. bg03's yellow cliffs are near Creampup's sponge colour; if he blends in, I tint or darken that layer slightly and tell you.
 
-**Test:** bake Approach only; climb from Picnic Blanket to the door; use both shortcuts; die after opening one and check it is still open.
+**Test:** Build All; walk the whole Forest at different heights (the layers stay on screen, bg04/bg05 alternate with no seam, the castle shows); climb the ladders; the title card says DESSERT FOREST on a new game. The test room still uses the old sets.
 
-### 4d: Castle Hall and the Gummy Bear (target 2 to 3 min)
-- `levels/castle_hall.txt`, 32 x 12, baked into a new `CastleHall.unity` with the same Bake window; Build All never overwrites it.
-- Entrance → ***Castle Gate*** → arena (about 16 tiles) → empty spot for Uncle Scoop (Milestone 5) → throne-room doors. 1 hidden golden cherry, no medicine.
-- **Arena:** gates close when Creampup walks in, HP bar at the bottom, fight music hook; opens on victory, with the meow cue.
-- **Gummy Bear (HP 20, telegraph 0.4 s, never knocked back):**
-  - Jump Slam: low shockwaves both ways; jump them.
-  - Bounce Charge: dash through or jump over.
-  - Each attack ends in a recovery of about 1 s to punish.
-  - At half HP: splits into 2 small bears (HP 6 each, faster). They take turns attacking, so the two never overlap unfairly.
-- Dying resets the fight. Defeat is kept at the next rest (spec §5).
-- Throne doors open after the bear; going through says the Boss Room comes in Milestone 5.
-- Code: `GummyBear`, `Shockwave`, `ArenaController`, `SceneDoor`, boss HP bar in `HUD`.
+### 4b part 2: Town (target about 5 min first time)
+- `outdoor.txt` grows upward to **200 × 70**; the Forest rows don't change. `@zone town 0 34 200 36 "TOWN" ambient_town town`. Tiles: `approach` style; background: new `BG_Town` (town01 sky tinted ~25% cooler so Creampup reads, town02 clouds, town03 castle wall, town04 / town05 alternating).
+- Route, three legs that always lead up:
 
-**Test:** door from Outdoor; full fight; die and retry; mash punch with only left/right, which must fail; rest after winning and check the bear stays gone.
+```
+y 70 ┌──────────────────────────────── TOWN 200 × 36 ────────────────────────────────┐
+     │                    CASTLE GATE (D) ≈ (128, 66)                                 │
+     │                       ↑ 4. long climb under bee and beetle fire   cherry branch → │
+     │ 3. rooftops →→→→→→→→→→ CLOCK TOWER ≈ x 120                                       │
+     │ ↑            shortcut rope ≈ x 100 ↓                                            │
+     │ 2. climb  1. streets ←←←←← FOUNTAIN SQUARE ≈ x 100 ←←←←←←←←←←←←← entry rope ↑ │
+y 34 └─────────────────────────────────────────────────────────────────── ≈ x 194 ───┘
+Forest: Picnic Blanket (11, 3)   Lollipop Grove (95, 3)                exit ledge (196, 21)
+```
+
+  1. **Streets** (y 34–47, right to left): the rope up from the Forest ledge; the first rat guard alone on flat ground with a sign (jump over or dash behind); snails; chocolate fountain pools (river hazard) crossed on **melting ice-cream awnings**; ***Fountain Square*** at about x 100, right above Lollipop Grove.
+  2. **Climb** at the left end: ladders up the house walls to the rooftops. A medicine before it.
+  3. **Rooftops** (y 48–60, left to right): bitter beetles on roofs and balconies (sign: dash through the beans), rock-candy spikes on the roof ridges, gaps between roofs, bees. ***Clock Tower*** at about x 120.
+  4. **Final climb** from the Clock Tower to the **castle gate** at the top, ladders under fire from bees and beetles. A side branch to the right holds a golden cherry.
+- **Town shortcut:** a **closed rope** on the rooftops above Fountain Square. E from the top drops it; from then on it's the quick way from *Fountain Square* up to the rooftops (kept after death, like the 4a ropes).
+- **Castle gate** (`D`, new `SceneDoor` prefab): E shows "The castle is next (4c)" until the Castle exists, then loads it.
+- **Content** (Town difficulty ×0.9, 0.45 s): about 6 snails, 4 bees, 5 beetles, 5 rat guards (≈100 crumbs) + about 50 crumb pickups (≈100) → **≈200**, so the whole Outdoor is ≈350 (spec §8). 2 golden cherries in side branches, 2 medicine (Outdoor total 3), 3–4 signs (rat guard, beetle, awnings, shortcut rope).
+- **Code:** the baker maps zone `town` to the `approach` tiles and `BG_Town`; `SceneDoor`; `BG_Town` in the prefab generator. No new mechanics: everything else was built in 4a.
+- **If it times long:** the rooftop leg ends earlier (the Clock Tower moves left). The upper right of the Town stays sky and the cherry branch.
+
+**Your steps:** commit; Build All; Bake → Town only (the Forest is untouched); change the exit sign text; play from the Forest ledge to the gate with F3 on and report time and crumbs; open the shortcut, die, and check it stays open.
+
+### 4c: Castle floors 1 and 2 (target about 4.5 min)
+- **`levels/castle.txt`**, one draft with one `@zone` per floor. The floors sit apart in the scene (gaps of solid rock), so no floor can see another: floor 1 *Entrance Hall* ~60 × 12, floor 2 *Royal Kitchen* ~50 × 24, floor 3 *Throne Antechamber* ~40 × 14 (drafted now, filled in 4d). Baked one floor at a time into a new **`Castle.unity`** with the same Bake window; Build All never overwrites it.
+- **Rooms:** a floor's zone carries its own **camera bounds**. The camera is clamped to the room Creampup is in; pits are measured per room. Entering a floor the first time shows its title card; ambient, difficulty and background switch per floor.
+- **Floor door** (`F`, new `FloorDoor` prefab, linked to one door on another floor in the Inspector): E → fade out, Creampup moved to the linked door, camera snaps to that room, fade in. No scene load. A door can be locked: **opens from this side only** (the floor 2 → 1 shortcut, remembered like the ropes) or **locked while an arena fight is on** (4d).
+- **Floor 1, Entrance Hall** (~1.5 min): ***Castle Gate*** just inside the entrance (arriving lights it), rat guards, snails, bees; a door up to floor 2.
+- **Floor 2, Royal Kitchen** (~3 min): a vertical climb up the kitchen shelves (ladders, ropes), spikes and melting platforms, beetles; ***Royal Pantry***; the Castle's 1 medicine; the Castle's hidden golden cherry; the shortcut door back to floor 1 near the top; a door up to floor 3.
+- **Castle gate** in Outdoor now loads `Castle.unity` at the entrance. `BG_Castle`: castle01 wooden wall (back) + castle02 curtains (front).
+- Content at ×1.0 / 0.4 s; about 70 crumbs over floors 1–2 (Castle ≈100 with floor 3).
+- Renames that come with the scene: `CastleHall` → `Castle` (scene list, `SceneGenerator`, `campfires.json` level `castle`).
+- Code: `FloorDoor`, room-aware `CameraFollow` / `LevelRuntime` (several `CameraBounds`), `SceneDoor` loading, baker support for floors.
+
+**Test:** gate → floor 1 → floor 2; the camera never shows another floor; open the shortcut door from floor 2, then use it from floor 1; die on floor 2 and wake at Royal Pantry in the right room.
+
+### 4d: Floor 3 and the Gummy Bear (target about 2 min)
+- **Floor 3, Throne Antechamber:** the floor door from floor 2 → the arena (about 16 tiles) → after it, ***Throne Stairs***, Mr. Maneki's spot (placeholder pedestal; the shop comes in Milestone 5) and the throne-room doors.
+- **Arena:** gates close when Creampup walks in (the floor door back down is locked too), HP bar at the bottom, fight music hook; opens on victory with the frightened meow cue.
+- **Gummy Bear (HP 20, telegraph 0.4 s, never knocked back):** Jump Slam (low shockwaves both ways, jump them); Bounce Charge (dash through or jump over); each attack ends in about 1 s of recovery to punish; at half HP it splits into 2 small bears (HP 6, faster) that take turns attacking.
+- Dying to the bear sends Creampup to *Royal Pantry*; the fight resets. The defeat is kept at the next rest (spec §5).
+- **Throne-room doors:** say "The Boss Room comes in Milestone 5" until then.
+- **Character renames:** sprite sets `UncleScoop` → `MrManeki` and `Mochi` → `PrincessCudding` (folders, strips, ids, placeholders; moved with their `.meta`).
+- Code: `GummyBear`, `Shockwave`, `ArenaController`, boss HP bar in `HUD`.
+
+**Test:** floor 2 → 3; full fight; die and retry from Royal Pantry; mash punch with only left/right, which must fail; win, rest at Throne Stairs, and check the bear stays gone.
 
 ### Choices I made (say if you want any changed)
-1. **Opened shortcuts stay open even after dying** without a rest.
-2. **`|` for rope** and the `@rope` line are additions to the spec's map characters.
-3. **Shortcuts are drop ropes**, not gates; the gate art is used for the arena.
-4. **The Gummy Bear blocks resting only while the fight is on**, since Castle Gate is within 8 tiles of the arena.
+1. **Opened shortcuts stay open even after dying** without a rest (ropes and the castle shortcut door).
+2. **`|` for rope**, the `@rope` line and **`F` floor doors placed by the draft** are additions to the spec's map characters (`F` is in the spec now).
+3. **The Town shortcut is a drop rope**, the existing mechanic, not a gate. The Castle shortcut is a floor door that opens from floor 2.
+4. **The Gummy Bear blocks resting only while the fight is on**, since *Throne Stairs* is close to the arena.
 5. **Rat guard's slow turn** is the forgiving part; set it to 0 for a stricter guard.
 6. **Ground under a river keeps its frosting lip** (the rule tile can't see the Hazard tilemap). I only change this if it looks wrong.
+7. **The old castle silhouette stays in the Forest sky** until a drawn castle exists.
+
+### Open question for 4b: the Forest's river, ropes and jelly pads
+Spec §6 now lists "the river with ropes across it, jelly bounce pads" as **Forest** hazards, but the baked Forest (the old Meadow) has only pits, and re-baking it would wipe your hand edits. Two ways:
+- **A (my pick):** I add a short "hand-edit list" with spots in the Forest where your team paints a river with rope tiles across it and drops in two or three `JellyPad` prefabs (everything is in the palette and `Assets/Prefabs`). No re-bake; the Town needs nothing extra.
+- **B:** leave the Forest as it is and put the first river with ropes and the jelly pads at the start of the Town streets instead.
 
 ### Done in 4a (coded Dec 9, tested Dec 13: all mechanics work)
 - **Hazards:** `~` river and `^` spikes on a new `Hazard` tilemap. On Play, `LevelRuntime` builds trigger boxes from the painted cells (smaller than the art: spike tips and the top of the river surface don't count). `PlayerHealth` checks them with the middle 75% of Creampup's body: 1 heart and back to safe ground, like a pit. Spikes are turned automatically to point away from their wall or ceiling; the baker keeps the rotation.
