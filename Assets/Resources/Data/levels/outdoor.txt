@@ -1,4 +1,4 @@
-@zone meadow 0 0 200 34 "COOKIE MEADOW" ambient_meadow meadow
+@zone meadow 0 0 200 34 "DESSERT FOREST" ambient_meadow meadow
 @pit 139 0 3 1.5
 @pit 147 0 4 1.5
 @deco meadow_picnic_set 4.5 3

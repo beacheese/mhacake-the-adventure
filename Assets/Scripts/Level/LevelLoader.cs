@@ -135,7 +135,8 @@ namespace CakeDog
             Tilemap solid = CreateTilemap(root.transform, "Solid", Layers.GroundName, SortOrder.Tilemap, true);
             // One-way platforms: the tilemap only draws them; LevelRuntime builds thin trigger strips on Play.
             Tilemap oneWay = CreateTilemap(root.transform, "OneWay", Layers.OneWayName, SortOrder.OneWay, false);
-            // Ladders draw in front of the wafer, so the candy-cane hooks hang over the platform's edge.
+            // Ladders and ropes draw in front of the wafer (the rope's top hangs over the platform's edge).
+            // The drawn ladder's top piece only covers the part of the cell below the wafer.
             Tilemap ladder = CreateTilemap(root.transform, "Ladder", Layers.ClimbableName, SortOrder.Tilemap, false);
             // Spikes and the river: drawn only; LevelRuntime builds their trigger strips on Play.
             Tilemap hazard = CreateTilemap(root.transform, "Hazard", Layers.HazardName, SortOrder.Hazard, false);

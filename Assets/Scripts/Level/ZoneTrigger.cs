@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// A zone of a level (spec §6): Cookie Meadow, Chocolate Cave and so on. When Creampup walks into
+    /// A zone of a level (spec §6): the Dessert Forest, the Town and so on. When Creampup walks into
     /// its rectangle it shows the title card (only the first time in a run), switches the ambient loop
     /// and crossfades to the zone's background. Enemies placed inside it use its difficulty, unless an
     /// enemy has its own Difficulty Key.
@@ -16,7 +16,7 @@ namespace CakeDog
         [Tooltip("Remembers that the title card was shown. Zones with the same id share it.")]
         [SerializeField] string zoneId = "meadow";
         [Tooltip("Title card text. Empty = no card.")]
-        [SerializeField] string title = "COOKIE MEADOW";
+        [SerializeField] string title = "DESSERT FOREST";
         [Tooltip("File name of the ambient loop in Assets/Audio/Ambient. Empty = silence.")]
         [SerializeField] string ambient = "ambient_meadow";
         [Tooltip("Key in difficulty.json for the enemies placed in this zone.")]
@@ -31,6 +31,7 @@ namespace CakeDog
         public string Title => title;
         public string Ambient => ambient;
         public string DifficultyKey => difficultyKey;
+        public ParallaxGroup Background => background;
 
         public override Color GizmoColor => new Color(1f, 0.55f, 0.85f, 0.9f);
 

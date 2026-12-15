@@ -13,8 +13,8 @@
       "campfires": [
         { "id": "outdoor_picnic",     "zone": "meadow",   "name": "Picnic Blanket" },
         { "id": "outdoor_lollipop",   "zone": "meadow",   "name": "Lollipop Grove" },
-        { "id": "outdoor_jellyfalls", "zone": "cave",     "name": "Jelly Falls" },
-        { "id": "outdoor_cliffside",  "zone": "approach", "name": "Cliffside Perch" }
+        { "id": "outdoor_fountain",   "zone": "town",     "name": "Fountain Square" },
+        { "id": "outdoor_clocktower", "zone": "town",     "name": "Clock Tower" }
       ]
     },
     {

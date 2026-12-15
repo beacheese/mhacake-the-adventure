@@ -140,7 +140,7 @@ Please report anything that feels off with the value you would change; speeds, j
 
 ## Level map rules
 
-- **Ladders:** every ladder (`H` column) must have a pink platform (`=`) directly above its top tile. The ladder then reaches up through that platform, and climbing to the top puts Creampup on it. Its top piece (candy-cane hooks) is drawn in the platform's cell, over the wafer. A ladder with nothing above it cannot be climbed off at the top: Creampup pops off and drops back down.
+- **Ladders:** every ladder (`H` column) must have a pink platform (`=`) directly above its top tile. The ladder then reaches up through that platform, and climbing to the top puts Creampup on it. Its top piece (the drawn ladder below the wafer) goes in the platform's cell. A ladder with nothing above it cannot be climbed off at the top: Creampup pops off and drops back down.
 - **Slopes:** `/` and `\` are 45°, `[[` and `]]` are 22.5° (always two cells). Every slope needs `#` directly under its low end: a foot tile goes there so the frosting doesn't pinch. The loader warns if one is missing.
 - **Zones:** `@zone <id> <x> <y> <width> <height> "<TITLE>" <ambient> <difficulty>`. The id picks the background: `meadow`, `cave`, `approach`, `castle_hall` or `boss`.
 - **Pits:** `@pit <x> <y> <width> <height>` places a Pit prefab at the bottom of a hole.
@@ -409,6 +409,38 @@ What changed: the Soldier Ant is now the **Soldier Snail** (map character still 
 8. **Snail box:** select a SoldierSnail in the test room (Scene view, Gizmos on): the green box covers the body and shell, but not the antennae, and is 0.85 x 0.65 tiles. Its shoves and turns stop at walls and ledges as before.
 9. **Deaths:** defeat a snail: it plays its drawn die animation (about 1 s) where it stands, then puffs and drops crumbs. During the animation it doesn't hurt you, punches and barks pass through it, and you can't pogo off it. Bees, beetles and rat guards play their placeholder die frames (about 0.4 s) first too. Kill one and rest straight away: you still get its crumbs.
 
+## Milestone 4b part 1: how to test (Dessert Forest re-dress)
+
+The old Cookie Meadow is now the **Dessert Forest** (spec §6). Only the shown names and the art change; the internal ids stay (`meadow`, `Zone_meadow`, `BG_Meadow`), so the Outdoor scene is **not** re-baked.
+
+What changed:
+- **Import:** the hand-drawn backgrounds in `Art/Backgrounds/DessertForest`, `Town` and `Castle` are imported at PPU 115.2 (one picture = one screen, 20 x 11.25 tiles), Full Rect, max size 4096.
+- **`BG_Meadow` prefab** is rebuilt from the Dessert Forest layers, back to front:
+  - bg01, the sky, locked to the camera
+  - the old castle silhouette (kept so the castle shows from the start, until a drawn one exists)
+  - bg02 clouds
+  - bg03 caramel cliffs
+  - bg04 / bg05 trees, alternating side by side
+  - bg06 pink cream, nearest
+
+  The instance already in `Outdoor.unity` (and in the test room) picks them up after Build All.
+- **ParallaxLayer** has an optional **Alternate Sprite**: every other side-by-side copy shows it (bg05 between the bg04s). The choice follows the copy's place in the world, so nothing flips while scrolling. A layer whose anchor was never set takes it on Play from the zone that shows its group. The new Forest layers in `Outdoor.unity` rely on this, because the anchors the baker stored belonged to the old layers.
+- **Ladders** use the drawn `Art/Tiles/ladder.png`: the body in every ladder cell, and in the top cell (behind the wafer) only the part below the wafer, so the rails stop under the platform. The painted ladders in the Forest and the test room change by themselves (same tile asset). Grabbing is unchanged: Creampup's centre within 0.4 tile of the ladder's middle.
+- **Title card:** the zone prefab's title is now DESSERT FOREST. `Zone_meadow` in `Outdoor.unity` has no title of its own, so it shows the new one too.
+- **Data:** `outdoor.txt` and `testroom.txt` say "DESSERT FOREST"; `campfires.json` has *Fountain Square* and *Clock Tower* (ids `outdoor_fountain`, `outdoor_clocktower`, zone `town`) for 4b part 2; `difficulty.json` has the `town` key (x0.9, 0.45 s).
+
+Test:
+1. Run **Tools > Cake Dog > Build All** (code changed, so every step runs). The Console has no errors.
+2. Open `Outdoor.unity`, select `Zone_meadow`: its **Title** reads `DESSERT FOREST`. If it still says COOKIE MEADOW, type it in (Inspector) and save.
+3. Press Play with F3 on and walk the whole Forest, from Picnic Blanket to the exit ledge, at the bottom and up on the high platforms:
+   - the sky always fills the view and the other layers stay on screen at every height;
+   - the trees alternate (waterfall, no waterfall) with no seam or jump where two pictures meet;
+   - the castle silhouette shows at the top;
+   - the title card says DESSERT FOREST (on a new game: the card shows once per run).
+4. **Contrast:** check that Creampup, enemies, pickups and the ground stand out against the new layers, especially in front of the yellow caramel cliffs (bg03). Tell me where anything blends in; each layer can get a tint in `ArtSpecs.cs`.
+5. **Ladders:** climb the tutorial ladder and the tall ladders. The drawn ladder lines up cell to cell, its rails stop just under the pink wafer at the top, and grabbing, climbing off at the top and climbing down from the wafer work as before.
+6. The test room still plays (its Meadow zone shows the Forest layers too; the cave and approach zones keep the old sets).
+7. In the Scene view (not Play) the Forest background now sits near the map's bottom-left corner instead of around the start. That's only the editor preview; on Play it is placed for the camera.
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -421,6 +453,9 @@ What changed: the Soldier Ant is now the **Soldier Snail** (map character still 
 - 3b part 2c, zone baker, Outdoor scene and Cookie Meadow (candle lighting without rest, every pit costs 1 heart): done and tested.
 - 4a, new mechanics in the test room (river, spikes, jelly pad, melting platform, ropes, rat guard): done and tested.
 - Cleanup before 4b (faster Build All, Bake Test Room Only, rope warning fix, backgrounds that always fill the view): done.
-- **Baked scenes open clean (ropes drawn before saving): coded, waiting for your test.**
-- **Before 4b, art and enemy changes (Soldier Snail, HP, cherry bullet, green medicine, punch on frame 4): coded, waiting for your test.**
-- 4b Chocolate Cave, 4c Castle Approach, 4d Castle Hall: not started.
+- Baked scenes open clean (ropes drawn before saving): done.
+- Before 4b, art and enemy changes (Soldier Snail, HP, cherry bullet, green medicine, punch on frame 4): coded and committed.
+- Milestone 4 re-planned for the new world (Dessert Forest + Town outdoors, a 3-floor Castle).
+- 4b part 1, Dessert Forest re-dress (backgrounds, drawn ladder, names): done and tested.
+- **Next: 4b part 2, the Town: waiting for your go.**
+- 4b part 2 Town, 4c Castle floors 1-2, 4d floor 3 and the Gummy Bear: not started.

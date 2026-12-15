@@ -20,16 +20,22 @@ namespace CakeDog.EditorTools
         public float swayPeriod;
     }
 
-    /// <summary>One parallax layer (Docs/Art/BACKGROUNDS.md, HD files).</summary>
+    /// <summary>
+    /// One parallax layer (Docs/Art/BACKGROUNDS.md for the generated _hd files, spec §6 for the hand-drawn
+    /// sets). <see cref="file"/> is relative to Art/Backgrounds, without ".png" (for example
+    /// "DessertForest/bg04" or "bg_meadow_0_sky_hd").
+    /// </summary>
     public class LayerSpec
     {
         public string file;
+        public string alternate;    // drawn on every other side-by-side copy (null = none)
         public float speed;
         public bool wrapX;
         public bool wrapY;
         public bool extendBottom;
         public int order;
         public Vector2 screenOffset;
+        public Color tint = Color.white;
     }
 
     /// <summary>
@@ -52,6 +58,25 @@ namespace CakeDog.EditorTools
         /// <summary>HD art: 128 px = 1 tile. Backgrounds use 64 (their maths is in game pixels).</summary>
         public const float SpritePpu = 128f;
         public const float BackgroundPpu = 64f;
+
+        /// <summary>
+        /// The team's hand-drawn backgrounds (subfolders of Art/Backgrounds: DessertForest, Town, Castle):
+        /// 2304 x 1296 layers, one picture = one screen (20 x 11.25 tiles), spec §2a.
+        /// </summary>
+        public const float HandDrawnBackgroundPpu = 115.2f;
+
+        /// <summary>
+        /// The drawn ladder (Art/Tiles/ladder.png, one 128 px cell that tiles vertically). Slice 0 is the
+        /// whole cell (the ladder's body). Slice 1 is the part below the one-way wafer (the wafer art is the
+        /// top 56 px of its cell), used in the cell behind a wafer at the ladder's top, so the rails stop
+        /// under the platform instead of drawing over it. Its pivot keeps it at the bottom of the cell.
+        /// </summary>
+        public const string LadderFile = "ladder";
+        public static readonly (Rect rect, Vector2 pivot)[] LadderSlices =
+        {
+            (new Rect(0f, 0f, 128f, 128f), new Vector2(0.5f, 0.5f)),
+            (new Rect(0f, 0f, 128f, 72f), new Vector2(0.5f, 64f / 72f)),
+        };
 
         public static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
         public static readonly Vector2 Bottom = new Vector2(0.5f, 0f);
@@ -89,26 +114,33 @@ namespace CakeDog.EditorTools
             new DecoSpec { file = "deco_meadow_picnic_set", sortingOrder = SortOrder.BackDeco },
         };
 
-        static LayerSpec L(string file, float speed, bool wrapX, bool extendBottom, int order, float ox = 0f, float oy = 0f, bool wrapY = false)
+        static LayerSpec L(string file, float speed, bool wrapX, bool extendBottom, int order, float ox = 0f, float oy = 0f,
+                           bool wrapY = false, string alternate = null)
         {
             return new LayerSpec
             {
-                file = file, speed = speed, wrapX = wrapX, wrapY = wrapY, extendBottom = extendBottom,
+                file = file, alternate = alternate, speed = speed, wrapX = wrapX, wrapY = wrapY, extendBottom = extendBottom,
                 order = order, screenOffset = new Vector2(ox, oy)
             };
         }
 
-        /// <summary>Background groups: prefab name, whether it starts visible, and its layers.</summary>
+        /// <summary>
+        /// Background groups: prefab name, whether it starts visible, and its layers.
+        /// BG_Meadow is the <b>Dessert Forest</b> (spec §6; the zone id stays "meadow", so the instance
+        /// already baked into Outdoor.unity picks the new layers up). The other groups still use the
+        /// generated _hd sets until their hand-drawn ones are hooked up (Town in 4b part 2, Castle in 4c).
+        /// </summary>
         public static readonly (string name, bool startVisible, LayerSpec[] layers)[] BackgroundGroups =
         {
             ("BG_Meadow", true, new[]
             {
-                L("bg_meadow_0_sky_hd", 0f, false, false, -100),
-                L("bg_meadow_1_castle_far_hd", 0.05f, false, false, -91, 60f, 20f),
-                L("bg_meadow_1_far_hd", 0.05f, true, true, -90),
-                L("bg_meadow_2_hills_hd", 0.15f, true, true, -80),
-                L("bg_meadow_3_grove_hd", 0.30f, true, true, -70),
-                L("bg_meadow_4_near_hd", 0.50f, true, true, -60),
+                L("DessertForest/bg01", 0f, false, false, -100),                      // sky, locked to the camera
+                // Kept until a drawn castle exists, so the castle shows at the top from the start (spec §6).
+                L("bg_meadow_1_castle_far_hd", 0.05f, false, false, -92, 60f, 20f),
+                L("DessertForest/bg02", 0.05f, true, false, -90),                     // clouds (top edge only)
+                L("DessertForest/bg03", 0.15f, true, true, -80),                      // caramel cliffs
+                L("DessertForest/bg04", 0.30f, true, true, -70, alternate: "DessertForest/bg05"), // trees, with and without the waterfall
+                L("DessertForest/bg06", 0.50f, true, true, -60),                      // pink cream, nearest
             }),
             ("BG_Cave", false, new[]
             {

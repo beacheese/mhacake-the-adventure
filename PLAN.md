@@ -165,7 +165,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
 | 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Creampup and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a, 2b and 2c done and tested (Dec 7)**; 3b is complete (see "Done in 3b part 2c") |
-| 4 Outdoor part 2 + Castle | **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass and rope clean-bake fix done (committed Dec 13 as "Fix before 4b"). Art and enemy changes before 4b (Soldier Snail, HP rebalance, cherry shot, green medicine, die animations) coded and committed (Dec 15). **Re-planned for the new world (Dec 15): Dessert Forest + Town outdoors, a 3-floor Castle** (see "Milestone 4"). **Next: 4b part 1 (Dessert Forest re-dress), waiting for your go** and your answer on the Forest's river and jelly pads. 4b part 2, 4c, 4d not started. The old Chocolate Cave / Castle Approach plan is dropped |
+| 4 Outdoor part 2 + Castle | **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass and rope clean-bake fix done (committed Dec 13 as "Fix before 4b"). Art and enemy changes before 4b (Soldier Snail, HP rebalance, cherry shot, green medicine, die animations) coded and committed (Dec 15). **Re-planned for the new world (Dec 15): Dessert Forest + Town outdoors, a 3-floor Castle** (see "Milestone 4"). Plan approved Dec 15 (river, ropes and jelly pads go to the Town). **4b part 1 (Dessert Forest re-dress) done and tested (Dec 15)** (see "Done in 4b part 1"). **Next: 4b part 2 (Town), waiting for your go.** 4c, 4d not started. The old Chocolate Cave / Castle Approach plan is dropped |
 | 5 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -478,7 +478,7 @@ Steps **with a stop for your test after each**. All numbers are starting values,
 | Step | Build | Your test |
 |---|---|---|
 | **4a** (done) | River, spikes, jelly pad, melting platform, ropes, rat guard, all in the test room | Tested Dec 13 |
-| **4b part 1** | **Dessert Forest re-dress**, no bake: hand-drawn background import, `BG_Meadow` rebuilt from the Dessert Forest layers, the drawn ladder, new names in the data files | Walk the Forest: backgrounds, seams, contrast, ladders |
+| **4b part 1** (done) | **Dessert Forest re-dress**, no bake: hand-drawn background import, `BG_Meadow` rebuilt from the Dessert Forest layers, the drawn ladder, new names in the data files | Tested Dec 15 |
 | **4b part 2** | **Town** drafted and baked into Outdoor above the Forest: the way up, *Fountain Square*, *Clock Tower*, the Town shortcut, the castle gate (message only) | Play Forest → Town gate, time it, count crumbs |
 | **4c** | **Castle** scene, floors 1 and 2: rooms with their own camera bounds, floor doors, the floor 2 → 1 shortcut door; the castle gate now loads the Castle | Gate → floor 1 → floor 2; doors, camera per room, shortcut |
 | **4d** | Castle floor 3: the Gummy Bear arena, then Mr. Maneki's spot, *Throne Stairs* and the throne-room doors (message only) | The fight and the one-button test |
@@ -496,7 +496,7 @@ Steps **with a stop for your test after each**. All numbers are starting values,
 ### Keeping the Dessert Forest untouched (4b and later)
 - **I never ask you to re-bake the Forest.** Baking the Town only replaces tiles inside its rectangle (y 34–70) and its own `Zone_town` object. The shared `CameraBounds` grows upward.
 - **The re-dress needs no scene edit by tools.** The new backgrounds go into the `BG_Meadow` *prefab* (same file, same GUID), so the instance already in `Outdoor.unity` shows them after Build All. The drawn ladder replaces the sprite inside the existing ladder tile asset, so painted ladders update in place.
-- **Two hand edits are yours** (Inspector, `Outdoor.unity`): `Zone_meadow`'s ZoneTrigger **Title** → `DESSERT FOREST` (4b part 1), and the exit sign's text → "Climb the rope up to the Town." (4b part 2). I update `outdoor.txt` and `signs.json` to match, so a future bake says the same.
+- **One hand edit is yours** (Inspector, `Outdoor.unity`, 4b part 2): the exit sign's text → "Climb the rope up to the Town." I update `signs.json` to match. (The Forest title needs no hand edit: `Zone_meadow` has no title of its own and takes the Zone prefab's, now DESSERT FOREST.)
 - **The way up needs no Forest tiles.** The Forest ends on a ledge at about x 196, y 21; a **hanging rope prefab** stored under `Zone_town` hangs from the Town floor down to it. The Town shortcut is inside the Town.
 - **Before baking:** commit, and make sure nobody else has `Outdoor.unity` open. If your team added anything high up at the Forest's right end where the rope hangs, move the rope sideways.
 
@@ -536,7 +536,7 @@ Steps **with a stop for your test after each**. All numbers are starting values,
 - **`ParallaxLayer`:** an optional second sprite used on every other side-by-side copy (for bg04/bg05 and town04/town05). The choice follows the copy's world position, so it doesn't flip while scrolling. Edges tile, so no seam.
 - **Drawn ladder:** the ladder and ladder-top tiles use `Art/Tiles/ladder.png` (tiles vertically). The grab width is re-measured from its rails.
 - **Data:** `outdoor.txt` `@zone meadow … "DESSERT FOREST"`; `campfires.json` new names and ids; `difficulty.json` gets `town`; `signs.json` exit text (used in part 2).
-- **Your hand edit:** `Zone_meadow` Title → `DESSERT FOREST`.
+- **Title:** the Zone prefab's default title becomes DESSERT FOREST; `Zone_meadow` stores no title of its own, so it follows (check it after Build All).
 - **I check:** ground (`tiles_hd_meadow`), deco and Creampup against the new layers. bg03's yellow cliffs are near Creampup's sponge colour; if he blends in, I tint or darken that layer slightly and tell you.
 
 **Test:** Build All; walk the whole Forest at different heights (the layers stay on screen, bg04/bg05 alternate with no seam, the castle shows); climb the ladders; the title card says DESSERT FOREST on a new game. The test room still uses the old sets.
@@ -556,7 +556,7 @@ y 34 └────────────────────────
 Forest: Picnic Blanket (11, 3)   Lollipop Grove (95, 3)                exit ledge (196, 21)
 ```
 
-  1. **Streets** (y 34–47, right to left): the rope up from the Forest ledge; the first rat guard alone on flat ground with a sign (jump over or dash behind); snails; chocolate fountain pools (river hazard) crossed on **melting ice-cream awnings**; ***Fountain Square*** at about x 100, right above Lollipop Grove.
+  1. **Streets** (y 34–47, right to left): the rope up from the Forest ledge; first the Town's teaching hazards over safe ground (your choice B, Dec 15): **jelly pads** up to a ledge, then the first **chocolate river** (fountain pools) crossed on **ropes**, with signs; the first rat guard alone on flat ground with a sign (jump over or dash behind); snails; more pools crossed on **melting ice-cream awnings**; ***Fountain Square*** at about x 100, right above Lollipop Grove.
   2. **Climb** at the left end: ladders up the house walls to the rooftops. A medicine before it.
   3. **Rooftops** (y 48–60, left to right): bitter beetles on roofs and balconies (sign: dash through the beans), rock-candy spikes on the roof ridges, gaps between roofs, bees. ***Clock Tower*** at about x 120.
   4. **Final climb** from the Clock Tower to the **castle gate** at the top, ladders under fire from bees and beetles. A side branch to the right holds a golden cherry.
@@ -601,10 +601,8 @@ Forest: Picnic Blanket (11, 3)   Lollipop Grove (95, 3)                exit ledg
 6. **Ground under a river keeps its frosting lip** (the rule tile can't see the Hazard tilemap). I only change this if it looks wrong.
 7. **The old castle silhouette stays in the Forest sky** until a drawn castle exists.
 
-### Open question for 4b: the Forest's river, ropes and jelly pads
-Spec §6 now lists "the river with ropes across it, jelly bounce pads" as **Forest** hazards, but the baked Forest (the old Meadow) has only pits, and re-baking it would wipe your hand edits. Two ways:
-- **A (my pick):** I add a short "hand-edit list" with spots in the Forest where your team paints a river with rope tiles across it and drops in two or three `JellyPad` prefabs (everything is in the palette and `Assets/Prefabs`). No re-bake; the Town needs nothing extra.
-- **B:** leave the Forest as it is and put the first river with ropes and the jelly pads at the start of the Town streets instead.
+### Decided (Dec 15): the Forest stays as baked
+The Forest keeps only its pits. The first river with ropes and the jelly pads open the Town streets (your choice B). Spec §6 (hazards and climbing rows) is updated to match. Plan approved the same day; 4b part 1 coded first.
 
 ### Done in 4a (coded Dec 9, tested Dec 13: all mechanics work)
 - **Hazards:** `~` river and `^` spikes on a new `Hazard` tilemap. On Play, `LevelRuntime` builds trigger boxes from the painted cells (smaller than the art: spike tips and the top of the river surface don't count). `PlayerHealth` checks them with the middle 75% of Creampup's body: 1 heart and back to safe ground, like a pit. Spikes are turned automatically to point away from their wall or ceiling; the baker keeps the rotation.
@@ -651,3 +649,27 @@ Spec §6 now lists "the river with ropes across it, jelly bounce pads" as **Fore
 Follow-up (your list, same day):
 7. **Snail box** 0.75 x 0.56 → **0.85 x 0.65 tiles** (measured from the source frames: the drawn body is 0.88 wide and 0.61-0.65 tall without the antennae, centred on the pivot within 0.02 tiles). `EnemyFactory` size and the prefab box; the snail's wall and ledge checks use the new half-width (0.425). The headbutt box already reaches the drawn head (0.65 tiles forward in frame 4).
 8. **Die animations for every enemy** (`EnemyBase.Die`): on the killing hit the enemy stops ticking (AI and contact damage), all its colliders turn off (no hits, no auto-pogo, barks fly through), and its `die` clip plays in place if the controller has a `die` state; the puff and crumbs come when the clip ends (snail 11 frames at 12 fps = 0.92 s, the placeholder bee/beetle/rat clips 3 frames at 8 fps = 0.375 s). No `die` state: puff at once, as before. A rest during the animation finishes it first (puff and crumbs), then respawns with colliders on.
+
+### Done in 4b part 1: Dessert Forest re-dress (coded and tested Dec 15)
+- **Spec §6** hazards and climbing rows: Forest = pits only; Town = river with ropes and jelly pads at the start of the streets, then awnings and spikes (your choice B).
+- **Import** (`SpriteImportSetup`): any subfolder of `Art/Backgrounds` (DessertForest, Town, Castle) is a hand-drawn set at PPU 115.2, Full Rect. `Art/Tiles/ladder.png` gets two listed slices (`ArtSpecs.LadderSlices`): the whole cell, and the bottom 72 px (below the 56 px wafer) with its pivot keeping it at the cell bottom. Listed slices can have their own pivots (`Rule.slices`, `PivotAt`).
+- **`BG_Meadow`** (`ArtSpecs.BackgroundGroups`):
+
+  | Layer | Speed | Order |
+  |---|---|---|
+  | bg01 sky | 0, covers the view | −100 |
+  | old castle silhouette | 0.05 | −92 |
+  | bg02 clouds | 0.05, no bottom extension | −90 |
+  | bg03 caramel cliffs | 0.15 | −80 |
+  | bg04 trees, alternating with bg05 | 0.30 | −70 |
+  | bg06 pink cream | 0.50 | −60 |
+
+  `LayerSpec` gained `alternate` and `tint` (white for now); file names are relative to `Art/Backgrounds` and child objects are named like `DessertForest_bg04`.
+- **`ParallaxLayer`:**
+  - `alternateSprite` goes on odd world columns, with its own bottom-row extension. It's ignored with a warning if the layer doesn't wrap or the size differs.
+  - A layer whose `anchor` is still (0, 0) takes it from the `ZoneTrigger` whose `Background` is its group (zone centre x, zone bottom + 5.625). Rebuilding the prefab dropped the anchors the baker had stored on the old layer objects in `Outdoor.unity` (12 orphaned overrides, harmless), and this brings them back without a re-bake.
+  - `ZoneTrigger.Background` getter added.
+- **Ladder tile** (`TileGenerator`): the drawn slices when present, else the old candy-cane pieces. Grab width unchanged: the rails span the whole cell, and the 0.4-tile centre rule already covers them. `LadderWidth` (also used by ropes) stays 0.75.
+- **Names:** `ZoneTrigger` default title DESSERT FOREST (the Outdoor scene has no title override, so the Forest follows the prefab); `outdoor.txt` / `testroom.txt` titles; `campfires.json` *Fountain Square* / *Clock Tower* (`outdoor_fountain`, `outdoor_clocktower`, zone `town`); `difficulty.json` `town` (×0.9, 0.45 s). `signs.json` waits for part 2 (the exit sign must not point at a rope that isn't there yet).
+- **Not changed:** Meadow deco, tiles, the Outdoor scene file, `BG_Cave` / `BG_Approach` (test room).
+- **Known editor-only effect:** in the Scene view the Forest background now sits around the map's bottom-left (the baker's preview placement belonged to the old layers); on Play it is placed for the camera. A Town bake in part 2 doesn't touch it.

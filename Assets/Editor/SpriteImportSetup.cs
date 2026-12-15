@@ -17,9 +17,11 @@ namespace CakeDog.EditorTools
     /// <item>Tiles/: sheets of 128x128 cells with the 4 px gutter (Offset 4, Padding 8), centre pivot.</item>
     /// <item>Objects/: strips with the gutter (ArtSpecs.ObjectStrips) or single images with the pivot from OBJECTS.md.</item>
     /// <item>Deco/: single, bottom pivot. Items/ and UI/: single, centre pivot.</item>
+    /// <item>Tiles/ladder.png: the drawn ladder, two slices (whole cell, and the part below a wafer), ArtSpecs.LadderSlices.</item>
     /// <item>Backgrounds/*_hd.png: single, PPU 64, Full Rect mesh.</item>
+    /// <item>Backgrounds/&lt;set&gt;/*.png (DessertForest, Town, Castle; hand-drawn): single, PPU 115.2, Full Rect.</item>
     /// </list>
-    /// Every sprite: PPU 128 (backgrounds 64), Bilinear, no compression, no mip maps, Clamp, max size 4096.
+    /// Every sprite: PPU 128 (backgrounds 64 or 115.2), Bilinear, no compression, no mip maps, Clamp, max size 4096.
     /// Slices are named &lt;file&gt;_0, _1, ... left to right, top to bottom.
     /// Running it again only touches files whose settings are out of date.
     /// </summary>
@@ -35,10 +37,15 @@ namespace CakeDog.EditorTools
             public bool fullRect;
             public bool physicsShape;
 
-            // Multiple: either square frames with no gutter, or a grid of cells with the gutter.
+            // Multiple: square frames with no gutter, a grid of cells with the gutter, or listed slices.
             public bool squareStrip;
             public int cellWidth;
             public int cellHeight;
+            public (Rect rect, Vector2 pivot)[] slices;
+
+            /// <summary>The pivot of slice <paramref name="index"/> (listed slices have their own).</summary>
+            public Vector2 PivotAt(int index) =>
+                slices != null && index < slices.Length ? slices[index].pivot : pivot;
         }
 
         public static void Run()
@@ -72,6 +79,9 @@ namespace CakeDog.EditorTools
                 return new Rule { multiple = true, squareStrip = true, pivot = isObject ? ArtSpecs.Center : ArtSpecs.Bottom };
             }
 
+            if (folder == ArtSpecs.TilesFolder && file == ArtSpecs.LadderFile)
+                return new Rule { multiple = true, slices = ArtSpecs.LadderSlices, fullRect = true };
+
             if (folder == ArtSpecs.TilesFolder)
                 return new Rule { multiple = true, cellWidth = 128, cellHeight = 128, fullRect = true, physicsShape = true };
 
@@ -95,6 +105,10 @@ namespace CakeDog.EditorTools
                 return new Rule { ppu = ArtSpecs.BackgroundPpu, fullRect = true };
             }
 
+            // The team's hand-drawn sets, one subfolder each: one picture = one screen.
+            if (folder.StartsWith(ArtSpecs.BackgroundsFolder + "/"))
+                return new Rule { ppu = ArtSpecs.HandDrawnBackgroundPpu, fullRect = true };
+
             return null; // Panels and anything else: not handled yet.
         }
 
@@ -111,7 +125,7 @@ namespace CakeDog.EditorTools
 
             string baseName = Path.GetFileNameWithoutExtension(path);
             List<Rect> frames = rule.multiple ? FrameRects(path, rule, width, height) : null;
-            if (SettingsMatch(importer, rule) && (!rule.multiple || SlicesMatch(importer, frames, rule.pivot, baseName))) return false;
+            if (SettingsMatch(importer, rule) && (!rule.multiple || SlicesMatch(importer, frames, rule, baseName))) return false;
 
             // Phase 1: texture settings.
             importer.textureType = TextureImporterType.Sprite;
@@ -154,7 +168,7 @@ namespace CakeDog.EditorTools
                 rect.name = frameName;
                 rect.rect = frames[i];
                 rect.alignment = SpriteAlignment.Custom;
-                rect.pivot = rule.pivot;
+                rect.pivot = rule.PivotAt(i);
                 rects[i] = rect;
             }
 
@@ -170,6 +184,17 @@ namespace CakeDog.EditorTools
         static List<Rect> FrameRects(string path, Rule rule, int width, int height)
         {
             var rects = new List<Rect>();
+
+            if (rule.slices != null)
+            {
+                foreach (var slice in rule.slices)
+                {
+                    if (slice.rect.xMax > width || slice.rect.yMax > height)
+                        Debug.LogWarning("SpriteImportSetup: " + path + " (" + width + "x" + height + ") is smaller than its slice " + slice.rect + ".");
+                    rects.Add(slice.rect);
+                }
+                return rects;
+            }
 
             if (rule.squareStrip)
             {
@@ -232,7 +257,7 @@ namespace CakeDog.EditorTools
         }
 
         /// <summary>Same frame rectangles, pivots and slice names (&lt;file&gt;_0, _1, ...; a renamed file gets its slices renamed).</summary>
-        static bool SlicesMatch(TextureImporter importer, List<Rect> frames, Vector2 pivot, string baseName)
+        static bool SlicesMatch(TextureImporter importer, List<Rect> frames, Rule rule, string baseName)
         {
             SpriteRect[] rects = GetProvider(importer).GetSpriteRects();
             if (rects.Length != frames.Count) return false;
@@ -241,7 +266,7 @@ namespace CakeDog.EditorTools
             {
                 SpriteRect rect = rects[i];
                 if (rect.rect != frames[i] || rect.name != baseName + "_" + i) return false;
-                if (rect.alignment != SpriteAlignment.Custom || (rect.pivot - pivot).sqrMagnitude > 0.0001f) return false;
+                if (rect.alignment != SpriteAlignment.Custom || (rect.pivot - rule.PivotAt(i)).sqrMagnitude > 0.0001f) return false;
             }
             return true;
         }

@@ -22,6 +22,14 @@ namespace CakeDog
     /// evenly until it fills the whole view, so no camera clear colour ever shows at the sides.</item>
     /// </list>
     /// Works for any sprite size and pixels-per-unit (the 2560 x 720 HD layers, 2304 x 1296 Dessert Forest).
+    ///
+    /// <b>Alternating pictures:</b> with an <see cref="alternateSprite"/> (same size as the main one), every
+    /// other side-by-side copy shows it instead, for example Dessert Forest trees with and without the
+    /// waterfall. Which copy shows which follows its place in the world, so nothing flips while scrolling.
+    ///
+    /// <b>Anchor:</b> the baker sets it on each layer. A layer whose anchor was never set (still 0, 0), for
+    /// example one added later to a background group already baked into a scene, takes it on Play from the
+    /// zone that shows its group, with the baker's rule (zone centre x, zone bottom + half a screen).
     /// </summary>
     [DefaultExecutionOrder(1000)] // after the camera follow script
     [RequireComponent(typeof(SpriteRenderer))]
@@ -45,6 +53,9 @@ namespace CakeDog
 
         public bool wrapX = true;
         public bool wrapY = false;
+
+        [Tooltip("Optional: drawn on every other side-by-side copy instead of the main sprite (same size). Needs Wrap X.")]
+        public Sprite alternateSprite;
 
         [Tooltip("Stretch the sprite's bottom pixel row down to the bottom of the view, so the ground of the layer " +
                  "never ends. Use on layers whose bottom row is opaque.")]
@@ -77,8 +88,12 @@ namespace CakeDog
         Vector2 _size;          // sprite size in world units at scale 1
         Vector2 _centre;        // sprite centre relative to its pivot
         Sprite _bottomStrip;
+        Sprite _alternate;           // the alternate sprite, when it can be used
+        Sprite _bottomStripAlternate;
         readonly List<Transform> _copies = new List<Transform>();
         readonly List<Transform> _extensions = new List<Transform>();
+        readonly List<SpriteRenderer> _copyRenderers = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> _extensionRenderers = new List<SpriteRenderer>();
         bool _built;
 
         float SpeedY => speedY < 0f ? speed : speedY;
@@ -108,14 +123,52 @@ namespace CakeDog
             _tileRoot = new GameObject("tiles").transform;
             _tileRoot.SetParent(transform, false);
 
+            if (alternateSprite != null)
+            {
+                if (!wrapX)
+                    Debug.LogWarning("ParallaxLayer: '" + name + "' has an alternate sprite but doesn't wrap horizontally; it is not used.", this);
+                else if (Vector2.Distance(alternateSprite.bounds.size, _size) > 0.01f)
+                    Debug.LogWarning("ParallaxLayer: '" + name + "': the alternate sprite " + alternateSprite.name +
+                                     " is not the same size as " + sprite.name + "; it is not used.", this);
+                else
+                    _alternate = alternateSprite;
+            }
+
             if (extendBottom && !wrapY)
             {
-                Rect rect = sprite.rect; // texture pixels, y = 0 is the bottom row
-                _bottomStrip = Sprite.Create(sprite.texture, new Rect(rect.x, rect.y, rect.width, 1f),
-                                             new Vector2(0.5f, 1f), sprite.pixelsPerUnit, 0, SpriteMeshType.FullRect);
-                _bottomStrip.name = sprite.name + " (bottom row)";
+                _bottomStrip = BottomRow(sprite);
+                if (_alternate != null) _bottomStripAlternate = BottomRow(_alternate);
             }
             _source.enabled = false; // the copies draw instead
+
+            if (anchor == Vector2.zero) TakeAnchorFromZone();
+        }
+
+        /// <summary>The sprite's bottom pixel row, stretched down by the bottom extension.</summary>
+        static Sprite BottomRow(Sprite sprite)
+        {
+            Rect rect = sprite.rect; // texture pixels, y = 0 is the bottom row
+            Sprite strip = Sprite.Create(sprite.texture, new Rect(rect.x, rect.y, rect.width, 1f),
+                                         new Vector2(0.5f, 1f), sprite.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            strip.name = sprite.name + " (bottom row)";
+            return strip;
+        }
+
+        /// <summary>
+        /// For a layer the baker never anchored: the zone whose background is this layer's group gives
+        /// the anchor, by the baker's rule (zone centre x, zone bottom + half a screen).
+        /// </summary>
+        void TakeAnchorFromZone()
+        {
+            ParallaxGroup group = GetComponentInParent<ParallaxGroup>();
+            if (group == null) return;
+            foreach (ZoneTrigger zone in FindObjectsByType<ZoneTrigger>(FindObjectsInactive.Include))
+            {
+                if (zone.Background != group) continue;
+                Rect r = zone.Bounds;
+                anchor = new Vector2(r.center.x, r.yMin + GameCamera.OrthographicSize);
+                return;
+            }
         }
 
         void LateUpdate()
@@ -174,9 +227,18 @@ namespace CakeDog
                     if (!copy.gameObject.activeSelf) copy.gameObject.SetActive(true);
                     copy.localPosition = new Vector3((x0 + column) * _size.x, (y0 + row) * _size.y, 0f);
 
+                    // Every other column (by its place in the world) shows the alternate picture.
+                    bool alternate = _alternate != null && ((x0 + column) & 1) != 0;
+                    Sprite picture = alternate ? _alternate : _source.sprite;
+                    if (_copyRenderers[used].sprite != picture) _copyRenderers[used].sprite = picture;
+
                     Transform extension = _extensions[used];
                     if (extension != null)
+                    {
+                        Sprite strip = alternate && _bottomStripAlternate != null ? _bottomStripAlternate : _bottomStrip;
+                        if (_extensionRenderers[used].sprite != strip) _extensionRenderers[used].sprite = strip;
                         extension.localScale = new Vector3(1f, reach * _bottomStrip.pixelsPerUnit, 1f);
+                    }
                     used++;
                 }
             }
@@ -203,6 +265,8 @@ namespace CakeDog
                 }
                 _copies.Add(copy);
                 _extensions.Add(extension);
+                _copyRenderers.Add(copy.GetComponent<SpriteRenderer>());
+                _extensionRenderers.Add(extension != null ? extension.GetComponent<SpriteRenderer>() : null);
             }
 
             // The group sets alpha and visibility on every renderer; let it see the new ones.
@@ -258,6 +322,7 @@ namespace CakeDog
         void OnDestroy()
         {
             if (_bottomStrip != null) Destroy(_bottomStrip);
+            if (_bottomStripAlternate != null) Destroy(_bottomStripAlternate);
         }
 
 #if UNITY_EDITOR

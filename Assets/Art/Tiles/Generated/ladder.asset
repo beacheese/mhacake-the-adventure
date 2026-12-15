@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d1514134bc4fbd41bb739b1b9a49231, type: 3}
   m_Name: ladder
   m_EditorClassIdentifier: Unity.2D.Tilemap.Extras::UnityEngine.RuleTile
-  m_DefaultSprite: {fileID: 234837185364088563, guid: 42611f188e8e8d044bd77ff1b6e98bce, type: 3}
+  m_DefaultSprite: {fileID: 5266067843512441219, guid: af89289b540244840935a787d513d8ea, type: 3}
   m_DefaultGameObject: {fileID: 0}
   m_DefaultColliderType: 0
   m_TilingRules:
   - m_Id: 0
     m_Sprites:
-    - {fileID: 6734292043562520968, guid: 42611f188e8e8d044bd77ff1b6e98bce, type: 3}
+    - {fileID: 2009299260, guid: af89289b540244840935a787d513d8ea, type: 3}
     m_GameObject: {fileID: 0}
     m_MinAnimationSpeed: 1
     m_MaxAnimationSpeed: 1

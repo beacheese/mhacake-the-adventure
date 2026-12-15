@@ -11,7 +11,7 @@ namespace CakeDog
         public const int Door = -8;
         public const int CampfireGlow = -6;
         public const int Props = -5;          // campfire, sign, merchant cart, Uncle Scoop
-        public const int OneWay = -1;         // wafer platforms, just behind the ladder hooks
+        public const int OneWay = -1;         // wafer platforms, just behind ladders and ropes
         public const int Tilemap = 0;
         public const int Hazard = 1;          // spikes and the chocolate river, in front of the ground's lip
         public const int Gate = 1;

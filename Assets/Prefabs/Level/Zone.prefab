@@ -46,7 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CakeDog.ZoneTrigger
   size: {x: 20, y: 11.25}
   zoneId: meadow
-  title: COOKIE MEADOW
+  title: DESSERT FOREST
   ambient: ambient_meadow
   difficultyKey: meadow
   background: {fileID: 0}

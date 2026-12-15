@@ -453,13 +453,25 @@ namespace CakeDog.EditorTools
                     continue;
                 }
 
-                var child = new GameObject(spec.file);
+                Sprite alternate = null;
+                if (!string.IsNullOrEmpty(spec.alternate))
+                {
+                    alternate = LoadSprite(ArtSpecs.BackgroundsFolder + "/" + spec.alternate + ".png");
+                    if (alternate == null)
+                        Debug.LogWarning("PrefabGenerator: background " + spec.alternate + ".png is missing; " + prefabName +
+                                         " shows " + spec.file + " on every copy instead.");
+                }
+
+                // Named after the file, with its set folder ("DessertForest_bg04").
+                var child = new GameObject(spec.file.Replace('/', '_'));
                 child.transform.SetParent(root.transform, false);
                 var renderer = child.AddComponent<SpriteRenderer>();
                 renderer.sprite = sprite;
                 renderer.sortingOrder = spec.order;
+                renderer.color = spec.tint;
 
                 var layer = child.AddComponent<ParallaxLayer>();
+                layer.alternateSprite = alternate;
                 layer.speed = spec.speed;
                 layer.wrapX = spec.wrapX;
                 layer.wrapY = spec.wrapY;

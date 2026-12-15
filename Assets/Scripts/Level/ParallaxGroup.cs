@@ -6,7 +6,7 @@ namespace CakeDog
     /// <summary>
     /// Parent object holding one zone's ParallaxLayers (e.g. "BG_Meadow").
     /// Zone triggers call ParallaxGroup.ShowOnly(group) so backgrounds crossfade between
-    /// Cookie Meadow / Chocolate Cave / Castle Approach inside the Outdoor scene.
+    /// the Dessert Forest / Town inside the Outdoor scene.
     /// Rooms (Castle Hall, Boss Room) only need one group with startVisible = true.
     ///
     /// During a crossfade the group's back layer (the sky, lowest sorting order) of the incoming group

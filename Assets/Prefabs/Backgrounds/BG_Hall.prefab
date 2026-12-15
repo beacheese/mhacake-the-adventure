@@ -111,6 +111,7 @@ MonoBehaviour:
   screenOffset: {x: 0, y: 0}
   wrapX: 0
   wrapY: 0
+  alternateSprite: {fileID: 0}
   extendBottom: 0
   extendBottomTiles: 30
   coverView: 1
@@ -230,6 +231,7 @@ MonoBehaviour:
   screenOffset: {x: 0, y: 0}
   wrapX: 0
   wrapY: 0
+  alternateSprite: {fileID: 0}
   extendBottom: 0
   extendBottomTiles: 30
   coverView: 0
@@ -398,6 +400,7 @@ MonoBehaviour:
   screenOffset: {x: 0, y: 0}
   wrapX: 0
   wrapY: 0
+  alternateSprite: {fileID: 0}
   extendBottom: 0
   extendBottomTiles: 30
   coverView: 0

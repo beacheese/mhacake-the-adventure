@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &647239779769733437
+--- !u!1 &281447127646661680
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,23 +8,23 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4214414002453286627}
-  - component: {fileID: 227435723641560692}
-  - component: {fileID: 3645696779197797185}
+  - component: {fileID: 8759823546473325613}
+  - component: {fileID: 2471169890649713913}
+  - component: {fileID: 5158986538841519742}
   m_Layer: 0
-  m_Name: bg_meadow_3_grove_hd
+  m_Name: DessertForest_bg06
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4214414002453286627
+--- !u!4 &8759823546473325613
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 647239779769733437}
+  m_GameObject: {fileID: 281447127646661680}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -33,14 +33,134 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4427090515718842231}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &227435723641560692
+--- !u!212 &2471169890649713913
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 647239779769733437}
+  m_GameObject: {fileID: 281447127646661680}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: -60
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: b63c3ca7e2e172746a6b93accb94bf6f, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 20, y: 11.25}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
+--- !u!114 &5158986538841519742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 281447127646661680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed4a864e2edd60341985a303d31a3ffa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CakeDog.ParallaxLayer
+  speed: 0.5
+  speedY: -1
+  anchor: {x: 0, y: 0}
+  screenOffset: {x: 0, y: 0}
+  wrapX: 1
+  wrapY: 0
+  alternateSprite: {fileID: 0}
+  extendBottom: 1
+  extendBottomTiles: 30
+  coverView: 0
+  maxDriftY: 1.5
+  viewMargin: 0.5
+  pixelsPerUnit: 16
+  snapToPixels: 0
+  cam: {fileID: 0}
+--- !u!1 &2187939691221789664
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5076082217309191925}
+  - component: {fileID: 1419738582624258693}
+  - component: {fileID: 5434157919266217432}
+  m_Layer: 0
+  m_Name: DessertForest_bg04
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5076082217309191925
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2187939691221789664}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4427090515718842231}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &1419738582624258693
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2187939691221789664}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -82,24 +202,24 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -70
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 05a7b02f3acd3824db60fe739c1acda1, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 3899bc8b1437840438a5b7450d8e4960, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 40, y: 11.25}
+  m_Size: {x: 20, y: 11.25}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &3645696779197797185
+--- !u!114 &5434157919266217432
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 647239779769733437}
+  m_GameObject: {fileID: 2187939691221789664}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ed4a864e2edd60341985a303d31a3ffa, type: 3}
@@ -111,6 +231,7 @@ MonoBehaviour:
   screenOffset: {x: 0, y: 0}
   wrapX: 1
   wrapY: 0
+  alternateSprite: {fileID: 21300000, guid: 9185bcb9ff15a17489564816c951efb2, type: 3}
   extendBottom: 1
   extendBottomTiles: 30
   coverView: 0
@@ -119,7 +240,7 @@ MonoBehaviour:
   pixelsPerUnit: 16
   snapToPixels: 0
   cam: {fileID: 0}
---- !u!1 &805186455505398037
+--- !u!1 &2300029748395923073
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,23 +248,23 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7622819447427732102}
-  - component: {fileID: 710280757417619194}
-  - component: {fileID: 5246398932641514805}
+  - component: {fileID: 7829054146778012168}
+  - component: {fileID: 8604154842310182156}
+  - component: {fileID: 6321078056066677541}
   m_Layer: 0
-  m_Name: bg_meadow_2_hills_hd
+  m_Name: DessertForest_bg01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7622819447427732102
+--- !u!4 &7829054146778012168
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 805186455505398037}
+  m_GameObject: {fileID: 2300029748395923073}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -152,14 +273,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4427090515718842231}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &710280757417619194
+--- !u!212 &8604154842310182156
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 805186455505398037}
+  m_GameObject: {fileID: 2300029748395923073}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -199,40 +320,41 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -80
+  m_SortingOrder: -100
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 90e7b371fb9c0f54fa6a68faac4b5d16, type: 3}
+  m_Sprite: {fileID: 21300000, guid: dc68c9f980532c64484da6d58b140eb9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 40, y: 11.25}
+  m_Size: {x: 20, y: 11.25}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &5246398932641514805
+--- !u!114 &6321078056066677541
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 805186455505398037}
+  m_GameObject: {fileID: 2300029748395923073}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ed4a864e2edd60341985a303d31a3ffa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CakeDog.ParallaxLayer
-  speed: 0.15
+  speed: 0
   speedY: -1
   anchor: {x: 0, y: 0}
   screenOffset: {x: 0, y: 0}
-  wrapX: 1
+  wrapX: 0
   wrapY: 0
-  extendBottom: 1
+  alternateSprite: {fileID: 0}
+  extendBottom: 0
   extendBottomTiles: 30
-  coverView: 0
+  coverView: 1
   maxDriftY: 1.5
   viewMargin: 0.5
   pixelsPerUnit: 16
@@ -268,12 +390,12 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1241665109977901849}
+  - {fileID: 7829054146778012168}
   - {fileID: 921568254007351322}
-  - {fileID: 5060414733702623495}
-  - {fileID: 7622819447427732102}
-  - {fileID: 4214414002453286627}
-  - {fileID: 7767649087491717459}
+  - {fileID: 1628940080868130426}
+  - {fileID: 4750974910259351309}
+  - {fileID: 5076082217309191925}
+  - {fileID: 8759823546473325613}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2494433287329582148
@@ -370,7 +492,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -91
+  m_SortingOrder: -92
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 61afff332d82626429724471af6c1eff, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -401,6 +523,7 @@ MonoBehaviour:
   screenOffset: {x: 60, y: 20}
   wrapX: 0
   wrapY: 0
+  alternateSprite: {fileID: 0}
   extendBottom: 0
   extendBottomTiles: 30
   coverView: 0
@@ -409,7 +532,7 @@ MonoBehaviour:
   pixelsPerUnit: 16
   snapToPixels: 0
   cam: {fileID: 0}
---- !u!1 &7613714656624470619
+--- !u!1 &4504652817035405578
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -417,23 +540,23 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7767649087491717459}
-  - component: {fileID: 1447826965491752351}
-  - component: {fileID: 5532038135775074741}
+  - component: {fileID: 4750974910259351309}
+  - component: {fileID: 8431694287206224148}
+  - component: {fileID: 5482004651146110343}
   m_Layer: 0
-  m_Name: bg_meadow_4_near_hd
+  m_Name: DessertForest_bg03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7767649087491717459
+--- !u!4 &4750974910259351309
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7613714656624470619}
+  m_GameObject: {fileID: 4504652817035405578}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -442,14 +565,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4427090515718842231}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &1447826965491752351
+--- !u!212 &8431694287206224148
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7613714656624470619}
+  m_GameObject: {fileID: 4504652817035405578}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -489,37 +612,38 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -60
+  m_SortingOrder: -80
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 8fee061ab99b6a944a2e656d313bc5dd, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 080b7ac884a44284698b7d32a2021348, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 40, y: 11.25}
+  m_Size: {x: 20, y: 11.25}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &5532038135775074741
+--- !u!114 &5482004651146110343
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7613714656624470619}
+  m_GameObject: {fileID: 4504652817035405578}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ed4a864e2edd60341985a303d31a3ffa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CakeDog.ParallaxLayer
-  speed: 0.5
+  speed: 0.15
   speedY: -1
   anchor: {x: 0, y: 0}
   screenOffset: {x: 0, y: 0}
   wrapX: 1
   wrapY: 0
+  alternateSprite: {fileID: 0}
   extendBottom: 1
   extendBottomTiles: 30
   coverView: 0
@@ -528,7 +652,7 @@ MonoBehaviour:
   pixelsPerUnit: 16
   snapToPixels: 0
   cam: {fileID: 0}
---- !u!1 &7711925232809350827
+--- !u!1 &6253459023587943273
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -536,23 +660,23 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1241665109977901849}
-  - component: {fileID: 2016758476016711356}
-  - component: {fileID: 6626209617804266638}
+  - component: {fileID: 1628940080868130426}
+  - component: {fileID: 1418404932008322610}
+  - component: {fileID: 509653039946686859}
   m_Layer: 0
-  m_Name: bg_meadow_0_sky_hd
+  m_Name: DessertForest_bg02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1241665109977901849
+--- !u!4 &1628940080868130426
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7711925232809350827}
+  m_GameObject: {fileID: 6253459023587943273}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -561,133 +685,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4427090515718842231}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &2016758476016711356
+--- !u!212 &1418404932008322610
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7711925232809350827}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: -100
-  m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 449508b1d1892234a9e11a3eff17f678, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 21, y: 12.25}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_SpriteSortPoint: 0
-  m_BlendShapeWeights: []
---- !u!114 &6626209617804266638
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7711925232809350827}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ed4a864e2edd60341985a303d31a3ffa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CakeDog.ParallaxLayer
-  speed: 0
-  speedY: -1
-  anchor: {x: 0, y: 0}
-  screenOffset: {x: 0, y: 0}
-  wrapX: 0
-  wrapY: 0
-  extendBottom: 0
-  extendBottomTiles: 30
-  coverView: 1
-  maxDriftY: 1.5
-  viewMargin: 0.5
-  pixelsPerUnit: 16
-  snapToPixels: 0
-  cam: {fileID: 0}
---- !u!1 &8382870542065299510
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5060414733702623495}
-  - component: {fileID: 4716391787641657231}
-  - component: {fileID: 3818479356417363567}
-  m_Layer: 0
-  m_Name: bg_meadow_1_far_hd
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5060414733702623495
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8382870542065299510}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4427090515718842231}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &4716391787641657231
-SpriteRenderer:
-  serializedVersion: 3
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8382870542065299510}
+  m_GameObject: {fileID: 6253459023587943273}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -729,24 +734,24 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -90
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: fba790295913761458a2c43472e2f203, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 283251bb997c70846956371438328e28, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 40, y: 11.25}
+  m_Size: {x: 20, y: 11.25}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &3818479356417363567
+--- !u!114 &509653039946686859
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8382870542065299510}
+  m_GameObject: {fileID: 6253459023587943273}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ed4a864e2edd60341985a303d31a3ffa, type: 3}
@@ -758,7 +763,8 @@ MonoBehaviour:
   screenOffset: {x: 0, y: 0}
   wrapX: 1
   wrapY: 0
-  extendBottom: 1
+  alternateSprite: {fileID: 0}
+  extendBottom: 0
   extendBottomTiles: 30
   coverView: 0
   maxDriftY: 1.5

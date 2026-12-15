@@ -266,8 +266,8 @@ This maps the graded requirement "1st scene Easy → 2nd scene Normal → 3rd/fi
 | Enemies | Forest: snails, bees. Town: + bitter beetles (on rooftops and balconies), + rat guards (streets) | Rat guards, beetles, bees, snails mixed; **Gummy Bear** (elite) on floor 3 | King Cheddar |
 | Enemy speed / attack rate | Forest ×0.8, Town ×0.9 | ×1.0 | §7 |
 | Attack telegraph | Forest 0.5 s, Town 0.45 s | 0.4 s | ≥ 0.3 s |
-| Hazards | Forest: a few pits, the river with ropes across it, jelly bounce pads (cotton-candy trees). Town: + melting ice-cream awnings, rock-candy spikes, chocolate fountain pools (river hazard) | Floor 2 (kitchen): spikes and melting platforms; floors 1 and 3: none | none |
-| Climbing | Forest: short tutorial ladders. Town: ladders up to the rooftops, a long climb to the gate under fire from bees and beetles | Floor 2: ladders/ropes up the kitchen shelves | — |
+| Hazards | Forest: pits only. Town: the river (chocolate fountain pools) with ropes across it and jelly bounce pads at the start of the streets, then melting ice-cream awnings and rock-candy spikes | Floor 2 (kitchen): spikes and melting platforms; floors 1 and 3: none | none |
+| Climbing | Forest: short tutorial ladders. Town: ropes over the river, ladders up to the rooftops, a long climb to the gate under fire from bees and beetles | Floor 2: ladders/ropes up the kitchen shelves | — |
 | Campfires | *Picnic Blanket* (start), *Lollipop Grove* (forest), *Fountain Square* (town), *Clock Tower* (town, before the castle gate) | *Castle Gate* (floor 1, just inside), *Royal Pantry* (floor 2), *Throne Stairs* (floor 3, after the Gummy Bear, beside Mr. Maneki) | none — dying here sends Creampup to *Throne Stairs* |
 | Medicine pickups (refill 1 flask) | 3 | 1 (floor 2) | 0 |
 | Golden cherries | 4, in side branches (2 forest, 2 town) | 1, hidden | 0 |

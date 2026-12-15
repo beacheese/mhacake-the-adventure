@@ -1,4 +1,4 @@
-@zone meadow 0 0 42 24 "COOKIE MEADOW" ambient_meadow meadow
+@zone meadow 0 0 42 24 "DESSERT FOREST" ambient_meadow meadow
 @zone approach 42 0 119 24 "CASTLE APPROACH" ambient_approach approach
 @deco meadow_flower_pink 11.5 2
 @deco meadow_picnic_set 13.5 2

@@ -65,7 +65,13 @@ namespace CakeDog.EditorTools
             Dictionary<int, Sprite> common = LoadSlices(TilesRoot + "/tiles_hd_common.png");
             if (common.Count >= 7)
             {
-                BuildVertical("ladder", common[1], common[0], null);
+                // The drawn ladder (spec §6) when it is sliced: its body, and in the top cell behind the
+                // wafer only the part below the wafer. Otherwise the candy-cane ladder from the common sheet.
+                Dictionary<int, Sprite> drawn = LoadSlices(TilesRoot + "/" + ArtSpecs.LadderFile + ".png");
+                if (drawn.ContainsKey(0) && drawn.ContainsKey(1))
+                    BuildVertical("ladder", drawn[0], drawn[1], null);
+                else
+                    BuildVertical("ladder", common[1], common[0], null);
                 BuildVertical("rope", common[3], common[2], common[4]);
                 BuildPlain("spikes", common[5]);
                 BuildPlain("river", common[6]);
