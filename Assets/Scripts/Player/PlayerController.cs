@@ -87,6 +87,12 @@ namespace CakeDog
         /// <summary>True while hits must be ignored: the dash, the flicker after a hit, and while dead.</summary>
         public bool Invincible => State == PlayerState.Dash || State == PlayerState.Dead || Time.time < invincibleUntil;
 
+        /// <summary>
+        /// True during the flicker that follows a hit (not a dash, not the flicker after a hazard).
+        /// A hit that knocks Creampup into a pit, spikes or the river then costs no second heart.
+        /// </summary>
+        public bool HitInvincible => State != PlayerState.Dead && Time.time < hitInvincibleUntil;
+
         /// <summary>True when Creampup is free to start a punch, shot, heal or medicine.</summary>
         public bool CanAct => State == PlayerState.Idle || State == PlayerState.Walk
                               || State == PlayerState.Jump || State == PlayerState.Fall;
@@ -148,6 +154,7 @@ namespace CakeDog
         float grabBlockedUntil;
         float timedStateEndsAt;
         float invincibleUntil;
+        float hitInvincibleUntil;
         float forcedVx;
         float forcedUntil;
         CombatTuning combat;
@@ -945,6 +952,7 @@ namespace CakeDog
             Grounded = false;
             lastGroundedAt = -10f;
             invincibleUntil = Time.time + invincibleSeconds;
+            hitInvincibleUntil = invincibleUntil;
             BeginAction(PlayerState.Hurt, stunSeconds);
         }
 
@@ -953,6 +961,7 @@ namespace CakeDog
         {
             if (State == PlayerState.Climb) LeaveClimb(PlayerState.Fall);
             invincibleUntil = 0f;
+            hitInvincibleUntil = 0f;
             Machine.Set(PlayerState.Dead);
             currentAnimation = null;
         }

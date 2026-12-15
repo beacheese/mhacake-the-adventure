@@ -106,6 +106,10 @@ namespace CakeDog.EditorTools
                     case 'r':
                         placer.Place("RatGuard", FeetOf(spawn), parent);
                         break;
+                    case 'D':
+                        // A 2-tile-wide door: its feet sit between the D cell and the one to its right.
+                        placer.Place("SceneDoor", FeetOf(spawn) + new Vector2(0.5f, 0f), parent);
+                        break;
                     case 'J':
                         placer.Place("JellyPad", FeetOf(spawn), parent);
                         break;
@@ -176,6 +180,7 @@ namespace CakeDog.EditorTools
         {
             switch (zoneId)
             {
+                case "town": return "BG_Town";
                 case "cave": return "BG_Cave";
                 case "approach": return "BG_Approach";
                 case "castle_hall": return "BG_Hall";

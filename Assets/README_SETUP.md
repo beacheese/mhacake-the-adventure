@@ -142,11 +142,12 @@ Please report anything that feels off with the value you would change; speeds, j
 
 - **Ladders:** every ladder (`H` column) must have a pink platform (`=`) directly above its top tile. The ladder then reaches up through that platform, and climbing to the top puts Creampup on it. Its top piece (the drawn ladder below the wafer) goes in the platform's cell. A ladder with nothing above it cannot be climbed off at the top: Creampup pops off and drops back down.
 - **Slopes:** `/` and `\` are 45°, `[[` and `]]` are 22.5° (always two cells). Every slope needs `#` directly under its low end: a foot tile goes there so the frosting doesn't pinch. The loader warns if one is missing.
-- **Zones:** `@zone <id> <x> <y> <width> <height> "<TITLE>" <ambient> <difficulty>`. The id picks the background: `meadow`, `cave`, `approach`, `castle_hall` or `boss`.
+- **Zones:** `@zone <id> <x> <y> <width> <height> "<TITLE>" <ambient> <difficulty>`. The id picks the background: `meadow` (Dessert Forest), `town`, `cave`, `approach`, `castle_hall` or `boss`. It also picks the tile sheet: `town` uses the `approach` tiles until Town tiles are drawn. Add `hand` at the end for a zone built by hand in the scene: the Bake window then offers only **Set Up** (trigger, background, camera area), never Bake.
+- **Scene door:** `D` is a door to the next scene (the castle gate), 2 tiles wide: the `D` cell and the one to its right, standing on the floor. Its target scene is set on the instance (empty = it only shows a message).
 - **Pits:** `@pit <x> <y> <width> <height>` places a Pit prefab at the bottom of a hole.
 - **Hazards (Milestone 4):** `~` chocolate river and `^` rock-candy spikes go on the Hazard tilemap. Touching either costs 1 heart and puts Creampup back on the last safe ground (like a pit). In a river column the top `~` gets the animated surface, the ones below the body; keep the river reaching the bottom of its pit. Spikes point away from the solid tile they stand on: up on a floor, down from a ceiling, sideways out of a wall.
 - **Jelly pad and melting platform:** `J` (stands on the floor of its cell) and `I` (a wafer at the top of its cell, works like `=`). Both are prefabs.
-- **Ropes:** `|` is a licorice rope, climbed like a ladder (hang it from a ceiling, or put `=` above it like a ladder). A rope hanging from the edge of a ledge is a header line instead: `@rope <column> <ledge height> <length>`, put in the empty column next to the ledge; climbing to its top hops Creampup onto the ledge. Add `closed` at the end for a one-way shortcut: coiled at the top until Creampup presses E up there, then open for good (even after dying).
+- **Ropes:** `|` is a licorice rope, climbed like a ladder (hang it from a ceiling, or put `=` above it like a ladder). A rope hanging from the edge of a ledge is a header line instead: `@rope <column> <ledge height> <length>`, put in the empty column next to the ledge; climbing to its top hops Creampup onto the ledge. Add `closed` at the end for a one-way shortcut: coiled at the top until Creampup presses E up there, then open for good (even after dying). A rope can also hang through a pink wafer (`=` in its column at the ledge height): the floor has no hole to fall into, and climbing to the top stands Creampup on the wafer (the Town's entry rope and shortcut rope work this way).
 - **Rat guard:** `r`.
 - **Zone baking:** in `outdoor.txt`, signs and campfires are matched to the entries of their zone in `signs.json` / `campfires.json`, counted left to right.
 - **Deco:** header lines at the top of the map, `@deco <name> <x> <y>`, where name is a deco prefab without `Deco_` (for example `meadow_flower_pink`), x is the world x of its centre and y the row it stands in (0 = bottom row).
@@ -441,6 +442,72 @@ Test:
 5. **Ladders:** climb the tutorial ladder and the tall ladders. The drawn ladder lines up cell to cell, its rails stop just under the pink wafer at the top, and grabbing, climbing off at the top and climbing down from the wafer work as before.
 6. The test room still plays (its Meadow zone shows the Forest layers too; the cave and approach zones keep the old sets).
 7. In the Scene view (not Play) the Forest background now sits near the map's bottom-left corner instead of around the start. That's only the editor preview; on Play it is placed for the camera.
+
+## Milestone 4b part 2: the Town, built by hand (re-planned Dec 15)
+
+The Outdoor map now goes **right**: the Dessert Forest is x 0-200, the **Town** is to its right (about x 200-400, the same height band y 0-34), and the path leads right to the castle gate. The Town has no ASCII draft: you paint it in `Outdoor.unity`. In `outdoor.txt` its zone line ends in `hand` (`@zone town 200 0 200 34 "TOWN" ambient_town town hand`), so the Bake window shows **Set Up** for it, never Bake.
+
+### Step 1: remove the first (drafted) Town, once
+1. Open `Outdoor.unity`. Run **Tools > Cake Dog > Clear Zone...** (the Bake window). Under **Zones in the open scene**, press **Clear** next to `Zone_town` (it shows y 34-70).
+2. It erases every tile inside that rectangle on all tilemaps (the old streets, rooftops and the wafer hatch), deletes `Zone_town` with everything under it (trigger, `BG_Town`, ropes, enemies, your hand-placed Bakery Corner) and cuts `CameraBounds` back to the Forest (x 0-200, y 0-34). The Forest (y below 34) is not touched.
+3. It doesn't save: look, then **save** the scene (or Undo / close without saving).
+
+### Step 2: set up the new Town zone
+1. Run **Build All** (code changed).
+2. In the Bake window, press **Set Up** next to **TOWN (200 x 34, built by hand)**. It adds `Level_outdoor/Zone_town` with:
+   - `ZoneTrigger` (title TOWN, `ambient_town`, difficulty `town`), x 200-400, y 0-34;
+   - `BG_Town`, whose layers take their anchor from the trigger on Play (**Anchor From Zone** ticked);
+   - empty `Entities`, `Deco` and `Pits` folders for what you drag in;
+   - and it widens `CameraBounds` to x 0-400. No tiles, no entities. The scene is saved.
+3. **Resizing:** select `Zone_town/ZoneTrigger` or `CameraBounds` and drag the handles in the Scene view (or type a Size in the Inspector). The title card, ambient, background (on Play) and enemy difficulty all follow the trigger's rectangle. Grow `CameraBounds` to match, or the camera stops at the old edge.
+
+### Step 3: open the Forest's right end
+At the Forest's right end (from the draft; check your scene): a solid block at x 188-199 with a floor at y 9 (ladder at x 187), wafers at y 11, 14, 17 and 20 climbing right, and the **exit ledge** (solid x 192-199, surface y 21) with the exit sign at x 196. A **wall** fills x 198-199 from y 9 up to y 33.
+1. On `Level_outdoor/Solid`, **erase the wall cells x 198-199, y 21-33** (2 columns x 13 rows). The ledge frosting updates by itself.
+2. Paint the Town's ground from x 200 so its walking surface continues at **y 21** (solid below it), with at least 4 tiles of open air above.
+3. Exit sign: clear its **Text** in the Inspector (it then reads its id `meadow_cave` from `signs.json`: "The Town is just ahead. Keep going right!") or type that text in.
+
+### Hand-building checklist
+**Tilemaps** (all under `Level_outdoor`, shared with the Forest; pick the right one as Active Tilemap in the Tile Palette window, palette "CakeDog Tiles"):
+| Tilemap | Paint |
+|---|---|
+| Solid | `approach_ground` (Town tiles until drawn), `approach_s45_*` / `approach_s22_*` slopes (a `#` under each slope's low end gets its foot tile: paint `approach_foot*`) |
+| OneWay | `approach_oneway` wafers. A ladder needs a wafer directly above its top cell |
+| Ladder | `ladder` (candy cane), `rope` (licorice, hang it from a ceiling or put a wafer above it) |
+| Hazard | `river` / `river_surface` (top cell) for chocolate pools, `spikes` (rotate with [ and ] for walls and ceilings) |
+
+**Prefabs** (drag under `Zone_town/Entities`; they work anywhere, but the folder keeps it tidy):
+| Prefab | Notes |
+|---|---|
+| `Entities/Campfire` | Type only the **Campfire Id**; the name comes from `campfires.json` (leave Display Name as "Campfire" or empty). In order: `outdoor_bakery` *Bakery Corner* (at the entrance), `outdoor_fountain` *Fountain Square* (about halfway), `outdoor_clocktower` *Clock Tower* (the last one before the gate) |
+| `Entities/Sign` | Type only the **Sign Id**, leave Text empty: `town_jelly`, `town_river`, `town_ratguard`, `town_awnings`, `town_beetle`, `town_shortcut` (texts in `signs.json`). One sign per new mechanic, right before it |
+| `Entities/SceneDoor` | The castle gate at the far right, standing on the floor (2 x 3 tiles). Leave Target Scene empty until 4c |
+| `Level/JellyPad`, `Level/MeltingPlatform`, `Level/HangingRope` | Rope: set Length; tick **Starts Closed** for a shortcut |
+| `Level/Pit` | Under every hole whose bottom isn't the level's bottom (falling below y 0 already counts as a pit) |
+| `Enemies/SoldierSnail`, `MercenaryBee`, `BitterBeetle`, `RatGuard` | Difficulty comes from the zone they stand in on Play (town: x0.9 speed, 0.45 s telegraph). Leave their Difficulty Key empty |
+| `Pickups/Pickup_Crumb`, `Pickup_GoldenCherry`, `Pickup_Medicine` | Ids come from their position, so nothing to set |
+
+**Content budget** (Town, about 5 min for a first-time player):
+- **About 200 crumbs:** enemies give about half (snail 3, bee 4, beetle 6, rat guard 7; for example 5 snails, 4 bees, 5 beetles, 5 rat guards = 96), crumb pickups the rest (2 each, so about 50).
+- **2 golden cherries**, each in a side branch off the main path. **2 medicine** pickups. **3 candles** (above). **A few ladders** (and ropes).
+- **Shortcut (optional):** if your layout has a high path, add a closed rope (`HangingRope`, Starts Closed) from it back down to Fountain Square, with the `town_shortcut` sign at its top.
+
+**"One threat at a time" (the Town is Easy):**
+- one new mechanic per section, first over safe ground, with its sign right before it;
+- never an enemy where its hit or knockback can push Creampup into a hazard;
+- at most one active attacker on screen at a time; beetles never cover a ladder or rope;
+- after a hard bit, a flat breather (crumbs, no enemies);
+- nothing within 8 tiles of a candle (or resting is blocked), and keep patrolling enemies off the candle's stretch of floor.
+
+### Test
+1. Clear (step 1), Set Up (step 2), then paint a first stretch past the exit ledge and press Play: walking right off the ledge into the Town shows the TOWN title card, switches to the Town background, and the camera follows to the right.
+2. Drag the trigger's right handle further out and press Play: the background and title card follow; an enemy placed in the new part uses the town values (F3 shows them).
+3. A candle with only its id shows its real name in the rest prompt; a sign with only its id shows its text.
+4. Run **Build All** again: nothing you built in the Town changes. The Bake window never offers to bake the Town.
+
+### Also in this round
+- **Invincibility after a hit:** 1.4 s (was 1.0, `invincibleTime` in `tuning.json`). Every enemy hit (touch, headbutt, spear, coffee bean) goes through the same check, so none lands during it.
+- **From the first Town playtest** (still in): no second heart for a hazard while flickering from a hit; knockback 70; slower bee (100 px/s, 3.5 s between swoops, 0.5 s pause after each swoop); slower snail (20 px/s, 0.35 s headbutt).
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -457,5 +524,6 @@ Test:
 - Before 4b, art and enemy changes (Soldier Snail, HP, cherry bullet, green medicine, punch on frame 4): coded and committed.
 - Milestone 4 re-planned for the new world (Dessert Forest + Town outdoors, a 3-floor Castle).
 - 4b part 1, Dessert Forest re-dress (backgrounds, drawn ladder, names): done and tested.
-- **Next: 4b part 2, the Town: waiting for your go.**
-- 4b part 2 Town, 4c Castle floors 1-2, 4d floor 3 and the Gummy Bear: not started.
+- 4b part 2, first Town (drafted above the Forest): baked and playtested, then dropped for the new plan.
+- **4b part 2, the Town built by hand to the right: tools coded (Clear Zone, Set Up, helpers); waiting for you to clear, set up and build it.**
+- 4c Castle floors 1-2, 4d floor 3 and the Gummy Bear: not started.

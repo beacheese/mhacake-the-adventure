@@ -25,7 +25,7 @@ namespace CakeDog
         const float MaxFallSpeed = 20f;
 
         [Header("Soldier Snail")]
-        [SerializeField] float walkSpeedPx = 30f;
+        [SerializeField] float walkSpeedPx = 20f;
         [Tooltip("1 = starts walking right, -1 = left.")]
         [SerializeField] int startFacing = -1;
 
@@ -33,7 +33,7 @@ namespace CakeDog
         [Tooltip("How far (tiles) the headbutt lunges forward.")]
         [SerializeField] float lungeDistance = 1.5f;
         [Tooltip("Seconds the lunge takes at zone speed 1 (slower zones stretch it).")]
-        [SerializeField] float lungeTime = 0.25f;
+        [SerializeField] float lungeTime = 0.35f;
         [Tooltip("Standing still after the headbutt: the time to punish it.")]
         [SerializeField] float recoverTime = 0.5f;
         [Tooltip("After a counter ends, hits don't start another one for this long.")]

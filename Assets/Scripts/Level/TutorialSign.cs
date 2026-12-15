@@ -19,6 +19,16 @@ namespace CakeDog
         public string Id => signId;
         public string Text => text;
 
+        void Awake()
+        {
+            // Placed by hand with only its id typed in: the text comes from signs.json.
+            if (string.IsNullOrEmpty(text))
+            {
+                SignInfo info = SignDirectory.FindById(signId);
+                if (info != null) text = info.text;
+            }
+        }
+
         /// <summary>Sets id and text before the first frame (used when spawned from a level map).</summary>
         public void Init(SignInfo info)
         {

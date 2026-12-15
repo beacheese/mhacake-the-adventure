@@ -5,18 +5,21 @@ namespace CakeDog
     /// <summary>
     /// Mercenary Bee (spec §7): HP 2. Hovers around its spawn point in a sine wave. When Creampup is
     /// near, it glows (the telegraph), then swoops at the spot where he was when the glow started,
-    /// so moving away dodges it. Then it flies back and hovers until it can attack again.
+    /// so moving away dodges it. At the end of the swoop it hangs still for a moment (a window to hit
+    /// it), then flies back and hovers until it can attack again.
     /// Flies through terrain. Teaches shooting.
     /// </summary>
     public class MercenaryBee : EnemyBase
     {
-        enum Mode { Hover, Telegraph, Swoop, Return }
+        enum Mode { Hover, Telegraph, Swoop, Pause, Return }
 
         [Header("Mercenary Bee")]
-        [SerializeField] float swoopSpeedPx = 150f;
+        [SerializeField] float swoopSpeedPx = 100f;
         [SerializeField] float returnSpeedPx = 50f;
         [Tooltip("Seconds between swoops at attack rate 1.")]
-        [SerializeField] float attackCooldown = 2.5f;
+        [SerializeField] float attackCooldown = 3.5f;
+        [Tooltip("Seconds the bee hangs still at the end of a swoop before flying back: a window to hit it.")]
+        [SerializeField] float swoopEndPause = 0.5f;
         [SerializeField] float hoverWidth = 1.2f;
         [SerializeField] float hoverBob = 0.35f;
 
@@ -92,9 +95,15 @@ namespace CakeDog
                     float step = swoopSpeedPx / Tuning.PixelsPerUnit * speedScale * dt;
                     Vector2 next = Vector2.MoveTowards(position, target, step);
                     body.MovePosition(next);
-                    if ((next - target).sqrMagnitude < 0.0025f || modeTime > 2f) SetMode(Mode.Return, "fly");
+                    if ((next - target).sqrMagnitude < 0.0025f || modeTime > 3f) SetMode(Mode.Pause, "fly");
                     break;
                 }
+
+                case Mode.Pause:
+                    // Hangs where the swoop ended (still hurts on touch), then heads home.
+                    body.MovePosition(position);
+                    if (modeTime >= swoopEndPause) SetMode(Mode.Return, "fly");
+                    break;
 
                 case Mode.Return:
                 {

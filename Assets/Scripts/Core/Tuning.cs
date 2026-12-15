@@ -89,8 +89,8 @@ namespace CakeDog
 
         // Taking damage
         public float hurtStun = 0.35f;
-        public float invincibleTime = 1.0f;
-        public float knockbackPx = 110f;
+        public float invincibleTime = 1.4f;
+        public float knockbackPx = 70f;
         public float knockbackUpPx = 70f;
         public float hitStop = 0.05f;
         public float shakeAmount = 0.12f;

@@ -19,7 +19,13 @@
         { "id": "meadow_rest",     "zone": "meadow", "text": "Press E at a lit candle to rest: hearts and medicine refill, and enemies come back." },
         { "id": "meadow_shoot",    "zone": "meadow", "text": "K or right click to bark. A bark costs 3 sugar." },
         { "id": "meadow_dash",     "zone": "meadow", "text": "L or Shift to dash. You can't be hurt while dashing." },
-        { "id": "meadow_cave",     "zone": "meadow", "text": "The Chocolate Cave is closed for now. You made it through Cookie Meadow!" }
+        { "id": "meadow_cave",     "zone": "meadow", "text": "The Town is just ahead. Keep going right!" },
+        { "id": "town_beetle",     "zone": "town",   "text": "Bitter beetles spit coffee beans. Dash (L / Shift) right through a bean: you can't be hurt while dashing." },
+        { "id": "town_shortcut",   "zone": "town",   "text": "Press E by the coiled rope to drop it. Then it's a quick way up here from Fountain Square." },
+        { "id": "town_awnings",    "zone": "town",   "text": "Ice-cream awnings melt soon after you land on them. Keep hopping!" },
+        { "id": "town_ratguard",   "zone": "town",   "text": "Rat guards block punches and barks with their cracker shield. Jump over them or dash behind, then hit their back. A pogo from above always works." },
+        { "id": "town_river",      "zone": "town",   "text": "Don't touch the chocolate! Jump at a rope and hold W / Up to grab it, then jump to the next one." },
+        { "id": "town_jelly",      "zone": "town",   "text": "Land on the jelly pad to bounce up high. Press Space again in the air for a double jump." }
       ]
     }
   ]

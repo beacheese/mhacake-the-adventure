@@ -165,7 +165,7 @@ Today the HUD, rest menu, Defeat Screen and the like are built from code when th
 | 1b Movement | **Done**, playtested in the test room; your feedback below is applied |
 | 2 Combat core | **Done**, playtested in the test room; all feedback below is applied and tested (including walking while drinking and the pogo refilling both double jump and air dash) |
 | 3 Enemies + Outdoor part 1 | **3a done and tested**, including the last feedback round (punch-only knockback, slower beetle). **3b part 1 done and tested (Dec 7):** HD art switch in the test room, the test room as a baked scene (re-baked by Build All, read on Play like the real scenes, one Creampup and one following camera), and the sugar reset on rest and retry (see "Done in 3b part 1" below). **Now: 3b part 2** in steps 2a, 2b, 2c (see below); **2a, 2b and 2c done and tested (Dec 7)**; 3b is complete (see "Done in 3b part 2c") |
-| 4 Outdoor part 2 + Castle | **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass and rope clean-bake fix done (committed Dec 13 as "Fix before 4b"). Art and enemy changes before 4b (Soldier Snail, HP rebalance, cherry shot, green medicine, die animations) coded and committed (Dec 15). **Re-planned for the new world (Dec 15): Dessert Forest + Town outdoors, a 3-floor Castle** (see "Milestone 4"). Plan approved Dec 15 (river, ropes and jelly pads go to the Town). **4b part 1 (Dessert Forest re-dress) done and tested (Dec 15)** (see "Done in 4b part 1"). **Next: 4b part 2 (Town), waiting for your go.** 4c, 4d not started. The old Chocolate Cave / Castle Approach plan is dropped |
+| 4 Outdoor part 2 + Castle | **4a done and tested (Dec 13)**, also after the Creampup rename. Cleanup pass and rope clean-bake fix done (committed Dec 13 as "Fix before 4b"). Art and enemy changes before 4b (Soldier Snail, HP rebalance, cherry shot, green medicine, die animations) coded and committed (Dec 15). **Re-planned for the new world (Dec 15): Dessert Forest + Town outdoors, a 3-floor Castle** (see "Milestone 4"). Plan approved Dec 15 (river, ropes and jelly pads go to the Town). **4b part 1 (Dessert Forest re-dress) done and tested (Dec 15)** (see "Done in 4b part 1"). You moved `BG_Meadow` in the scene by hand (still plays correctly). 4b part 2: the first Town (drafted above the Forest) was baked and playtested Dec 15, then **re-planned the same day: the Town is built by hand to the right of the Forest**. Tools coded (see "4b part 2, re-planned"); **waiting for you to clear the old Town, set up the new zone and build it**. 4c, 4d not started. The old Chocolate Cave / Castle Approach plan is dropped |
 | 5 to 8 | Not started |
 
 ### Art pipeline switch (Dec 2026, from the team's art chats) — part of 3b
@@ -479,7 +479,7 @@ Steps **with a stop for your test after each**. All numbers are starting values,
 |---|---|---|
 | **4a** (done) | River, spikes, jelly pad, melting platform, ropes, rat guard, all in the test room | Tested Dec 13 |
 | **4b part 1** (done) | **Dessert Forest re-dress**, no bake: hand-drawn background import, `BG_Meadow` rebuilt from the Dessert Forest layers, the drawn ladder, new names in the data files | Tested Dec 15 |
-| **4b part 2** | **Town** drafted and baked into Outdoor above the Forest: the way up, *Fountain Square*, *Clock Tower*, the Town shortcut, the castle gate (message only) | Play Forest → Town gate, time it, count crumbs |
+| **4b part 2** | **Town built by hand to the right** of the Forest (re-planned Dec 15): Clear Zone and Set Up tools, the hand-built zone flag, campfire and sign helpers; then you paint it | Walk Forest → Town gate, time it, count crumbs |
 | **4c** | **Castle** scene, floors 1 and 2: rooms with their own camera bounds, floor doors, the floor 2 → 1 shortcut door; the castle gate now loads the Castle | Gate → floor 1 → floor 2; doors, camera per room, shortcut |
 | **4d** | Castle floor 3: the Gummy Bear arena, then Mr. Maneki's spot, *Throne Stairs* and the throne-room doors (message only) | The fight and the one-button test |
 
@@ -541,7 +541,7 @@ Steps **with a stop for your test after each**. All numbers are starting values,
 
 **Test:** Build All; walk the whole Forest at different heights (the layers stay on screen, bg04/bg05 alternate with no seam, the castle shows); climb the ladders; the title card says DESSERT FOREST on a new game. The test room still uses the old sets.
 
-### 4b part 2: Town (target about 5 min first time)
+### 4b part 2: Town drafted above the Forest (dropped Dec 15, replaced by "4b part 2, re-planned")
 - `outdoor.txt` grows upward to **200 × 70**; the Forest rows don't change. `@zone town 0 34 200 36 "TOWN" ambient_town town`. Tiles: `approach` style; background: new `BG_Town` (town01 sky tinted ~25% cooler so Creampup reads, town02 clouds, town03 castle wall, town04 / town05 alternating).
 - Route, three legs that always lead up:
 
@@ -641,7 +641,7 @@ The Forest keeps only its pits. The first river with ropes and the jelly pads op
 ### Before 4b: art and enemy changes (your list, Dec 15; compiled outside Unity with no errors or warnings, waiting for your test)
 1. **Rename Soldier Ant → Soldier Snail** everywhere, like the Creampup rename: `SoldierSnail.cs` and `Prefabs/Enemies/SoldierSnail.prefab` (moved with their `.meta`, so scenes stay linked; the instance names in `Outdoor.unity` and `TestRoom.unity` were renamed in place, nothing re-baked), sprite set id `soldiersnail`, `Art/Sprites/SoldierSnail` and `Art/Animations/SoldierSnail` (strips, clips and controller moved with their `.meta`), `EnemyKind.SoldierSnail`, docs and the ASCII legend. The map character stays `a`. The placeholder `hurt` strip and clip are gone; Build All drops the controller's `hurt` state.
 2. **Snail frames:** `CharacterFrameImporter` has a per-character `flipX`; the snail source (`ArtSource/SoldierSnail/<walk|attack|die>/`) uses baseline offset 51 (feet at y = 460 on 512) and is mirrored so the strips face right. Attack is 768 px → 192 px frames.
-3. **Snail counter-attack** (`SoldierSnail`): patrol and contact damage as before. A punch, pogo or bark that leaves it alive starts a counter (when grounded and off cooldown): face Creampup → wind-up on attack frames 1-2 with the telegraph glow for the zone telegraph → 1.5-tile headbutt on frames 3-4 (0.25 s at speed 1, slower zones stretch it; stops at walls and ledges) with its own head box that hurts even during the touch grace → 0.5 s recovery → 1.5 s cooldown. Hits during the counter still damage it but don't shove or stop it. Frames are held with the new `EnemyBase.ShowFrame` (animator speed 0). Tunable on the prefab: `lungeDistance`, `lungeTime`, `recoverTime`, `counterCooldown`, `headbuttDamage`.
+3. **Snail counter-attack** (`SoldierSnail`): patrol and contact damage as before. A punch, pogo or bark that leaves it alive starts a counter (when grounded and off cooldown): face Creampup → wind-up on attack frames 1-2 with the telegraph glow for the zone telegraph → 1.5-tile headbutt on frames 3-4 (0.25 s at speed 1, 0.35 s since the Town playtest, slower zones stretch it; stops at walls and ledges) with its own head box that hurts even during the touch grace → 0.5 s recovery → 1.5 s cooldown. Hits during the counter still damage it but don't shove or stop it. Frames are held with the new `EnemyBase.ShowFrame` (animator speed 0). Tunable on the prefab: `lungeDistance`, `lungeTime`, `recoverTime`, `counterCooldown`, `headbuttDamage`.
 4. **HP:** bee 2, snail 3, beetle 5, rat guard 5; Gummy Bear unchanged (20, splits into two 6-HP bears). **Crumbs:** snail 3 (unchanged, so the Meadow stays at 12x3 + 6x4 + 45x2 = 150), bee 4, beetle 5 → 6, rat guard 7. Cave (~120) and Approach (~80) reach ~350 by how many enemies and pickups 4b and 4c place.
 5. **Items:** the importer also turns `ArtSource/Items/<name>.png` (512 px) into `Art/Items/<name>.png` (128 px). `bullet.png` is the bark shot (static sprite, flipped to the left; the old `bark` placeholder set, strip and controller are deleted). `medicine.png` (green) is the pickup and the HUD flask (empty = the same bottle tinted plum); glow `#7ED67E`, green pickup burst. `item_medicine.png` and `hud_flask_full/empty.png` are deleted.
 6. **Punch on frame 4:** the attack clip is 6 frames at 30 fps (0.2 s); `punchHitTime` 0.18 → 0.2, the hitbox is live 0.100-0.134 s (frame 4) and is always tested at least once, so a slow frame can't skip it. Combo window and recoveries unchanged (0.3 s). The pogo keeps its old 0.04 s start through a new `pogoActiveFrom`.
@@ -673,3 +673,53 @@ Follow-up (your list, same day):
 - **Names:** `ZoneTrigger` default title DESSERT FOREST (the Outdoor scene has no title override, so the Forest follows the prefab); `outdoor.txt` / `testroom.txt` titles; `campfires.json` *Fountain Square* / *Clock Tower* (`outdoor_fountain`, `outdoor_clocktower`, zone `town`); `difficulty.json` `town` (×0.9, 0.45 s). `signs.json` waits for part 2 (the exit sign must not point at a rope that isn't there yet).
 - **Not changed:** Meadow deco, tiles, the Outdoor scene file, `BG_Cave` / `BG_Approach` (test room).
 - **Known editor-only effect:** in the Scene view the Forest background now sits around the map's bottom-left (the baker's preview placement belonged to the old layers); on Play it is placed for the camera. A Town bake in part 2 doesn't touch it.
+### Done in the first 4b part 2 (Town above the Forest; dropped Dec 15)
+Your calls (Dec 15): one sign per new mechanic; the full route as planned, no early cut; we cut after you time it.
+
+- **Draft** (`outdoor.txt`, now 200 x 70; the 34 Forest rows are unchanged, the diff is additions only): `@zone town 0 34 200 36 "TOWN" ambient_town town`, `@rope 197 37 16` (entry), `@rope 104 48 11 closed` (shortcut). Built from shapes by a scratch script, not typed by hand.
+- **Layout bands:** street slab y 34–36 (street surface 37); a 3-tile "rooftop floor" y 45–47 over x 2–157 (the streets' ceiling, the rooftops' floor at 48); a town wall at x 158–160 from y 45 to the top, so the jelly side branch at the right can't reach the rooftops.
+- **Route as planned:**
+  1. Streets, right to left: jelly pad up to Terrace A (7 up, more than a double jump), then the river on 3 ropes (4 tiles apart), the first rat guard alone, a snail, awnings over a pool, *Fountain Square* (x 99), then a pool on 3 awnings, two rat guards and a snail, a pool with one rope, a rat guard and the medicine at x 14.
+  2. Climb: two ladders at the left end.
+  3. Rooftops, left to right: six houses (three with gable roofs from 45° slopes, spike ridges on two), two spiked alleys, 3 beetles, 2 bees, a medicine, a rat guard on a flat roof, a wafer bridge over Fountain Square, the coiled shortcut rope, *Clock Tower* (x 121).
+  4. Final climb (x 115–145, y 48 → 65): two ladders and wafers, 2 beetles, a bee; the castle gate at (138, 65).
+- **Golden cherries:** one at the top of a jelly side branch (second pad on Terrace A → wafers at y 51 and 55), one on two wafers right of the gate (a fall lands on the rooftop floor, not back in the streets).
+- **Content:** 5 snails, 4 bees, 5 beetles, 5 rat guards (≈96 crumbs) + 50 crumb pickups (100) ≈ **196**; 2 medicine, 3 candles (Bakery Corner added after the first playtest), 6 signs.
+- **Code:**
+  - `LevelBakerZones.ThemeFor`: `town` → `approach` tiles. `LevelBaker.BackgroundFor`: `town` → `BG_Town`.
+  - `ArtSpecs`: `BG_Town` (town01 sky ×`TownSkyTint` (0.82, 0.88, 1), town02 clouds 0.05, town03 castle wall 0.15, town04/town05 alternating 0.30). `L()` takes a `tint`.
+  - New `SceneDoor` (map `D`, prefab `Entities/SceneDoor` with the closed/open castle door art and an E prompt): E loads its target scene; with no target (until 4c) it says the gate is shut.
+  - `LevelLoader` and `LevelBaker` place `D` (2 tiles wide, feet between the D cell and the one to its right).
+  - `signs.json`: the Forest exit sign says "Climb the rope up to the Town."; six `town_*` signs listed left to right.
+- **Camera bounds:** no change needed; the zone bake already only grows the shared `CameraBounds` (union with the old rectangle), so hand edits to it are kept.
+
+**Choices made while coding (say if you want any changed)**
+1. **Ropes through wafers instead of holes.** The entry rope hangs through a 2-cell wafer hatch in the Town floor, and the shortcut rope through the bridge over Fountain Square. Climbing to the top stands Creampup on the wafer, and nobody can fall into a hole by walking over it. Down on the hatch drops back to the Forest.
+2. **Rest-safe candles.** No patrolling enemy shares a stretch of floor with Fountain Square or the Clock Tower, so resting there isn't blocked by a snail wandering by. The nearest enemies are 11+ tiles away.
+3. **Town sky tint by multiply** (the existing layer tint), not a true 25% blend: peach becomes a dusty rose, the yellow a softer green. One colour in `ArtSpecs.TownSkyTint`.
+4. **One rat guard on a rooftop** (flat 10-tile roof), the other four in the streets.
+
+### Town playtest fixes (your list, Dec 15; compiled outside Unity, waiting for your retest)
+Your playtest: 7–8 min to the gate without collecting, many deaths. Hearts stay at 3 for now.
+1. **Hazard after a hit:** `PlayerController.HitInvincible` (the flicker set by `Hurt`, not the dash or the flicker after a hazard). `PlayerHealth.FallIntoHazard` checks it first: knocked in during that flicker → back to safe ground, no heart. Covers pits, spikes, the river and falling out of the level. `knockbackPx` 110 → 70.
+2. **Bee:** `swoopSpeedPx` 150 → 100, `attackCooldown` 2.5 → 3.5 s, new `Pause` mode: hangs still `swoopEndPause` 0.5 s where the swoop ended (contact damage still on), then returns. The swoop's safety cap went from 2 to 3 s for the slower speed.
+3. **Snail:** `walkSpeedPx` 30 → 20, `lungeTime` 0.25 → 0.35.
+4. **Bakery Corner** (`outdoor_bakery`): `C` at (194, 37), right of the jelly sign (moved 191 → 190); third Town entry in `campfires.json` (Town candles are named left to right). Placed by a Town re-bake, or dragged in by hand (README).
+5. `town05.png` replaced by you (floor line raised 20 px); same size, `.meta` unchanged.
+
+New values are script defaults; Build All rebuilds the enemy prefabs, and no scene instance overrides them.
+
+### 4b part 2, re-planned: the Town built by hand to the right (your plan, Dec 15; tools coded, compiled outside Unity)
+After the first Town playtest you changed the plan: the Outdoor map goes **right** (Forest x 0–200, Town about x 200–400, y 0–34), and you build the Town by hand in `Outdoor.unity`. Your calls: exit at the Forest's y 21 ledge; both helpers; the Town shortcut is optional (only if the layout has a high path); the Town may grow wider or taller while you paint.
+
+- **Hand-built zones:** a `@zone` line may end in `hand` (`LevelLoader.Zone.handBuilt`). `outdoor.txt` is back to the Forest only (identical to the 4b part 1 commit) plus `@zone town 200 0 200 34 "TOWN" ambient_town town hand`. `BakeZone` refuses hand-built zones.
+- **Bake window** (also opened by the new **Tools > Cake Dog > Clear Zone...**):
+  - a hand-built zone shows **Set Up** instead of Bake (`LevelBaker.SetUpHandZone`, new `Editor/LevelZoneTools.cs`): `Zone_<id>` with its `ZoneTrigger`, its background group (every layer gets **Anchor From Zone**), empty Entities / Deco / Pits folders, and `CameraBounds` grown to take it in. No tiles, no entities. Refuses if `Zone_<id>` already exists;
+  - a new list **Zones in the open scene** with **Clear** per `Zone_*` (`LevelBaker.ClearZone`): erases every tile in the zone trigger's own rectangle on all tilemaps of the level, deletes the zone object, rebuilds the ground collider and cuts `CameraBounds` to its intersection with the remaining zones (hand changes inside them kept). Asks first, undoable as one step, doesn't save.
+- **Resizing by hand:** `ZoneTrigger` and `CameraBounds` already had Scene-view handles (`RectAreaEditor`). What follows the trigger: title card, ambient and background switch (bounds checks on Play), enemy difficulty (assigned on Play by position inside the trigger), and now the background anchor: new `ParallaxLayer.anchorFromZone` takes the anchor from the zone on every Play instead of the stored one.
+- **Helpers:** a `Campfire` whose name is empty or the prefab's "Campfire" takes its name from `campfires.json` by id (`CampfireDirectory.FindById`); a `TutorialSign` with empty text takes it from `signs.json` by id (`SignDirectory.FindById`).
+- **Invincibility:** `invincibleTime` 1.0 → 1.4 s. Checked: every enemy damage path (contact, snail headbutt, rat spear, coffee bean, dummy) calls `PlayerHealth.TakeDamage`, which returns at once while `Invincible`; nothing else lowers hearts except hazards (no heart while flickering from a hit).
+- **Data:** the Forest exit sign `meadow_cave` reads "The Town is just ahead. Keep going right!" (your hand edit, or clear the instance's text). `campfires.json` keeps `outdoor_bakery`, `outdoor_fountain`, `outdoor_clocktower`; `signs.json` keeps the six `town_*` texts for hand-placed signs.
+- **Spec:** §1 (through the Town), §3 (hand-built zones), §5 and §6 (Bakery Corner; 400 × 34 map with the Town to the right; route, climbing, optional shortcut; "the main path always leads right, toward the castle"; new diagram).
+- **README:** "Milestone 4b part 2: the Town, built by hand": clear the old Town, set up, open the Forest's right end (erase the wall x 198–199, y 21–33; Town ground surface at y 21), and the hand-building checklist (tilemaps and palette tiles, prefabs, ids, content budget, "one threat at a time").
+- **Kept from the drafted Town:** `BG_Town`, `SceneDoor`, the `town` theme and background mapping, and the playtest fixes (hazards after a hit, knockback 70, bee, snail).

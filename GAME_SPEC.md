@@ -48,7 +48,7 @@ Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)
 **Plot**
 1. Creampup and Princess Cudding are having a picnic. Cudding steals the cherry off Creampup's head and runs off; Creampup chases her, gets distracted chasing its own tail, and gets dizzy.
 2. Suddenly King Cheddar's rat army throws a net over Cudding and carries her away. All that's left is the cherry she stole, dropped on the grass.
-3. Creampup puts the cherry back on its head, sniffs the **caramel drops** Cudding left on the ground, and follows the scent to King Cheddar's **Cheesecake Castle** at the top of the hill: through the **Dessert Forest** (snails gathering treats for the feast) → up through the **Town** the rats have taken over (the king's soldiers lie in wait) → the castle gate. Inside the castle Creampup climbs floor by floor; on the top floor a hired **Gummy Bear** bodyguard guards the hall before the throne room. After beating it Creampup hears Cudding's frightened meow behind the big doors.
+3. Creampup puts the cherry back on its head, sniffs the **caramel drops** Cudding left on the ground, and follows the scent to King Cheddar's **Cheesecake Castle** at the top of the hill: through the **Dessert Forest** (snails gathering treats for the feast) → through the **Town** the rats have taken over (the king's soldiers lie in wait) → the castle gate. Inside the castle Creampup climbs floor by floor; on the top floor a hired **Gummy Bear** bodyguard guards the hall before the throne room. After beating it Creampup hears Cudding's frightened meow behind the big doors.
 4. A Hollow Knight-style duel with King Cheddar, who gets furious in phase 2.
 5. Ending: Creampup frees Cudding. No longer alone, she isn't scared any more: Cudding stares at King Cheddar... and the final shot before the end screen is Cudding chasing the king off-screen, with Creampup running behind, tongue out. Cat chases mouse again — order restored.
 
@@ -151,7 +151,7 @@ Assets/
 - **Enemy base class:** HP, contact damage, knockback (from punches, normal enemies only), white hit-flash, death effect, drop table, reads difficulty multipliers
 
 ### Level authoring
-**Final workflow: scenes are edited visually in Unity.** The ASCII maps below are only the first draft. `Tools > Cake Dog > Bake ASCII Level to Scene` converts a draft once into its scene (Tilemaps painted with a generated **Tile Palette** + **prefab instances** for every entity). After baking, **the scene is the source of truth**: the team paints tiles with the Tile Palette and drags prefabs from `Assets/Prefabs/` into the scene. `Build All` must never overwrite a gameplay scene that already exists. Per-instance data (campfire name, sign text, zone name, etc.) is set in the Inspector. Only one person edits a given scene at a time (Git can't merge scene files well). The Outdoor scene also needs **zone trigger areas** (name, ambient, difficulty) placed as prefabs.
+**Final workflow: scenes are edited visually in Unity.** The ASCII maps below are only the first draft. `Tools > Cake Dog > Bake ASCII Level to Scene` converts a draft once into its scene (Tilemaps painted with a generated **Tile Palette** + **prefab instances** for every entity). After baking, **the scene is the source of truth**: the team paints tiles with the Tile Palette and drags prefabs from `Assets/Prefabs/` into the scene. `Build All` must never overwrite a gameplay scene that already exists. Per-instance data (campfire name, sign text, zone name, etc.) is set in the Inspector. Only one person edits a given scene at a time (Git can't merge scene files well). The Outdoor scene also needs **zone trigger areas** (name, ambient, difficulty) placed as prefabs. **A zone can also be built entirely by hand** (the Town): its `@zone` line ends in `hand`, the bake tool never bakes it and only sets up its zone trigger, background and camera area, and the team paints and places everything else. Its trigger and the camera area can be resized with handles; the background, title card and enemy difficulty follow the trigger.
 
 Draft format (ASCII):
 Drafts are **ASCII text maps** in `Assets/Resources/Data/levels/*.txt` (1 char = 1 tile). The bake tool turns them into Unity **Tilemaps** (solid and slopes: `TilemapCollider2D` + `CompositeCollider2D`; one-way platforms, ladders and hazards: their own tilemaps, whose trigger zones are built from the painted tiles on Play) plus entity prefab instances. A header line per zone declares its rectangle and settings (`@zone <id> <x> <y> <width> <height> "<TITLE>" <ambient> <difficulty>`), and the bake tool bakes **one zone at a time**, touching only that zone's rectangle, so a zone can be added later without wiping hand edits in the others. Each pickup gets a stable ID (scene + tile position) for collected-pickup tracking, including pickups placed by hand.
@@ -237,23 +237,26 @@ A campfire is a giant birthday candle stuck in a cupcake.
 - **Can't rest while enemies are close** (any enemy within ~8 tiles or aggroed): show "You can't rest with enemies nearby".
 - **No leveling** — a campfire heals, refills, saves and lets you travel.
 - **Fast travel:** choosing **Travel** lists every campfire lit so far, grouped by level, with its name. Picking one fades out, loads that level if needed and places Creampup resting at that campfire — **arriving counts as a rest** (heal, refill, save, enemies respawn, new respawn point). Only lit campfires appear, so a castle campfire can only be reached by travel after walking there once. Useful for going back for missed golden cherries.
-- Campfires (names set on each campfire in the scene, defaults in `Resources/Data/campfires.json`): Outdoor — *Picnic Blanket* (start), *Lollipop Grove* (Dessert Forest), *Fountain Square*, *Clock Tower* (Town, the last one before the castle gate); Castle — *Castle Gate* (floor 1), *Royal Pantry* (floor 2), *Throne Stairs* (floor 3, beside Mr. Maneki and the throne-room doors). The Boss Room has none; dying there sends Creampup to *Throne Stairs*.
+- Campfires (names set on each campfire in the scene, defaults in `Resources/Data/campfires.json`): Outdoor — *Picnic Blanket* (start), *Lollipop Grove* (Dessert Forest), *Bakery Corner* (Town entrance), *Fountain Square*, *Clock Tower* (Town, the last one before the castle gate); Castle — *Castle Gate* (floor 1), *Royal Pantry* (floor 2), *Throne Stairs* (floor 3, beside Mr. Maneki and the throne-room doors). The Boss Room has none; dying there sends Creampup to *Throne Stairs*.
 - Dying always sends Creampup back to the last campfire he rested at.
 
 ---
 
 ## 6. World layout & difficulty by scene
 
-The game is **one connected world in three gameplay scenes** (each its own Unity scene, loaded through `SceneFlow` with a transition), Castlevania / Hollow Knight style but small: an outdoor map that climbs the hill to King Cheddar's castle, the castle itself (several floors in one scene, linked by floor doors), then the throne room.
+The game is **one connected world in three gameplay scenes** (each its own Unity scene, loaded through `SceneFlow` with a transition), Castlevania / Hollow Knight style but small: an outdoor map that leads right, through the forest and the town, to King Cheddar's castle, the castle itself (several floors in one scene, linked by floor doors), then the throne room.
 
 ```
-                                   +------------------- Scene 2: Castle -------------------+
-  Town (upper half, climbing) --gate-->| Floor 1 Entrance Hall --F--> Floor 2 Royal Kitchen  |
-        ^ climb                        |   --F--> Floor 3 Throne Antechamber (Gummy Bear,   |
-  Dessert Forest (lower half, start)   |          Mr. Maneki, Throne Stairs) --doors--+     |
-  \___ Scene 1: Outdoor (one big scene) ___/                                          |     |
-                                   +--------------------------------------------------|-----+
-                                                                Scene 3: Boss Room <--+
+  Scene 1: Outdoor (one big scene, the path leads right)
+  +------------------------------+------------------------------+
+  | Dessert Forest (start)  -->  | Town (built by hand)  -->  D |--gate--+
+  +------------------------------+------------------------------+        |
+                                                                         v
+  +------------------------ Scene 2: Castle -------------------------------------+
+  | Floor 1 Entrance Hall --F--> Floor 2 Royal Kitchen --F--> Floor 3 Throne     |
+  | Antechamber (Gummy Bear, Mr. Maneki, Throne Stairs) --doors--+               |
+  +--------------------------------------------------------------|---------------+
+                                             Scene 3: Boss Room <--+
 ```
 
 This maps the graded requirement "1st scene Easy → 2nd scene Normal → 3rd/final scene Hard" directly: **Outdoor = Easy, Castle = Normal, Boss Room = Hard**.
@@ -261,17 +264,17 @@ This maps the graded requirement "1st scene Easy → 2nd scene Normal → 3rd/fi
 | | Scene 1 — Outdoor | Scene 2 — Castle | Scene 3 — Boss Room |
 |---|---|---|---|
 | Difficulty | **Easy** (ramps gently by zone) | **Normal** | **Hard** (Hollow Knight, §7) |
-| Layout | One map, **200 wide**: the **Dessert Forest** zone is the existing bottom part (200 × 34, built as "Cookie Meadow"); the **Town** zone sits above it (about 200 × 36, rectangle where the Cave was planned) and climbs up to the castle gate at the top | **Three floors in one scene**, each its own room with its own camera bounds, linked by **floor doors** (§6 Castle floors). Floor 1 about 60 × 12, floor 2 about 50 × 24 (a vertical kitchen climb), floor 3 about 40 × 14 | One room about **48 × 18 tiles** (≈2.4 × 1.6 screens); camera follows inside the room bounds |
-| Route | Dessert Forest (bottom, start) → Town (rooftops and streets, climbing) → castle gate | Gate → Entrance Hall → Royal Kitchen → Throne Antechamber: Gummy Bear arena → Mr. Maneki + *Throne Stairs* → throne-room doors | King Cheddar |
+| Layout | One map, about **400 × 34**: the **Dessert Forest** zone on the left (x 0–200, built as "Cookie Meadow"), the **Town** zone to its right (about x 200–400, the same height band; it may grow wider or taller while it is painted), ending at the castle gate on the far right. The Town is **built by hand** in the scene (no ASCII draft, §3) | **Three floors in one scene**, each its own room with its own camera bounds, linked by **floor doors** (§6 Castle floors). Floor 1 about 60 × 12, floor 2 about 50 × 24 (a vertical kitchen climb), floor 3 about 40 × 14 | One room about **48 × 18 tiles** (≈2.4 × 1.6 screens); camera follows inside the room bounds |
+| Route | Dessert Forest (left, start) → Town (streets and rooftops, heading right) → castle gate at the right end | Gate → Entrance Hall → Royal Kitchen → Throne Antechamber: Gummy Bear arena → Mr. Maneki + *Throne Stairs* → throne-room doors | King Cheddar |
 | Enemies | Forest: snails, bees. Town: + bitter beetles (on rooftops and balconies), + rat guards (streets) | Rat guards, beetles, bees, snails mixed; **Gummy Bear** (elite) on floor 3 | King Cheddar |
 | Enemy speed / attack rate | Forest ×0.8, Town ×0.9 | ×1.0 | §7 |
 | Attack telegraph | Forest 0.5 s, Town 0.45 s | 0.4 s | ≥ 0.3 s |
 | Hazards | Forest: pits only. Town: the river (chocolate fountain pools) with ropes across it and jelly bounce pads at the start of the streets, then melting ice-cream awnings and rock-candy spikes | Floor 2 (kitchen): spikes and melting platforms; floors 1 and 3: none | none |
-| Climbing | Forest: short tutorial ladders. Town: ropes over the river, ladders up to the rooftops, a long climb to the gate under fire from bees and beetles | Floor 2: ladders/ropes up the kitchen shelves | — |
-| Campfires | *Picnic Blanket* (start), *Lollipop Grove* (forest), *Fountain Square* (town), *Clock Tower* (town, before the castle gate) | *Castle Gate* (floor 1, just inside), *Royal Pantry* (floor 2), *Throne Stairs* (floor 3, after the Gummy Bear, beside Mr. Maneki) | none — dying here sends Creampup to *Throne Stairs* |
+| Climbing | Forest: short tutorial ladders, then the climb to the exit ledge (y 21) that leads into the Town. Town: ropes over the river and a few ladders (rooftops, side branches) | Floor 2: ladders/ropes up the kitchen shelves | — |
+| Campfires | *Picnic Blanket* (start), *Lollipop Grove* (forest), *Bakery Corner* (town entrance), *Fountain Square* (town), *Clock Tower* (town, before the castle gate) | *Castle Gate* (floor 1, just inside), *Royal Pantry* (floor 2), *Throne Stairs* (floor 3, after the Gummy Bear, beside Mr. Maneki) | none — dying here sends Creampup to *Throne Stairs* |
 | Medicine pickups (refill 1 flask) | 3 | 1 (floor 2) | 0 |
 | Golden cherries | 4, in side branches (2 forest, 2 town) | 1, hidden | 0 |
-| Shortcuts | 1 one-way shortcut in the Town (a ladder or gate that only opens from the upper side) back down to *Fountain Square* | 1 floor door from floor 2 back to floor 1 that unlocks from the upper side | — |
+| Shortcuts | Town: **optional**. If the Town layout has a high path, a closed rope from it back down to *Fountain Square* (opened from the top) | 1 floor door from floor 2 back to floor 1 that unlocks from the upper side | — |
 | Target first-time playtime | **~10 min** (forest ~5, town ~5) | **~6–7 min** (floor 1 ~1.5, floor 2 ~3, floor 3 ~2 incl. the Gummy Bear) | ~3–4 min |
 
 The targets add up to about 20 minutes. Aim for **18–20 minutes for a first-time player before retries**, so the >15 minute requirement still holds for a player who never dies.
@@ -297,7 +300,7 @@ Generated `_hd` sets that are no longer used once these are in: `bg_meadow_*`, `
 
 - **Zone title cards:** entering a zone or castle floor for the first time shows its name ("DESSERT FOREST", "TOWN", "ENTRANCE HALL", "ROYAL KITCHEN", "THRONE ANTECHAMBER") for ~2 s, Hollow Knight style. Outdoor zones are trigger areas; they also switch the ambient loop and the difficulty values.
 - **Internal ids may stay as they are** (`meadow` zone id, `Zone_meadow`, `tiles_hd_meadow`, `ambient_meadow`): only the displayed names change, so nothing already baked has to be re-baked.
-- **No in-game map** (scope). The world must read by sight instead: the castle is visible at the top from the start, and the main path always leads upward.
+- **No in-game map** (scope). The world must read by sight instead: the castle is visible from the start, and the main path always leads right, toward the castle.
 - **The boss and the Castle are tuned to Hollow Knight difficulty** (see §7). The Outdoor scene stays Easy — the difficulty ramp is a graded requirement.
 - **Tutorial:** the Dessert Forest zone has **tutorial signs**: move, jump and double jump, punch, pogo punch, shoot, dash, climb, medicine, campfire (rest). Place a few enemies where pogo and shooting are worth practicing.
 - **Adjust sizes after measuring with the gameplay timer** — a developer plays much faster than a first-time player.

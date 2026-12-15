@@ -212,8 +212,9 @@ MonoBehaviour:
   knockbackDistance: 0.8
   knockbackTime: 0.15
   touchGraceAfterHit: 0.4
-  swoopSpeedPx: 150
+  swoopSpeedPx: 100
   returnSpeedPx: 50
-  attackCooldown: 2.5
+  attackCooldown: 3.5
+  swoopEndPause: 0.5
   hoverWidth: 1.2
   hoverBob: 0.35

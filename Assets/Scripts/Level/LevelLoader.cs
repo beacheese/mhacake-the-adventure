@@ -22,6 +22,7 @@ namespace CakeDog
     ///   ~  chocolate river (Hazard tilemap; the top cell of each column gets the animated surface)
     ///   ^  rock-candy spikes (Hazard tilemap; turned to point away from the solid tile they sit on)
     ///   J  jelly bounce pad   I  melting platform   (prefabs, placed by the baker)
+    ///   D  door to the next scene (SceneDoor prefab, 2 tiles wide: the D cell and the one to its right)
     ///   |  licorice rope (climbable, on the Ladder tilemap like H)
     ///   d  training dummy   z  spiky dummy   (test objects)
     /// </code>
@@ -33,7 +34,8 @@ namespace CakeDog
     ///                     centre, y = the row it stands in (0 = bottom row); sunk 1/32 tile into the frosting
     /// </code>
     /// <code>
-    ///   @zone id x y width height "TITLE" ambient difficulty    a zone rectangle (spec §3)
+    ///   @zone id x y width height "TITLE" ambient difficulty [hand]    a zone rectangle (spec §3);
+    ///                                                           hand = built by hand in the scene, never baked
     ///   @pit x y width height                                   the bottom of a pit (a Pit prefab)
     ///   @rope x y length [closed]                               a HangingRope prefab: x = its column,
     ///                                                           y = the ledge height it hangs from;
@@ -93,6 +95,8 @@ namespace CakeDog
         public class Zone
         {
             public string id, title, ambient, difficulty;
+            /// <summary>Built by hand in the scene: the Bake window only sets up its trigger and background.</summary>
+            public bool handBuilt;
             public Rect rect;
         }
 
@@ -259,6 +263,7 @@ namespace CakeDog
                         case 'r':   // rat guard
                         case 'J':   // jelly bounce pad
                         case 'I':   // melting platform
+                        case 'D':   // door to the next scene (the castle gate)
                             result.spawns.Add(new Spawn { symbol = c, x = x, y = y });
                             break;
                         default:
@@ -366,7 +371,8 @@ namespace CakeDog
             var spaces = new[] { ' ', '\t' };
             string[] before = quoted[0].Split(spaces, System.StringSplitOptions.RemoveEmptyEntries);
             string[] after = quoted[2].Split(spaces, System.StringSplitOptions.RemoveEmptyEntries);
-            if (before.Length != 6 || after.Length != 2) return null;
+            bool hand = after.Length == 3 && after[2] == "hand";
+            if (before.Length != 6 || (after.Length != 2 && !hand)) return null;
 
             var n = new float[4];
             for (int i = 0; i < n.Length; i++)
@@ -380,7 +386,8 @@ namespace CakeDog
                 rect = new Rect(n[0], n[1], n[2], n[3]),
                 title = quoted[1],
                 ambient = after[0],
-                difficulty = after[1]
+                difficulty = after[1],
+                handBuilt = hand
             };
         }
 

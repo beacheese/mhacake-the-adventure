@@ -196,6 +196,8 @@ MonoBehaviour:
     prefab: {fileID: 4580319742893609435, guid: 930c9bf70f230dd4da6837626626e4dc, type: 3}
   - name: BG_Meadow
     prefab: {fileID: 3452165412740870798, guid: 50ec05b7ccb1f644f9eb2c7daa97a28a, type: 3}
+  - name: BG_Town
+    prefab: {fileID: 3538777642288813618, guid: 9b9f4e23b4768fc43a0348b141571bc2, type: 3}
   - name: BitterBeetle
     prefab: {fileID: 5463859346592580976, guid: f076264d58f483940b3d11373cdbd31a, type: 3}
   - name: CameraBounds
@@ -250,6 +252,8 @@ MonoBehaviour:
     prefab: {fileID: 6524907830957690727, guid: cea6edaa11b8d5b44ace971fc1d9cadf, type: 3}
   - name: RatGuard
     prefab: {fileID: 6951736368602213369, guid: 9917ee1c9045d34408562109b63ab976, type: 3}
+  - name: SceneDoor
+    prefab: {fileID: 4408466210474206480, guid: a7390acb013f32644ba09e47ef6c6ecb, type: 3}
   - name: Sign
     prefab: {fileID: 6879768925369521043, guid: eb038df41403a744c88b6cd3a1d91cf7, type: 3}
   - name: SoldierSnail

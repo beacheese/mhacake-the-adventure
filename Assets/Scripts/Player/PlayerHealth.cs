@@ -94,16 +94,20 @@ namespace CakeDog
 
         /// <summary>
         /// A pit, spikes or the chocolate river: Creampup goes back to the last safe ground
-        /// and loses <paramref name="amount"/> hearts, every time, even while flickering or dashing.
+        /// and loses <paramref name="amount"/> hearts, also while dashing. Exception: while he still
+        /// flickers from a hit (an enemy knocked him in), the hit already cost its heart, so he is
+        /// only put back on safe ground.
         /// </summary>
         public void FallIntoHazard(int amount)
         {
             GameState state = GameState.Instance;
             if (dying || state == null) return;
 
+            bool knockedIn = controller.HitInvincible;
             combat?.Interrupt();
             // Move him first, so a death here happens on solid ground rather than falling on.
             controller.ReturnToSafeGround(tuning.invincibleTime);
+            if (knockedIn) return;
 
             if (DamageModifier != null) amount = DamageModifier(amount);
             if (amount <= 0) return;

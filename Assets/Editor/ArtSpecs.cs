@@ -115,14 +115,21 @@ namespace CakeDog.EditorTools
         };
 
         static LayerSpec L(string file, float speed, bool wrapX, bool extendBottom, int order, float ox = 0f, float oy = 0f,
-                           bool wrapY = false, string alternate = null)
+                           bool wrapY = false, string alternate = null, Color? tint = null)
         {
             return new LayerSpec
             {
                 file = file, alternate = alternate, speed = speed, wrapX = wrapX, wrapY = wrapY, extendBottom = extendBottom,
-                order = order, screenOffset = new Vector2(ox, oy)
+                order = order, screenOffset = new Vector2(ox, oy), tint = tint ?? Color.white
             };
         }
+
+        /// <summary>
+        /// The Town sky (town01, peach to yellow) is close to Creampup's cream, so it is multiplied by
+        /// a cool lilac-blue (spec §2a "open art issues": ~25% cooler). Peach becomes a dusty rose and
+        /// the yellow a softer green; Creampup's cream and sponge stay well apart from both.
+        /// </summary>
+        public static readonly Color TownSkyTint = new Color(0.82f, 0.88f, 1f);
 
         /// <summary>
         /// Background groups: prefab name, whether it starts visible, and its layers.
@@ -141,6 +148,14 @@ namespace CakeDog.EditorTools
                 L("DessertForest/bg03", 0.15f, true, true, -80),                      // caramel cliffs
                 L("DessertForest/bg04", 0.30f, true, true, -70, alternate: "DessertForest/bg05"), // trees, with and without the waterfall
                 L("DessertForest/bg06", 0.50f, true, true, -60),                      // pink cream, nearest
+            }),
+            // The Town (spec §6): its own hand-drawn set; shown when Creampup enters the Town zone.
+            ("BG_Town", false, new[]
+            {
+                L("Town/town01", 0f, false, false, -100, tint: TownSkyTint),         // sky, locked to the camera
+                L("Town/town02", 0.05f, true, false, -90),                            // clouds (top edge only)
+                L("Town/town03", 0.15f, true, true, -80),                             // castle wall
+                L("Town/town04", 0.30f, true, true, -70, alternate: "Town/town05"),   // houses, with and without the fountain
             }),
             ("BG_Cave", false, new[]
             {

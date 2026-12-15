@@ -28,8 +28,20 @@ namespace CakeDog.EditorTools
 
         public static string ScenePath(string sceneName) => SceneGenerator.GameFolder + "/" + sceneName + ".unity";
 
-        /// <summary>The tile sheet a zone is painted with.</summary>
-        static string ThemeFor(string zoneId) => zoneId == "castle_hall" || zoneId == "boss" ? "castle" : zoneId;
+        /// <summary>
+        /// The tile sheet a zone is painted with. The Town uses the Castle Approach sheet until Town
+        /// tiles are drawn (spec §6).
+        /// </summary>
+        static string ThemeFor(string zoneId)
+        {
+            switch (zoneId)
+            {
+                case "castle_hall":
+                case "boss": return "castle";
+                case "town": return "approach";
+                default: return zoneId;
+            }
+        }
 
         public static void BakeZone(string levelName, string sceneName, string zoneId)
         {
@@ -51,6 +63,11 @@ namespace CakeDog.EditorTools
             if (zone == null)
             {
                 Debug.LogError("LevelBaker: level '" + levelName + "' has no '@zone " + zoneId + "' line.");
+                return;
+            }
+            if (zone.handBuilt)
+            {
+                Debug.LogError("LevelBaker: " + zone.title + " is built by hand in the scene ('hand' in its @zone line), so it is never baked.");
                 return;
             }
 

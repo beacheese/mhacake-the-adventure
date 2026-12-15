@@ -18,7 +18,11 @@ namespace CakeDog
     public class Campfire : MonoBehaviour
     {
         [SerializeField] string campfireId = "";
-        [SerializeField] string displayName = "Campfire";
+        /// <summary>The prefab's name: counts as "not set", so a known id can fill in its real name.</summary>
+        const string DefaultName = "Campfire";
+
+        [Tooltip("Shown in the rest prompt and the travel list. Empty (or \"Campfire\") = the name of this id in campfires.json.")]
+        [SerializeField] string displayName = DefaultName;
 
         [Header("Art (set by the setup tool)")]
         [SerializeField] SpriteStripPlayer visual;
@@ -60,6 +64,13 @@ namespace CakeDog
             {
                 Vector3 p = transform.position;
                 campfireId = SceneManager.GetActiveScene().name + ":fire:" + Mathf.FloorToInt(p.x) + "," + Mathf.FloorToInt(p.y);
+            }
+
+            // Placed by hand with only its id typed in: the name comes from campfires.json.
+            if (string.IsNullOrEmpty(displayName) || displayName == DefaultName)
+            {
+                CampfireInfo info = CampfireDirectory.FindById(campfireId);
+                if (info != null && !string.IsNullOrEmpty(info.name)) displayName = info.name;
             }
         }
 

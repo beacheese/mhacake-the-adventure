@@ -144,6 +144,10 @@ namespace CakeDog.EditorTools
         [MenuItem(Menu + "Bake ASCII Level to Scene", false, 10)]
         static void Bake() => BakeLevelWindow.Open();
 
+        /// <summary>The same window: its lower list has a Clear button for each zone of the open scene.</summary>
+        [MenuItem(Menu + "Clear Zone...", false, 11)]
+        static void ClearZone() => BakeLevelWindow.Open();
+
         [MenuItem(Menu + "Steps/Project Setup", false, 20)]
         static void StepProject() => ProjectSetup.Run();
 

@@ -63,6 +63,21 @@ namespace CakeDog
             return new SignInfo { id = levelName + "_" + zoneId + "_sign" + index, text = "..." };
         }
 
+        /// <summary>The entry with this id in any level, or null (hand-placed signs look up their text).</summary>
+        public static SignInfo FindById(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            Load();
+            foreach (SignLevel level in file.levels)
+            {
+                foreach (SignInfo info in level.signs)
+                {
+                    if (info.id == id) return info;
+                }
+            }
+            return null;
+        }
+
         public static SignInfo Get(string levelName, int index)
         {
             Load();

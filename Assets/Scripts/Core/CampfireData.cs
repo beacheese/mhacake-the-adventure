@@ -63,6 +63,21 @@ namespace CakeDog
             return new CampfireInfo { id = levelName + "_" + zoneId + "_fire" + index, name = "Campfire " + (index + 1) };
         }
 
+        /// <summary>The entry with this id in any level, or null (hand-placed candles look up their name).</summary>
+        public static CampfireInfo FindById(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            Load();
+            foreach (CampfireLevel level in file.levels)
+            {
+                foreach (CampfireInfo info in level.campfires)
+                {
+                    if (info.id == id) return info;
+                }
+            }
+            return null;
+        }
+
         public static CampfireInfo Get(string levelName, int index)
         {
             Load();

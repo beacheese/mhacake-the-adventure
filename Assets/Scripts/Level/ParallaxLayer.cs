@@ -30,6 +30,7 @@ namespace CakeDog
     /// <b>Anchor:</b> the baker sets it on each layer. A layer whose anchor was never set (still 0, 0), for
     /// example one added later to a background group already baked into a scene, takes it on Play from the
     /// zone that shows its group, with the baker's rule (zone centre x, zone bottom + half a screen).
+    /// So does every layer with <see cref="anchorFromZone"/> on (hand-built zones), whatever is stored.
     /// </summary>
     [DefaultExecutionOrder(1000)] // after the camera follow script
     [RequireComponent(typeof(SpriteRenderer))]
@@ -47,6 +48,10 @@ namespace CakeDog
         [Tooltip("World position of the CAMERA at which this layer's centre sits at screen centre + screenOffset. " +
                  "Outdoor zones: the lowest camera position in that zone. Rooms: the room centre.")]
         public Vector2 anchor;
+
+        [Tooltip("On Play, take the anchor from the zone that shows this group (its centre x, its bottom + half a screen), " +
+                 "ignoring the stored one. Set on hand-built zones, so the background follows the zone when it is resized.")]
+        public bool anchorFromZone;
 
         [Tooltip("Game pixels (16 per tile), y up. Where the centre sits relative to the screen centre when the camera is at the anchor.")]
         public Vector2 screenOffset;
@@ -141,7 +146,7 @@ namespace CakeDog
             }
             _source.enabled = false; // the copies draw instead
 
-            if (anchor == Vector2.zero) TakeAnchorFromZone();
+            if (anchorFromZone || anchor == Vector2.zero) TakeAnchorFromZone();
         }
 
         /// <summary>The sprite's bottom pixel row, stretched down by the bottom extension.</summary>

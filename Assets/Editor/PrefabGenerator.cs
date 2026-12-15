@@ -8,14 +8,14 @@ namespace CakeDog.EditorTools
     /// Builds the entity prefabs in Assets/Prefabs from the real art (Docs/Art/) and the placeholder
     /// character animators. Drag them into scenes; the ASCII test room spawns the same prefabs.
     /// <list type="bullet">
-    /// <item>Entities/Campfire, Entities/Sign</item>
+    /// <item>Entities/Campfire, Entities/Sign, Entities/SceneDoor (the castle gate)</item>
     /// <item>Level/PlayerStart, Level/CameraBounds, Level/Zone, Level/Pit</item>
     /// <item>Pickups/Pickup_Crumb, Pickup_GoldenCherry, Pickup_Medicine</item>
     /// <item>Enemies/SoldierSnail, MercenaryBee, BitterBeetle, RatGuard (with a placeholder shield child)</item>
     /// <item>Level/JellyPad, Level/MeltingPlatform, Level/HangingRope (Milestone 4 mechanics)</item>
     /// <item>Dev/TrainingDummy, Dev/SpikyDummy (test room only)</item>
     /// <item>Deco/Deco_meadow_* (all 14 Meadow deco pieces)</item>
-    /// <item>Backgrounds/BG_Meadow, BG_Cave, BG_Approach, BG_Hall, BG_Boss (parallax groups)</item>
+    /// <item>Backgrounds/BG_Meadow, BG_Town, BG_Cave, BG_Approach, BG_Hall, BG_Boss (parallax groups)</item>
     /// </list>
     /// Re-running replaces each prefab's contents at the same path (same GUID), so instances already
     /// placed in scenes stay linked to it.
@@ -34,6 +34,7 @@ namespace CakeDog.EditorTools
 
             BuildCampfire();
             BuildSign();
+            BuildSceneDoor();
             BuildPlayerStart();
             BuildCameraBounds();
             BuildZone();
@@ -112,6 +113,40 @@ namespace CakeDog.EditorTools
             var root = new GameObject("Sign");
             root.AddComponent<TutorialSign>();
             AddSprite(root.transform, "Visual", board, SortOrder.Props, new Vector2(0f, -LevelLoader.GroundSink));
+            Save(root, "Entities");
+        }
+
+        /// <summary>
+        /// The castle gate (map 'D'): the closed and open door pictures (OBJECTS.md, 2 x 3 tiles, bottom
+        /// pivot, set into the wall at order -8) and a world "E" prompt above it. No target scene yet:
+        /// the Castle scene comes in 4c, and the target is set on the instance.
+        /// </summary>
+        static void BuildSceneDoor()
+        {
+            Sprite closed = LoadSprite(ArtSpecs.ObjectsFolder + "/obj_door_castle_closed.png");
+            if (closed == null)
+            {
+                Skip("SceneDoor", "obj_door_castle_closed");
+                return;
+            }
+            Sprite open = LoadSprite(ArtSpecs.ObjectsFolder + "/obj_door_castle_open.png");
+
+            var root = new GameObject("SceneDoor");
+            var door = root.AddComponent<SceneDoor>();
+            SpriteRenderer closedPicture = AddSprite(root.transform, "Closed", closed, SortOrder.Door, new Vector2(0f, -LevelLoader.GroundSink));
+            SpriteRenderer openPicture = open != null
+                ? AddSprite(root.transform, "Open", open, SortOrder.Door, new Vector2(0f, -LevelLoader.GroundSink))
+                : null;
+            if (openPicture != null) openPicture.enabled = false;
+            SpriteRenderer prompt = AddSprite(root.transform, "Prompt", LoadSprite(ArtSpecs.ObjectsFolder + "/ui_prompt_e.png"),
+                                              SortOrder.Prompts, new Vector2(0f, 3.4f));
+            prompt.enabled = false;
+
+            var so = new SerializedObject(door);
+            so.FindProperty("closedPicture").objectReferenceValue = closedPicture;
+            so.FindProperty("openPicture").objectReferenceValue = openPicture;
+            so.FindProperty("prompt").objectReferenceValue = prompt;
+            so.ApplyModifiedPropertiesWithoutUndo();
             Save(root, "Entities");
         }
 
