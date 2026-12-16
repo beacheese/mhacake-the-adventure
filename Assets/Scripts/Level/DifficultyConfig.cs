@@ -17,6 +17,12 @@ namespace CakeDog
 
         /// <summary>Seconds an attack is telegraphed before it happens.</summary>
         public float telegraph = 0.5f;
+
+        /// <summary>HP of the elite enemy (the Rat Guard) in this zone; 0 = the prefab's own value.</summary>
+        public int eliteHealth;
+
+        /// <summary>How big the elite enemy is drawn (and its body box) in this zone; 0 or 1 = normal size.</summary>
+        public float eliteScale = 1f;
     }
 
     [Serializable]

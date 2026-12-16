@@ -1010,6 +1010,12 @@ namespace CakeDog
             jumpPressedAt = -10f;
         }
 
+        /// <summary>Turns Creampup to face right (1) or left (-1), for example when he arrives through a door.</summary>
+        public void SetFacing(int direction)
+        {
+            if (direction != 0) Facing = direction > 0 ? 1 : -1;
+        }
+
         /// <summary>Moves Creampup so his feet are at <paramref name="feet"/> and clears his speed.</summary>
         public void TeleportTo(Vector2 feet)
         {

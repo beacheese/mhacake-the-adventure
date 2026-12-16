@@ -623,6 +623,18 @@ Main Menu → Outdoor → Castle → Boss Room → Win. The save step and the Ca
 
 **King Cheddar's frames:** imported as single pictures (PPU 128, bottom-centre pivot, never sliced or scaled down). The placeholder generator, frame importer and animator generator never touch those two folders. The old generated `cheddar_*.png` strips are kept but not used.
 
+## New art: Rat Guard (elite), Soldier Bee, Mr. Maneki, Cudding (Dec 17)
+
+Run **Build All**. It turns the `ArtSource/RatGuard`, `SoldierBee`, `Maneki` and `Cudding` frames into strips (folder → animation map in `CharacterFrameImporter`), builds their animators and rebuilds the RatGuard, MercenaryBee and MrManeki prefabs. It doesn't open or save `Outdoor.unity` or `Castle.unity`.
+
+**Test**
+- **Town rat guard:** drawn rat, 6 HP; a punch into the shield plays the block animation; 400 points.
+- **Castle rat guard:** 1.3× bigger, 10 HP.
+- **Bees:** the new Soldier Bee art (fly, telegraph, swoop, die).
+- **Castle, just before the Boss Room door:** Mr. Maneki idles. Walk up and press E: he plays his interact animation and greets you.
+  - To put him somewhere else, drag `Prefabs/Entities/MrManeki` into the Castle. Then the door doesn't add one.
+- **Win screen:** Cudding stands beside Creampup.
+
 ## Milestone status
 
 - 1a Tooling: done and tested.
@@ -646,3 +658,10 @@ Main Menu → Outdoor → Castle → Boss Room → Win. The save step and the Ca
 - Score system (spec §12a): coded, waiting for your test. Then UI pass step 2 (save to disk, spec §15, so Continue works).
 - 4c, Castle floors 1-2: plan proposed, waiting for your OK.
 - 4d floor 3 and the Gummy Bear: not started.
+
+## Two-way doors Outdoor ↔ Castle (Dec 17)
+The Castle needs a door near its start: drag `Prefabs/Entities/SceneDoor` into `Castle.unity` at about x 3.5, on the floor next to the PlayerStart, and save. Leave its fields empty; they fill in on Play.
+- **Outdoor:** the castle gate → Castle. Creampup appears in front of the Castle entrance door, facing right.
+- **Castle entrance door:** "[E] Back to town" → Outdoor. He appears in front of the castle gate, facing left.
+- **Castle end door:** → Boss Room, as before.
+- **Dying** still sends him to the last campfire.

@@ -22,7 +22,7 @@ namespace CakeDog
         public int soldierSnail = 100;
         public int mercenaryBee = 100;
         public int bitterBeetle = 150;
-        public int ratGuard = 200;
+        public int ratGuard = 400;
         public int gummyBear = 1000;
         public int smallBear = 200;
         public int kingCheddar = 3000;

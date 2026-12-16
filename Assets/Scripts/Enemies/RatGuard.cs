@@ -19,7 +19,9 @@ namespace CakeDog
 
         enum Mode { Patrol, Chase, Turn, Telegraph, Lunge, Recover }
 
-        const float HalfWidth = 0.38f;
+        const float BaseHalfWidth = 0.38f;
+        /// <summary>Half the body width in tiles, grown with the elite scale (the Castle draws it 1.3x).</summary>
+        float HalfWidth => BaseHalfWidth * Mathf.Abs(transform.localScale.x);
         const float Gravity = 30f;
         const float MaxFallSpeed = 20f;
 
@@ -43,6 +45,8 @@ namespace CakeDog
         [SerializeField] int lungeDamage = 1;
         [Tooltip("A blocked punch pushes Creampup back this fast (tiles per second) for a moment.")]
         [SerializeField] float blockPushSpeed = 5f;
+        [Tooltip("How long the block animation (shield up) shows after a frontal hit is blocked.")]
+        [SerializeField] float blockAnimTime = 0.5f;
 
         [Header("Parts")]
         [Tooltip("Placeholder shield drawn in front of the rat. Delete it once the real art has a shield.")]
@@ -82,6 +86,23 @@ namespace CakeDog
         // --- Shield ---
 
         /// <summary>Punches and barks that come at its face are blocked. Pogo (from above) never is.</summary>
+        int baseHealth = -1;
+
+        /// <summary>
+        /// The Rat Guard is the elite enemy: its HP and size come from the zone (difficulty.json eliteHealth and
+        /// eliteScale): 6 HP in the Town, 10 HP and 1.3x bigger in the Castle.
+        /// </summary>
+        protected override void OnDifficultyChanged()
+        {
+            if (baseHealth < 0) baseHealth = maxHealth;
+            bool unhurt = health <= 0 || health >= maxHealth;
+            maxHealth = Difficulty != null && Difficulty.eliteHealth > 0 ? Difficulty.eliteHealth : baseHealth;
+            if (unhurt || health > maxHealth) health = maxHealth;
+
+            float scale = Difficulty != null && Difficulty.eliteScale > 0f ? Difficulty.eliteScale : 1f;
+            transform.localScale = new Vector3(scale, scale, 1f);
+        }
+
         protected override bool Blocks(HitInfo hit)
         {
             if (hit.kind != HitKind.Punch && hit.kind != HitKind.Bark) return false;
@@ -91,7 +112,7 @@ namespace CakeDog
 
         protected override void OnBlocked(HitInfo hit)
         {
-            blockAnimUntil = Time.time + 0.25f;
+            blockAnimUntil = Time.time + blockAnimTime;
             Play("block", true);
             Fx.Burst(Position + new Vector2(facing * 0.45f, 0.45f), new Color(0.95f, 0.88f, 0.7f), 5);
 

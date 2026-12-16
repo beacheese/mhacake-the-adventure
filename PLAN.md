@@ -816,3 +816,37 @@ Course requirement: points from items and from defeating enemies (spec §12a).
 - **Defeat Screen:** the score under "Creampup got squished!". The Win screen shows it in Milestone 6.
 
 **Choice made while coding (say if you want it changed):** crumbs dropped by a defeated enemy give no extra points, because the kill already did. Crumb pickups lying in the level give 10 each.
+
+## Submission scope (Dec 17, deadline 10:00): Castle, Boss Room, Win
+Your emergency scope: Main Menu → Outdoor → Castle → Boss Room → Win, a Windows build by 06:15. The save step, Castle floors 2-3, floor doors, the Gummy Bear and the shop are skipped.
+- **Castle:** one hand-painted room baked from `levels/castle.txt` (zone `castle_hall`, Normal): *Castle Gate* candle, a door to the Boss Room, `BG_Castle` (castle01 + castle02).
+- **Boss Room:** `levels/boss_room.txt` (48 × 18, `K` = King Cheddar). The door shuts behind Creampup and the HP bar shows; dying restarts the room with full hearts.
+- **King Cheddar** (`Bosses/KingCheddar`, frames from `Art/Sprites/KingCheddar/KingCheddar(_p2)`): Fork Lunge, Leap Slam with a shadow and shockwaves, and Cheese Wheel with one rebound; HP 100; phase 2 at 50% after a 1.5 s roar. Tuned after your test: longer gaps and tells, ×0.7 speeds, phase 2 ×1.15. Attack objects have hard lifetimes and are cleared on roar, death and defeat. Build All keeps the prefab's Inspector tuning (`tuningVersion`).
+- **Win screen:** "Thanks for playing!", score, play time, Main Menu.
+
+### New art and the elite Rat Guard (Dec 17)
+- **Frame importer:** `FrameSourceSpec.folderMap` maps a source folder (or a frame range of it) to an animation. `.PNG` is accepted.
+  - **Rat Guard** (`ArtSource/RatGuard`, 768 px, mirrored, baseline 104): walk → walk, attack 01-02 → telegraph, attack 03-04 → lunge, skill → block, die → die.
+  - **Soldier Bee** (`ArtSource/SoldierBee`, 512 px, mirrored, baseline 109) is the Mercenary Bee's art: walk → fly, attack 01-02 → telegraph, attack 03-04 → swoop, die → die.
+  - **Mr. Maneki** (`ArtSource/Maneki`, 768 px, baseline 21): idle and interact, new sprite set `maneki`.
+  - **Princess Cudding** (`ArtSource/Cudding`, 512 px, baseline 21): idle, new sprite set `cudding`.
+- **Rat Guard is the elite enemy:**
+  - `difficulty.json` gained `eliteHealth` and `eliteScale` per zone: Town 6 HP at 1×, Castle (and Boss) 10 HP at 1.3×.
+  - Applied through `EnemyBase.OnDifficultyChanged`, so the zone the rat stands in decides. Its body width and the wall and ledge checks grow with the scale.
+  - The block animation shows for 0.5 s (`blockAnimTime`) after a frontal hit is blocked. Prefab default HP is 6.
+  - Score 400. The placeholder shield child is gone, because the drawn frames include the shield.
+- **Mr. Maneki** (`Level/MrManeki`, prefab `Prefabs/Entities/MrManeki`):
+  - Idle loop. Within 1.8 tiles, E plays the interact animation and shows the greeting (`menu.json` `manekiGreeting`, from spec §8). No shop.
+  - The Castle's Boss Room door places him 3.5 tiles to its left on Play (`SceneDoor.manekiOffset`) when the scene has none. Drag the prefab in to choose his spot; then the door leaves him alone.
+- **Win screen:** Princess Cudding (idle) beside Creampup (yay).
+- **Scenes not touched:** Build All never opens or saves `Outdoor.unity` or `Castle.unity`. The rat, bee and Maneki prefabs are rebuilt, and placed instances follow them.
+
+### Two-way doors Outdoor ↔ Castle (Dec 17)
+- **New fields on `SceneDoor`:** Door Id and Arrive At Door Id. Using a door stores Arrive At in `GameState.PendingArrivalDoor`. The next level's bootstrap puts Creampup 1.2 tiles in front of the matching door (`arriveStepOut`), on the room's side and facing into the room. With no match he starts at the PlayerStart.
+  - A campfire arrival (retry, travel) wins over a door. Retry and New Game clear the pending door, so dying still sends Creampup to the last campfire.
+- **Empty fields are filled on Play,** so no scene edits are needed:
+  - Outdoor: `town_gate` → Castle, arriving at `castle_entrance`.
+  - Castle, a door within 8 tiles of the PlayerStart (`entranceRange`): `castle_entrance` → Outdoor, arriving at `town_gate`, "[E] Back to town".
+  - Castle, any other door: `castle_end` → BossRoom.
+  - Values typed in the Inspector win.
+- **Fixed:** an empty Target Scene used to mean "the next scene", so the Castle entrance door led to the Boss Room. Only the Castle's end door goes there now. Elsewhere an empty target only says "The door is shut".

@@ -108,6 +108,20 @@ namespace CakeDog.EditorTools
             },
             new SpriteSetSpec
             {
+                // Drawn frames (ArtSource/Maneki, 768 px canvases -> 192 px): the lucky-cat NPC before the boss door.
+                id = "maneki", folder = "MrManeki", frameSize = 192,
+                body = C(250, 245, 235), accent = C(200, 50, 50), topMark = C(240, 200, 90),
+                anims = new[] { A("idle", 4, 6), A("interact", 12, 12, false) }
+            },
+            new SpriteSetSpec
+            {
+                // Drawn frame (ArtSource/Cudding, 512 px -> 128 px): Princess Cudding on the Win screen.
+                id = "cudding", folder = "PrincessCudding", frameSize = 128,
+                body = C(240, 200, 150), accent = C(255, 255, 255), topMark = C(200, 50, 50),
+                anims = new[] { A("idle", 1, 1) }
+            },
+            new SpriteSetSpec
+            {
                 id = "scoop", folder = "UncleScoop", frameSize = 256,
                 body = C(130, 200, 235), accent = C(255, 250, 240), topMark = C(255, 140, 170),
                 anims = new[] { A("idle", 4, 4), A("talk", 4, 8) }
@@ -124,7 +138,7 @@ namespace CakeDog.EditorTools
             {
                 id = "bee", folder = "MercenaryBee", frameSize = 128, shape = PlaceholderShape.Circle,
                 body = C(245, 200, 40), accent = C(40, 30, 20),
-                anims = new[] { A("fly", 4, 12), A("telegraph", 2, 8), A("swoop", 3, 12), A("die", 3, 8, false) }
+                anims = new[] { A("fly", 4, 12), A("telegraph", 2, 8), A("swoop", 2, 12), A("die", 6, 12, false) }
             },
             new SpriteSetSpec
             {
@@ -138,8 +152,8 @@ namespace CakeDog.EditorTools
                 body = C(130, 130, 145), accent = C(235, 205, 140),
                 anims = new[]
                 {
-                    A("walk", 4, 8), A("telegraph", 3, 8), A("lunge", 3, 14, false),
-                    A("block", 2, 8), A("die", 3, 8, false),
+                    A("walk", 3, 8), A("telegraph", 2, 6), A("lunge", 2, 12, false),
+                    A("block", 8, 16, false), A("die", 8, 12, false),
                 }
             },
             new SpriteSetSpec

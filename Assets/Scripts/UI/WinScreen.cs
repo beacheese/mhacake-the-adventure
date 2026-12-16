@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CakeDog
 {
     /// <summary>
-    /// The Win / End screen (spec §9), after King Cheddar is defeated: Creampup's yay, "Thanks for playing!",
+    /// The Win / End screen (spec §9), after King Cheddar is defeated: Creampup's yay beside Princess Cudding, "Thanks for playing!",
     /// the final score, the total play time (proof of the >15 minute requirement) and a Main Menu button.
     /// The scene only needs this one component; everything is built from code, like the Defeat Screen.
     /// </summary>
@@ -21,8 +21,13 @@ namespace CakeDog
             GameCamera.Create(MenuStyle.Text); // dark cherry, so the cream menu text reads
 
             GameObject creampup = SpriteFactory.CreateAnimated("creampup", "HappyCreampup", catalog, 0, "yay");
-            creampup.transform.position = new Vector3(0f, -2.7f, 0f);
+            creampup.transform.position = new Vector3(-1.5f, -2.7f, 0f);
             creampup.transform.localScale = new Vector3(2.5f, 2.5f, 1f);
+
+            // Princess Cudding beside him, facing him (her drawn idle frame).
+            GameObject cudding = SpriteFactory.CreateAnimated("cudding", "Cudding", catalog, 0, "idle");
+            cudding.transform.position = new Vector3(1.5f, -2.7f, 0f);
+            cudding.transform.localScale = new Vector3(2.5f, 2.5f, 1f);
 
             AudioManager audio = AudioManager.Instance;
             if (audio != null)

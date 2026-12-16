@@ -36,6 +36,30 @@ namespace CakeDog.EditorTools
         /// they face left), so art drawn facing left is flipped here.
         /// </summary>
         public bool flipX;
+
+        /// <summary>
+        /// Source folders whose names aren't the game's animation names, or one folder split into two
+        /// animations by frame number. Null = every sub-folder is an animation of the same name.
+        /// </summary>
+        public FolderMap[] folderMap;
+    }
+
+    /// <summary>One source folder (or a frame range of it) feeding one animation.</summary>
+    public class FolderMap
+    {
+        public string folder;
+        public string anim;
+        /// <summary>First and last frame number used (from the file names); 0 = no limit.</summary>
+        public int first;
+        public int last;
+
+        public FolderMap(string folder, string anim, int first = 0, int last = 0)
+        {
+            this.folder = folder;
+            this.anim = anim;
+            this.first = first;
+            this.last = last;
+        }
     }
 
     /// <summary>
@@ -62,6 +86,30 @@ namespace CakeDog.EditorTools
             new FrameSourceSpec { setId = "creampup", sourceFolder = "Assets/ArtSource/Creampup", baselineOffset = 29 },
             // Feet at y = 460 on the 512 px canvas; drawn facing left.
             new FrameSourceSpec { setId = "soldiersnail", sourceFolder = "Assets/ArtSource/SoldierSnail", baselineOffset = 51, flipX = true },
+            // Rat Guard (the elite), 768 px canvases, drawn facing left (the shield side is the front).
+            // Feet 104-107 px above the bottom; the block frames dip a little lower (shield edge).
+            new FrameSourceSpec
+            {
+                setId = "ratguard", sourceFolder = "Assets/ArtSource/RatGuard", baselineOffset = 104, flipX = true,
+                folderMap = new[]
+                {
+                    new FolderMap("walk", "walk"), new FolderMap("attack", "telegraph", 1, 2), new FolderMap("attack", "lunge", 3, 4),
+                    new FolderMap("skill", "block"), new FolderMap("die", "die"),
+                }
+            },
+            // Soldier Bee art for the Mercenary Bee, 512 px canvases, drawn facing left.
+            new FrameSourceSpec
+            {
+                setId = "bee", sourceFolder = "Assets/ArtSource/SoldierBee", baselineOffset = 109, flipX = true,
+                folderMap = new[]
+                {
+                    new FolderMap("walk", "fly"), new FolderMap("attack", "telegraph", 1, 2), new FolderMap("attack", "swoop", 3, 4),
+                    new FolderMap("die", "die"),
+                }
+            },
+            // Mr. Maneki (768 px) and Princess Cudding (512 px): feet 21 px above the bottom.
+            new FrameSourceSpec { setId = "maneki", sourceFolder = "Assets/ArtSource/Maneki", baselineOffset = 21 },
+            new FrameSourceSpec { setId = "cudding", sourceFolder = "Assets/ArtSource/Cudding", baselineOffset = 21 },
         };
 
         /// <summary>Single item images: one PNG per item, any size that divides by <see cref="ItemScale"/>.</summary>
@@ -87,6 +135,26 @@ namespace CakeDog.EditorTools
                 string sourceFull = EditorUtil.FullPath(source.sourceFolder);
                 if (!Directory.Exists(sourceFull)) continue;
 
+                if (source.folderMap != null)
+                {
+                    foreach (FolderMap map in source.folderMap)
+                    {
+                        string animFolder = Directory.GetDirectories(sourceFull)
+                            .FirstOrDefault(d => string.Equals(Path.GetFileName(d), map.folder, StringComparison.OrdinalIgnoreCase));
+                        AnimSpec anim = set.anims.FirstOrDefault(a => a.name == map.anim);
+                        if (animFolder == null || anim == null)
+                        {
+                            Debug.LogWarning("CharacterFrameImporter: " + source.sourceFolder + "/" + map.folder + " -> " + set.id + " " +
+                                             map.anim + " skipped (folder or animation missing).");
+                            continue;
+                        }
+                        bool? mapped = ImportAnim(source, set, anim, animFolder, map.first, map.last);
+                        if (mapped == true) written++;
+                        else if (mapped == false) unchanged++;
+                    }
+                    continue;
+                }
+
                 foreach (string animFolder in Directory.GetDirectories(sourceFull).OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
                 {
                     string folderName = Path.GetFileName(animFolder);
@@ -111,9 +179,10 @@ namespace CakeDog.EditorTools
         }
 
         /// <summary>True when the strip was written, false when it was already identical, null on an error.</summary>
-        static bool? ImportAnim(FrameSourceSpec source, SpriteSetSpec set, AnimSpec anim, string animFolder)
+        static bool? ImportAnim(FrameSourceSpec source, SpriteSetSpec set, AnimSpec anim, string animFolder, int first = 0, int last = 0)
         {
-            string label = source.sourceFolder + "/" + Path.GetFileName(animFolder);
+            string label = source.sourceFolder + "/" + Path.GetFileName(animFolder) +
+                           (first > 0 || last > 0 ? " (frames " + first + "-" + (last > 0 ? last.ToString() : "end") + ")" : "");
 
             var files = new List<(int number, string path)>();
             foreach (string path in Directory.GetFiles(animFolder))
@@ -125,7 +194,10 @@ namespace CakeDog.EditorTools
                     Debug.LogWarning("CharacterFrameImporter: " + label + "/" + Path.GetFileName(path) + " has no frame number at the end of its name; skipped.");
                     continue;
                 }
-                files.Add((int.Parse(match.Groups[1].Value), path));
+                int number = int.Parse(match.Groups[1].Value);
+                if (first > 0 && number < first) continue;
+                if (last > 0 && number > last) continue;
+                files.Add((number, path));
             }
             if (files.Count == 0)
             {

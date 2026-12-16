@@ -126,8 +126,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 128
-        height: 128
+        width: 192
+        height: 192
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -146,10 +146,10 @@ TextureImporter:
       name: ratguard_telegraph_1
       rect:
         serializedVersion: 2
-        x: 128
+        x: 192
         y: 0
-        width: 128
-        height: 128
+        width: 192
+        height: 192
       alignment: 9
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -160,28 +160,6 @@ TextureImporter:
       bones: []
       spriteID: 2a6a425393cd0b410800000000000000
       internalID: 1490933614922475170
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: ratguard_telegraph_2
-      rect:
-        serializedVersion: 2
-        x: 256
-        y: 0
-        width: 128
-        height: 128
-      alignment: 9
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e8230fb9ca6336310800000000000000
-      internalID: 1397020424393470606
       vertices: []
       indices: 
       edges: []
@@ -202,7 +180,6 @@ TextureImporter:
     nameFileIdTable:
       ratguard_telegraph_0: -5339151659317450402
       ratguard_telegraph_1: 1490933614922475170
-      ratguard_telegraph_2: 1397020424393470606
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

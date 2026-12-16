@@ -68,6 +68,8 @@ namespace CakeDog
 
         public string confirmNewGame = "Overwrite your saved game?";
         public string confirmQuitToMenu = "Quit to the main menu?\nProgress since your last rest will be lost.";
+        public string manekiGreeting = "Psst! The rats think I'm a statue. Buy something lucky before the feast?";
+
         public string yes = "Yes";
         public string no = "No";
 

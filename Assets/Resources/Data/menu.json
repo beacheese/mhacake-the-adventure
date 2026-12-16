@@ -26,6 +26,8 @@
 
   "confirmNewGame": "Overwrite your saved game?",
   "confirmQuitToMenu": "Quit to the main menu?\nProgress since your last rest will be lost.",
+  "manekiGreeting": "Psst! The rats think I'm a statue. Buy something lucky before the feast?",
+
   "yes": "Yes",
   "no": "No"
 }

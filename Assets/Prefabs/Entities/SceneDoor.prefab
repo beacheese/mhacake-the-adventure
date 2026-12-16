@@ -323,10 +323,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a10dc641531382f43b6f7f2c68c05308, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CakeDog.SceneDoor
+  doorId: 
   targetScene: 
+  arriveAtDoorId: 
   promptText: '[E] Enter the castle'
   notReadyMessage: The door is shut.
   useRange: 1.1
+  arriveStepOut: 1.2
+  entranceRange: 8
+  manekiOffset: 3.5
   closedPicture: {fileID: 1838277826984396917}
   openPicture: {fileID: 359797467395391638}
   prompt: {fileID: 8855568168712116371}

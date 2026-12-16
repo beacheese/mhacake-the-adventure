@@ -46,7 +46,10 @@ namespace CakeDog.EditorTools
             BuildEnemy(EnemyKind.SoldierSnail, "SoldierSnail", "soldiersnail_walk", 3, 3);
             BuildEnemy(EnemyKind.MercenaryBee, "MercenaryBee", "bee_fly", 2, 4);
             BuildEnemy(EnemyKind.BitterBeetle, "BitterBeetle", "beetle_idle", 5, 6);
-            BuildEnemy(EnemyKind.RatGuard, "RatGuard", "ratguard_walk", 5, 7, AddRatShield);
+            // The elite: 6 HP by default (the Town); difficulty.json gives it 10 HP and 1.3x size in the Castle.
+            // The drawn frames have the shield, so the placeholder shield child is gone.
+            BuildEnemy(EnemyKind.RatGuard, "RatGuard", "ratguard_walk", 6, 7);
+            BuildManeki();
             BuildJellyPad();
             BuildMeltingPlatform();
             BuildCrate();

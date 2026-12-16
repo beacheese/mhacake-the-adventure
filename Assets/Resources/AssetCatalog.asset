@@ -159,10 +159,18 @@ MonoBehaviour:
     folder: Creampup
     isObject: 0
     controller: {fileID: 9100000, guid: e7e1194ad3a54214d958583341127b14, type: 2}
+  - id: cudding
+    folder: PrincessCudding
+    isObject: 0
+    controller: {fileID: 9100000, guid: 97dc4de829c2b1c47be6597cebebc7db, type: 2}
   - id: gummy
     folder: GummyBear
     isObject: 0
     controller: {fileID: 9100000, guid: a1a15970d5069834e85440016fefd638, type: 2}
+  - id: maneki
+    folder: MrManeki
+    isObject: 0
+    controller: {fileID: 9100000, guid: a06c73bcf1dd5644882f59ffb4e55846, type: 2}
   - id: mochi
     folder: Mochi
     isObject: 0
@@ -395,6 +403,8 @@ MonoBehaviour:
     prefab: {fileID: 5084769797594084510, guid: c7533bab6eee1164bad729afbe185956, type: 3}
   - name: MercenaryBee
     prefab: {fileID: 7744970290053298850, guid: 36eb05f123f43054ab179eda9e90b1c6, type: 3}
+  - name: MrManeki
+    prefab: {fileID: 3608268351304157267, guid: 1379d42631587fe429920228f61b805e, type: 3}
   - name: OptionsScreen
     prefab: {fileID: 4755685499720166542, guid: 0119a299771619640b1f602903a92c4b, type: 3}
   - name: PauseMenu

@@ -108,6 +108,7 @@ namespace CakeDog
             {
                 difficultyKey = value;
                 difficulty = DifficultyConfig.Get(value);
+                OnDifficultyChanged();
             }
         }
 
@@ -133,6 +134,7 @@ namespace CakeDog
 
             home = transform.position;
             difficulty = DifficultyConfig.Get(difficultyKey);
+            OnDifficultyChanged();
             health = maxHealth;
             EnemyRegistry.Register(this);
             ResetState();
@@ -150,6 +152,9 @@ namespace CakeDog
 
         /// <summary>Back to the starting behaviour (after spawning and when respawning).</summary>
         protected abstract void ResetState();
+
+        /// <summary>Called when the difficulty values are (re)loaded: in Awake and when a zone assigns its key. Elites change HP and size here.</summary>
+        protected virtual void OnDifficultyChanged() { }
 
         /// <summary>Called after a hit lands (and before death is checked). Knockback, interrupts.</summary>
         protected virtual void OnHit(HitInfo hit) { }

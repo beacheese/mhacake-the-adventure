@@ -57,6 +57,12 @@ namespace CakeDog
         /// </summary>
         public string PendingArrivalCampfire;
 
+        /// <summary>
+        /// Set by a SceneDoor: the next level places Creampup in front of the door with this Door Id. A pending
+        /// campfire (retry, Continue, travel) wins over it; retry and New Game clear it.
+        /// </summary>
+        public string PendingArrivalDoor;
+
         /// <summary>Raised whenever a value changes, so the HUD can refresh.</summary>
         public event Action Changed;
 
@@ -93,6 +99,7 @@ namespace CakeDog
             Progress = new PersistentProgress();
             Snapshot = null;
             PendingArrivalCampfire = null;
+            PendingArrivalDoor = null;
             GameTimer.Instance?.ResetTimer();
             NotifyChanged();
         }
@@ -126,6 +133,8 @@ namespace CakeDog
         /// </summary>
         public string PrepareRetry()
         {
+            PendingArrivalDoor = null; // dying never uses doors: the last campfire (or the Boss Room start)
+
             // The Boss Room has no campfire: dying there starts the duel again at its entrance with
             // full hearts and flasks (crumbs, cherries and the score stay as they are).
             if (LastLevelScene == BossRoomScene)

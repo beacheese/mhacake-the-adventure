@@ -26,7 +26,7 @@ Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)
 - [ ] Protagonist animations: **Idle, Walk, Dash, Attack, Hurt, Die, Climb, Yay**
 - [ ] Attack mechanics: **Punch** and **Shoot**
 - [ ] Lives: **≥ 3 hearts**
-- [ ] Normal enemies + **Elite enemy**
+- [ ] Normal enemies + **Elite enemy** (the Rat Guard, §7)
 - [ ] **Boss**
 - [ ] Items: **Medicine** (restores hearts)
 - [ ] **Score:** points from items and from defeating enemies (§12a)
@@ -115,7 +115,7 @@ Single-player, cute dessert theme, **soft pastel HD low-poly art (not pixel art)
 - **Readability rules** (all art follows them; keep them for new art): no outlines except hazards (a **dark outline means hazard**); **candy-cane stripes / licorice mean climbable**, nothing else uses them; **gold is reserved for the golden cherry**; art stays ≥ 40 RGB away from Creampup's colours (sponge `#EBAD5F`, shade `#E39A53`, darker shade `#CF7A45`, cream `#FEEDB6`, white `#FEFEFC`, cherry `#C24343`); "cream" elsewhere in the game is pink-lilac. Campfire flame is pink, not orange.
 - **Scripts from the art work** (namespace `CakeDog`, written outside Unity and never compiled): `ParallaxLayer.cs`, `ParallaxGroup.cs` (backgrounds; zone triggers call `ParallaxGroup.ShowOnly`), `DecoSway.cs` (deco sway), `PickupBob.cs` (pickup bob + glow pulse). Review, fix and integrate them rather than writing new ones.
 - **Hand-drawn art pipeline:** characters, enemies and items are drawn as 512 px frames (768 px canvases where a pose needs room) in `Assets/ArtSource/<Character>/<anim>/` and `ArtSource/Items/`; Build All's frame importer lines them up and scales them down 4× to the strips/sprites (README_SETUP.md). Nothing in `ArtSource` is used at runtime.
-- **Drawn so far:** Creampup (all animations except `attack_down` and `rest`; `walk` is due for a redraw), Soldier Snail (`walk`, `attack`, `die`), the cherry bullet and the green medicine; backgrounds for the Dessert Forest, the Town and the castle floors; a ladder (128 px, tiles vertically); Town deco in `Art/Deco/Town` (lamp, banner, barrel, bench, fence, bush, gumdrops, and a crate used as a one-way platform). Princess Cudding (cutscene/Win screen) and Mr. Maneki have first drawings. **Not drawn yet:** bee, beetle, rat guard, Gummy Bear, King Cheddar, the Boss Room background, deco for the castle, UI panels, cutscene panels.
+- **Drawn so far:** Creampup (all animations except `attack_down` and `rest`; `walk` is due for a redraw), Soldier Snail (`walk`, `attack`, `die`), the cherry bullet and the green medicine; backgrounds for the Dessert Forest, the Town and the castle floors; a ladder (128 px, tiles vertically); Town deco in `Art/Deco/Town` (lamp, banner, barrel, bench, fence, bush, gumdrops, and a crate used as a one-way platform). Princess Cudding (cutscene/Win screen) and Mr. Maneki have first drawings. Drawn Dec 17: Rat Guard (`walk`, `attack`, `skill`, `die`), Soldier Bee (used for the Mercenary Bee: `walk`, `attack`, `die`), Mr. Maneki (`idle`, `interact`), Princess Cudding (`idle`), and placeholder frames for King Cheddar (both phases). **Not drawn yet:** beetle, Gummy Bear, the Boss Room background, deco for the castle, UI panels, cutscene panels.
 - **Open art issues:** recheck background vs. ground contrast once each new background is in its scene; tint the Town sky (peach/yellow, close to Creampup's cream) ~25% toward a cooler colour so Creampup reads.
 
 ### Unity workflow rules (important)
@@ -316,9 +316,9 @@ Every enemy attack has a **visible telegraph** (wind-up animation or flash). All
 - **Soldier Snail** — HP 3. Patrols, turns at walls/edges, contact damage. Never attacks first: when a punch, pogo or bark hits it and it survives, it turns to face Creampup, winds up (attack frames 1–2 for the zone telegraph, 0.5 s in the Meadow), headbutts ~1.5 tiles forward (frames 3–4) and recovers for ~0.5 s. Hits during the wind-up still damage it (it can die there) but don't interrupt it, so mashing punch gets you headbutted; a ~1.5 s cooldown after each counter stops repeated hits from chaining counters. The headbutt only goes forward, so shooting from range or pogoing from above is safe. No hurt animation (white hit-flash). Teaches punching, and not mashing.
 - **Mercenary Bee** — HP 2. Hovers in a sine wave, swoops at the player every few seconds. Teaches shooting.
 - **Bitter Beetle** — HP 5. Stationary turret, fires a slow coffee bean about every 2.6 s when the player is in range. Teaches dashing through bullets.
-- **Rat Guard** (Town and Castle) — HP 5. Walks toward the player holding a cracker shield that blocks frontal punches and shots. Lunges with a spear (telegraphed). Must be hit from behind or above → jump over / dash behind.
+- **Rat Guard — the ELITE enemy** (Town and Castle) — HP **6 in the Town, 10 in the Castle**, drawn **1.3x bigger in the Castle** (`difficulty.json` `eliteHealth` / `eliteScale` per zone), 400 points. Walks toward the player holding a cracker shield that blocks frontal punches and shots. Lunges with a spear (telegraphed). Must be hit from behind or above → jump over / dash behind.
 
-**Elite — Giant Gummy Bear** (Castle floor 3, the Throne Antechamber; King Cheddar's hired bodyguard)
+**Giant Gummy Bear** (dropped for the Dec 17 submission; was the elite on Castle floor 3, the Throne Antechamber; King Cheddar's hired bodyguard)
 - HP 20. Arena locks on entry; fight music starts; unlocks on defeat.
 - **Jump Slam:** shockwaves travel along the floor both ways → jump
 - **Bounce Charge:** bounces across the arena → dash through or over
@@ -382,7 +382,9 @@ Retreat & Toss stays in phase 2 (4 chunks) so a heal window still exists — don
 
 ## 8. Merchant — Mr. Maneki (lucky cat)
 
-On **Castle floor 3, right beside the throne-room doors** (in front of the boss room). The rats think he is a lucky-cat statue; he sits on a pedestal and only waves his paw at Creampup. He is behind the Gummy Bear arena, so he's reachable once the bear is beaten. The *Throne Stairs* campfire is next to him, so dying to the boss is a few steps from his shop. Press E to open the shop (item list, price, owned/count state, buy). Prices live in `Resources/Data/shop.json`. Until his stall is drawn, reuse `obj_merchant_cart` or a plain pedestal.
+**Submission build (Dec 17):** Mr. Maneki stands in the one Castle room, a few steps before the door to the Boss Room (placed there automatically unless the team drags his prefab in). He idles; E plays his interact animation and shows his greeting. No shop yet.
+
+Planned: on **Castle floor 3, right beside the throne-room doors** (in front of the boss room). The rats think he is a lucky-cat statue; he sits on a pedestal and only waves his paw at Creampup. He is behind the Gummy Bear arena, so he's reachable once the bear is beaten. The *Throne Stairs* campfire is next to him, so dying to the boss is a few steps from his shop. Press E to open the shop (item list, price, owned/count state, buy). Prices live in `Resources/Data/shop.json`. Until his stall is drawn, reuse `obj_merchant_cart` or a plain pedestal.
 
 **Currencies**
 - **Crumbs** — dropped by enemies, found as pickups
@@ -436,7 +438,7 @@ Main Menu ──New Game──> Cutscene: Intro ──> Outdoor (Easy) ──cas
 | **Main Menu** | Title "MhaCake The Adventure", Creampup idling on a dessert plate. **New Game** (asks to confirm before overwriting a save), **Continue** (greyed when there is no save), **Options**, **Quit Game** |
 | **Options** (shared by the main menu and the pause menu) | Tabs **Control** (read-only, scrollable list of every action and its keys, read from the input bindings; this is the How to Play; no rebinding), **Audio** (Master, Music, SFX, Background = ambient, as sliders), **Video** (Display Mode: Full Screen (borderless) / Windowed; Resolution), and **Back**. Settings are saved in `settings.json` (separate from the game save) and applied on start; first launch is full screen at the monitor's native resolution. Keyboard and mouse both work: W/S move, A/D change a value, Esc steps back |
 | **Defeat Screen** | Squished Creampup, "Creampup got squished!", the **score** so far, **Retry** (from the last campfire), **Main Menu**, short defeat jingle |
-| **Win / End Screen** | Creampup and Princess Cudding playing the `yay` animation, "Thanks for playing!", **final score**, **total play time**, scrolling credits (team + asset credits from `credits.json`), **Main Menu** |
+| **Win / End Screen** | Creampup (`yay`) and Princess Cudding (`idle`) side by side, "Thanks for playing!", **final score**, **total play time**, scrolling credits (team + asset credits from `credits.json`), **Main Menu** |
 | Outdoor, Castle, Boss Room | See §6 |
 | Pause menu | Esc in a level: **Resume / Options / Quit To Menu** (asks first: progress since the last rest is lost). Not during fades, after death, or while resting |
 
@@ -506,7 +508,7 @@ Points for items **and** for defeating enemies. Values live in `Resources/Data/s
 | Crumb pickup | 10 | Soldier Snail | 100 |
 | Medicine pickup | 50 | Mercenary Bee | 100 |
 | Golden cherry | 500 | Bitter Beetle | 150 |
-| | | Rat Guard | 200 |
+| | | Rat Guard (elite) | 400 |
 | | | Gummy Bear | 1000 (each small bear 200) |
 | | | King Cheddar | 3000 |
 

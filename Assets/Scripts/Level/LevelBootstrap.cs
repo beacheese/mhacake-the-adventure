@@ -84,7 +84,15 @@ namespace CakeDog
             Player.RespawnPoint = level.playerStart;
             Player.KillY = level.levelBounds.yMin - 3f;
 
+            bool campfireArrival = state != null && !string.IsNullOrEmpty(state.PendingArrivalCampfire);
             ArriveAtCampfire(state);
+            if (state != null)
+            {
+                // Came through a door: stand in front of the matching door (a campfire arrival wins).
+                string door = state.PendingArrivalDoor;
+                state.PendingArrivalDoor = null;
+                if (!campfireArrival) SceneDoor.ArriveAt(door, Player, level.levelBounds.center.x);
+            }
 
             follow.Bounds = level.cameraBounds;
             follow.Target = Player.transform;

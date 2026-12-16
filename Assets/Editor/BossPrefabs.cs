@@ -85,6 +85,41 @@ namespace CakeDog.EditorTools
             Save(root, "Enemies");
         }
 
+        /// <summary>
+        /// Prefabs/Entities/MrManeki: the lucky-cat NPC (drawn frames from ArtSource/Maneki), idle loop and an
+        /// interact animation on E, with the E prompt above him. Drawn behind Creampup (props order).
+        /// </summary>
+        static void BuildManeki()
+        {
+            string controllerPath = ArtCatalog.AnimationsRoot + "/MrManeki/maneki.controller";
+            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
+            if (controller == null)
+            {
+                Skip("MrManeki", controllerPath + " (run the Animators step)");
+                return;
+            }
+
+            var root = new GameObject("MrManeki");
+            var renderer = root.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = SortOrder.Props;
+            Sprite[] preview = LoadFrames(ArtCatalog.SpritesRoot + "/MrManeki/maneki_idle.png");
+            if (preview.Length > 0) renderer.sprite = preview[0];
+
+            var animator = root.AddComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+
+            var maneki = root.AddComponent<MrManeki>();
+            SpriteRenderer prompt = AddSprite(root.transform, "Prompt", LoadSprite(ArtSpecs.ObjectsFolder + "/ui_prompt_e.png"),
+                                              SortOrder.Prompts, new Vector2(0f, 1.9f));
+            prompt.enabled = false;
+            var so = new SerializedObject(maneki);
+            so.FindProperty("prompt").objectReferenceValue = prompt;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            Save(root, "Entities");
+        }
+
         static Sprite[] LoadFrameFolder(string folder)
         {
             if (!AssetDatabase.IsValidFolder(folder)) return new Sprite[0];

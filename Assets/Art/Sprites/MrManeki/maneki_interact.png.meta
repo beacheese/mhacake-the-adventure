@@ -1,0 +1,645 @@
+fileFormatVersion: 2
+guid: 4d821d02db6b151438fa07b912e79a45
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2021122198919568134
+    second: maneki_interact_0
+  - first:
+      213: 244123059224977225
+    second: maneki_interact_1
+  - first:
+      213: -9209588607039889512
+    second: maneki_interact_2
+  - first:
+      213: -1851222128434289825
+    second: maneki_interact_3
+  - first:
+      213: 3477756468713978085
+    second: maneki_interact_4
+  - first:
+      213: 4794528126496082272
+    second: maneki_interact_5
+  - first:
+      213: 9013696100118991473
+    second: maneki_interact_6
+  - first:
+      213: 5180353319679724344
+    second: maneki_interact_7
+  - first:
+      213: 3625526592620744887
+    second: maneki_interact_8
+  - first:
+      213: -7029846787551701370
+    second: maneki_interact_9
+  - first:
+      213: -9124704077315303973
+    second: maneki_interact_10
+  - first:
+      213: -7845706941462126026
+    second: maneki_interact_11
+  - first:
+      213: -1991172552054110098
+    second: maneki_interact_12
+  - first:
+      213: -4939918609647751638
+    second: maneki_interact_13
+  - first:
+      213: 6699651794587946163
+    second: maneki_interact_14
+  - first:
+      213: -601897633193412199
+    second: maneki_interact_15
+  - first:
+      213: 2605811243107265133
+    second: maneki_interact_16
+  - first:
+      213: -4962457892000506003
+    second: maneki_interact_17
+  - first:
+      213: -5270523692315640801
+    second: maneki_interact_18
+  - first:
+      213: -6041104678009360040
+    second: maneki_interact_19
+  - first:
+      213: -4054605330129399775
+    second: maneki_interact_20
+  - first:
+      213: 3504063020155536132
+    second: maneki_interact_21
+  - first:
+      213: -3120533118937222795
+    second: maneki_interact_22
+  - first:
+      213: 6912671667641316283
+    second: maneki_interact_23
+  - first:
+      213: 1583980647357797335
+    second: maneki_interact_24
+  - first:
+      213: 7786853286712436401
+    second: maneki_interact_25
+  - first:
+      213: 3991524083261228988
+    second: maneki_interact_26
+  - first:
+      213: -4669628111160218770
+    second: maneki_interact_27
+  - first:
+      213: -1991188344677406004
+    second: maneki_interact_28
+  - first:
+      213: -5034051730132900194
+    second: maneki_interact_29
+  - first:
+      213: 4950421387492289084
+    second: maneki_interact_30
+  - first:
+      213: -6785517823467883239
+    second: maneki_interact_31
+  - first:
+      213: 7441353839930459793
+    second: maneki_interact_32
+  - first:
+      213: -5110927777685539700
+    second: maneki_interact_33
+  - first:
+      213: -7695683941833455147
+    second: maneki_interact_34
+  - first:
+      213: -3848884587573139215
+    second: maneki_interact_35
+  - first:
+      213: 4988968842336307923
+    second: maneki_interact_36
+  - first:
+      213: -575156599280041023
+    second: maneki_interact_37
+  - first:
+      213: 7461543126831086172
+    second: maneki_interact_38
+  - first:
+      213: 3498751049812201696
+    second: maneki_interact_39
+  - first:
+      213: -6208118806062895491
+    second: maneki_interact_40
+  - first:
+      213: 8703372884910529080
+    second: maneki_interact_41
+  - first:
+      213: 8449716909697853512
+    second: maneki_interact_42
+  - first:
+      213: 3615255045579478440
+    second: maneki_interact_43
+  - first:
+      213: -4889535062009464557
+    second: maneki_interact_44
+  - first:
+      213: 2071084886682154242
+    second: maneki_interact_45
+  - first:
+      213: -1166681893174206082
+    second: maneki_interact_46
+  - first:
+      213: 5663009627339552550
+    second: maneki_interact_47
+  - first:
+      213: -3267001472707985426
+    second: maneki_interact_48
+  - first:
+      213: 967614376273329793
+    second: maneki_interact_49
+  - first:
+      213: -5679729539588319450
+    second: maneki_interact_50
+  - first:
+      213: 6520319841483960765
+    second: maneki_interact_51
+  - first:
+      213: 6567028349925207397
+    second: maneki_interact_52
+  - first:
+      213: 8288023485466238936
+    second: maneki_interact_53
+  - first:
+      213: 3644712065450720531
+    second: maneki_interact_54
+  - first:
+      213: 7113497053467086878
+    second: maneki_interact_55
+  - first:
+      213: -8385482032609536906
+    second: maneki_interact_56
+  - first:
+      213: -5100266351397347731
+    second: maneki_interact_57
+  - first:
+      213: 7066706963641972279
+    second: maneki_interact_58
+  - first:
+      213: -1456831861808006620
+    second: maneki_interact_59
+  - first:
+      213: -4460766669429974688
+    second: maneki_interact_60
+  - first:
+      213: -3213516563565082692
+    second: maneki_interact_61
+  - first:
+      213: -7699244337752116581
+    second: maneki_interact_62
+  - first:
+      213: 2313497347064392085
+    second: maneki_interact_63
+  - first:
+      213: 1365642150625961303
+    second: maneki_interact_64
+  - first:
+      213: 1438867002802313769
+    second: maneki_interact_65
+  - first:
+      213: 474572159561307624
+    second: maneki_interact_66
+  - first:
+      213: -18010148825897815
+    second: maneki_interact_67
+  - first:
+      213: -8491611473358912658
+    second: maneki_interact_68
+  - first:
+      213: -9050509363928986211
+    second: maneki_interact_69
+  - first:
+      213: 3245648756037045386
+    second: maneki_interact_70
+  - first:
+      213: -2939197069495133461
+    second: maneki_interact_71
+  - first:
+      213: -5084039341585326877
+    second: maneki_interact_72
+  - first:
+      213: -5623667820291818292
+    second: maneki_interact_73
+  - first:
+      213: 5125839120602978309
+    second: maneki_interact_74
+  - first:
+      213: 2753968797592544903
+    second: maneki_interact_75
+  - first:
+      213: 8049644126627191108
+    second: maneki_interact_76
+  - first:
+      213: 4615149850560034316
+    second: maneki_interact_77
+  - first:
+      213: -3102127580534401985
+    second: maneki_interact_78
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: maneki_interact_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60bd14a7ee77c0c10800000000000000
+      internalID: 2021122198919568134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: maneki_interact_1
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94f169201ac436300800000000000000
+      internalID: 244123059224977225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: maneki_interact_2
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89f17e5d4f7f03080800000000000000
+      internalID: -9209588607039889512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: maneki_interact_3
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f53e45a48432f46e0800000000000000
+      internalID: -1851222128434289825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: maneki_interact_4
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e873051519734030800000000000000
+      internalID: 3477756468713978085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: maneki_interact_5
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0690b65bde5998240800000000000000
+      internalID: 4794528126496082272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: maneki_interact_6
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1729ae0b8d4171d70800000000000000
+      internalID: 9013696100118991473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: maneki_interact_7
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83b8686c5ef44e740800000000000000
+      internalID: 5180353319679724344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: maneki_interact_8
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b054e42a35705230800000000000000
+      internalID: 3625526592620744887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: maneki_interact_9
+      rect:
+        serializedVersion: 2
+        x: 1728
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6865f8aa797f07e90800000000000000
+      internalID: -7029846787551701370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: maneki_interact_10
+      rect:
+        serializedVersion: 2
+        x: 1920
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd510178cf98e5180800000000000000
+      internalID: -9124704077315303973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: maneki_interact_11
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 0
+        width: 192
+        height: 192
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6326556ea137e1390800000000000000
+      internalID: -7845706941462126026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a4f1ec82748db1a4da7659e90a62ad27
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      maneki_interact_0: 2021122198919568134
+      maneki_interact_1: 244123059224977225
+      maneki_interact_10: -9124704077315303973
+      maneki_interact_11: -7845706941462126026
+      maneki_interact_2: -9209588607039889512
+      maneki_interact_3: -1851222128434289825
+      maneki_interact_4: 3477756468713978085
+      maneki_interact_5: 4794528126496082272
+      maneki_interact_6: 9013696100118991473
+      maneki_interact_7: 5180353319679724344
+      maneki_interact_8: 3625526592620744887
+      maneki_interact_9: -7029846787551701370
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
