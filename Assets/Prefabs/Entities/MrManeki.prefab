@@ -225,3 +225,4 @@ MonoBehaviour:
   greeting: 
   greetingSeconds: 4
   prompt: {fileID: 8901554649758605521}
+  openShop: 1

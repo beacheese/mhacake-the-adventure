@@ -18,6 +18,8 @@ namespace CakeDog
         [SerializeField] string greeting = "";
         [SerializeField] float greetingSeconds = 4f;
         [SerializeField] SpriteRenderer prompt;
+        [Tooltip("E opens his shop (shop.json). Off = he only says his greeting.")]
+        [SerializeField] bool openShop = true;
 
         Animator animator;
         float interactEndsAt;
@@ -48,17 +50,20 @@ namespace CakeDog
             if (prompt != null) prompt.enabled = near;
             if (!near) return;
 
-            HUD.Hint("[E] Talk");
+            HUD.Hint(openShop ? "[E] Shop" : "[E] Talk");
             if (GameInput.Interact.WasPressedThisFrame()) Talk();
         }
 
         void Talk()
         {
+            if (ShopMenu.IsOpen) return;
             Play("interact");
             interactEndsAt = Time.time + Mathf.Max(0.5f, ClipLength("interact"));
             string text = string.IsNullOrEmpty(greeting) ? MenuText.Get().manekiGreeting : greeting;
-            HUD.Say(text, greetingSeconds);
             AudioManager.Instance?.PlaySfx("maneki_bell");
+            // His shop (paused while open); the greeting shows under its title.
+            if (openShop) ShopMenu.Open(text);
+            else HUD.Say(text, greetingSeconds);
         }
 
         void Play(string state)

@@ -820,7 +820,7 @@ Course requirement: points from items and from defeating enemies (spec §12a).
 ## Submission scope (Dec 17, deadline 10:00): Castle, Boss Room, Win
 Your emergency scope: Main Menu → Outdoor → Castle → Boss Room → Win, a Windows build by 06:15. The save step, Castle floors 2-3, floor doors, the Gummy Bear and the shop are skipped.
 - **Castle:** one hand-painted room baked from `levels/castle.txt` (zone `castle_hall`, Normal): *Castle Gate* candle, a door to the Boss Room, `BG_Castle` (castle01 + castle02).
-- **Boss Room:** `levels/boss_room.txt` (48 × 18, `K` = King Cheddar). The door shuts behind Creampup and the HP bar shows; dying restarts the room with full hearts.
+- **Boss Room:** `levels/boss_room.txt` (48 × 18, `K` = King Cheddar). The door shuts behind Creampup and the HP bar shows; dying sends Creampup back to the last campfire (normally Throne Stairs in the Castle, changed Dec 17).
 - **King Cheddar** (`Bosses/KingCheddar`, frames from `Art/Sprites/KingCheddar/KingCheddar(_p2)`): Fork Lunge, Leap Slam with a shadow and shockwaves, and Cheese Wheel with one rebound; HP 100; phase 2 at 50% after a 1.5 s roar. Tuned after your test: longer gaps and tells, ×0.7 speeds, phase 2 ×1.15. Attack objects have hard lifetimes and are cleared on roar, death and defeat. Build All keeps the prefab's Inspector tuning (`tuningVersion`).
 - **Win screen:** "Thanks for playing!", score, play time, Main Menu.
 
@@ -850,3 +850,9 @@ Your emergency scope: Main Menu → Outdoor → Castle → Boss Room → Win, a 
   - Castle, any other door: `castle_end` → BossRoom.
   - Values typed in the Inspector win.
 - **Fixed:** an empty Target Scene used to mean "the next scene", so the Castle entrance door led to the Boss Room. Only the Castle's end door goes there now. Elsewhere an empty target only says "The door is shut".
+
+### Mr. Maneki's minimal shop (Dec 17)
+- **Shop items:** E at Mr. Maneki opens `UI/ShopMenu`, a code-built panel in the menu colours over a dim, with the game paused. The items come from `Resources/Data/shop.json`: Bigger Pouch 120, Heart Macaron 150, Sugar Jar 100. Each can be bought once.
+- **Panel:** it shows your crumbs and each price, or SOLD. Items you can't afford are greyed. W/S choose, E/Enter/Space buy, Esc close.
+- **Effects:** each applies at once and is stored in `GameState.upgrades`. The pouch's new flask arrives filled, and the macaron also heals 1 heart.
+- **Purchases survive death:** closing the shop after a purchase re-saves the campfire snapshot at the same campfire (spec §8 "Closing the shop saves"). A retry keeps the items, and the crumbs stay spent. No pity stock, golden-cherry items or travel.

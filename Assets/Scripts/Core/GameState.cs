@@ -133,20 +133,13 @@ namespace CakeDog
         /// </summary>
         public string PrepareRetry()
         {
-            PendingArrivalDoor = null; // dying never uses doors: the last campfire (or the Boss Room start)
+            PendingArrivalDoor = null; // dying never uses doors: always the last campfire
 
-            // The Boss Room has no campfire: dying there starts the duel again at its entrance with
-            // full hearts and flasks (crumbs, cherries and the score stay as they are).
-            if (LastLevelScene == BossRoomScene)
-            {
-                Progress.bossDeaths++;
-                hearts = maxHearts;
-                medicine = medicineCapacity;
-                sugar = 0;
-                PendingArrivalCampfire = null;
-                NotifyChanged();
-                return BossRoomScene;
-            }
+            // The Boss Room has no campfire: dying there sends Creampup back to the last campfire he rested at
+            // or lit (normally Throne Stairs in the Castle, before the boss door), like any other death. The
+            // Boss Room is loaded fresh next time, so King Cheddar is back at full HP. The score isn't in the
+            // snapshot, and the shop re-saves the snapshot on closing, so purchases and spent crumbs stay.
+            if (LastLevelScene == BossRoomScene) Progress.bossDeaths++;
 
             if (Snapshot != null)
             {

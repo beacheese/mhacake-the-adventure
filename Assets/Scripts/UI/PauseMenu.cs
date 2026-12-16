@@ -69,7 +69,7 @@ namespace CakeDog
             if (quitting) return;
             if (!IsOpen)
             {
-                if (GameInput.IsReady && GameInput.Pause.WasPressedThisFrame() && CanPause()) Open();
+                if (GameInput.IsReady && !ShopMenu.IsOpen && GameInput.Pause.WasPressedThisFrame() && CanPause()) Open();
                 return;
             }
 

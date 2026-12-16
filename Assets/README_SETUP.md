@@ -617,7 +617,7 @@ Main Menu → Outdoor → Castle → Boss Room → Win. The save step and the Ca
   - **Leap Slam:** a shadow tracks you, then he slams down with shockwaves both ways and is dizzy for 1.2 s.
   - **Cheese Wheel:** jump it; it rebounds off the wall once.
   - **Phase 2** starts at 50 HP: a 1.5 s roar (hits bounce off), then the `_p2` pictures and everything 1.25× faster.
-- **Dying here:** the Defeat screen's Retry restarts the Boss Room with full hearts and flasks.
+- **Dying here:** Retry goes back to the last campfire Creampup rested at or lit (normally *Throne Stairs*, `castle_throne_stairs`, before the boss door in the Castle). The Boss Room loads fresh next time, so King Cheddar is at full HP again.
 
 **Win screen** (`Scenes/WinScreen.unity`, rebuilt by Build All like the Defeat Screen): "Thanks for playing!", the score, the play time, and a Main Menu button.
 

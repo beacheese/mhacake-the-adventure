@@ -1,0 +1,8 @@
+{
+  "title": "Mr. Maneki's Lucky Shop",
+  "items": [
+    { "id": "bigger_pouch",  "name": "Bigger Pouch",  "description": "+1 medicine flask",       "price": 100 },
+    { "id": "heart_macaron", "name": "Heart Macaron", "description": "+1 max heart",            "price": 120 },
+    { "id": "sugar_jar",     "name": "Sugar Jar",     "description": "+3 max sugar (one bark)", "price": 80 }
+  ]
+}

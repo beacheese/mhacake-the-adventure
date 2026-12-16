@@ -3870,7 +3870,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1739421196054823106, guid: 1a955390950cd6b48ba6f8f428b3c9cf, type: 3}
       propertyPath: campfireId
-      value: castle_throne
+      value: castle_throne_stairs
       objectReference: {fileID: 0}
     - target: {fileID: 5307134375540240769, guid: 1a955390950cd6b48ba6f8f428b3c9cf, type: 3}
       propertyPath: m_LocalPosition.x

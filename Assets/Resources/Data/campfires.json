@@ -21,7 +21,8 @@
     {
       "level": "castle",
       "campfires": [
-        { "id": "castle_gate", "zone": "castle_hall", "name": "Castle Gate" }
+        { "id": "castle_gate", "zone": "castle_hall", "name": "Castle Gate" },
+        { "id": "castle_throne_stairs", "zone": "castle_hall", "name": "Throne Stairs" }
       ]
     }
   ]
